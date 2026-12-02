@@ -655,9 +655,19 @@ msgstr "Enter a whole number between 1 and the number of eligible products."
 msgid "Enter a whole-number size between {minimum} and {maximum}."
 msgstr "Enter a whole-number size between {minimum} and {maximum}."
 
+#: src/components/restaurant/zone-map-canvas.tsx:395
+#: src/components/restaurant/zone-map-canvas.tsx:396
+msgid "Enter fullscreen"
+msgstr "Enter fullscreen"
+
 #: src/pages/register.tsx:45
 msgid "Enter your details to get started"
 msgstr "Enter your details to get started"
+
+#: src/components/restaurant/zone-map-canvas.tsx:395
+#: src/components/restaurant/zone-map-canvas.tsx:396
+msgid "Exit fullscreen"
+msgstr "Exit fullscreen"
 
 #: src/components/table/components/table-header-cell.tsx:175
 #: src/components/table/components/table-header-cell.tsx:182
@@ -1487,6 +1497,10 @@ msgstr "Your map is empty. Place a table or add a room feature to begin."
 #: src/pages/zone-map.tsx:218
 msgid "Zone"
 msgstr "Zone"
+
+#: src/components/restaurant/zone-map-canvas.tsx:430
+msgid "Zone map"
+msgstr "Zone map"
 
 #: src/components/restaurant/zone-map-canvas.tsx:118
 msgid "Zone map canvas"

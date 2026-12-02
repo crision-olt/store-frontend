@@ -610,7 +610,10 @@ Zoom changes only the view, not saved coordinates. Tables remain at least
 54 x 54 CSS pixels even at the smallest zoom; resize handles remain at least
 44 x 44. Handles sit over the corners rather than covering the table's center,
 with a small viewport margin keeping them reachable at the map edges.
-The map viewport is capped at 70dvh/700px rather than stretching the mobile page.
+The normal map viewport is capped at 70dvh/700px rather than stretching the mobile page.
+Use **Enter fullscreen** to fill the browser window with the map and its zoom
+controls. **Exit fullscreen** or Escape returns to the editor, preserving zoom,
+scroll position, table selection, and unsaved layout changes.
 Selection and keyboard focus use background highlights, not an outer focus ring.
 **Preview table selection** lets you test tapping tables without moving them.
 In preview, swiping over tables pans the map; tapping selects. Pinching inside

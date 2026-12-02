@@ -655,9 +655,19 @@ msgstr "Introduce un número entero entre 1 y la cantidad de productos elegibles
 msgid "Enter a whole-number size between {minimum} and {maximum}."
 msgstr "Introduce un tamaño entero entre {minimum} y {maximum}."
 
+#: src/components/restaurant/zone-map-canvas.tsx:395
+#: src/components/restaurant/zone-map-canvas.tsx:396
+msgid "Enter fullscreen"
+msgstr "Entrar en pantalla completa"
+
 #: src/pages/register.tsx:45
 msgid "Enter your details to get started"
 msgstr "Introduce tus datos para empezar"
+
+#: src/components/restaurant/zone-map-canvas.tsx:395
+#: src/components/restaurant/zone-map-canvas.tsx:396
+msgid "Exit fullscreen"
+msgstr "Salir de pantalla completa"
 
 #: src/components/table/components/table-header-cell.tsx:175
 #: src/components/table/components/table-header-cell.tsx:182
@@ -1487,6 +1497,10 @@ msgstr "El plano está vacío. Coloca una mesa o añade un elemento del local pa
 #: src/pages/zone-map.tsx:218
 msgid "Zone"
 msgstr "Zona"
+
+#: src/components/restaurant/zone-map-canvas.tsx:430
+msgid "Zone map"
+msgstr "Plano de la zona"
 
 #: src/components/restaurant/zone-map-canvas.tsx:118
 msgid "Zone map canvas"

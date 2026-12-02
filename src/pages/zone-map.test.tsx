@@ -90,6 +90,57 @@ test('switches zones with the shared selector keyboard controls', async () => {
   expect(selector).toHaveAttribute('aria-expanded', 'false')
 })
 
+test('enters and exits fullscreen while preserving map zoom, scroll and geometry', async () => {
+  const user = userEvent.setup()
+  mount()
+  await user.click(await screen.findByRole('button', { name: 'Place table 1' }))
+  await user.click(screen.getByRole('button', { name: 'Zoom in' }))
+  const viewport = screen.getByRole('region', { name: 'Zone map canvas' })
+  viewport.scrollLeft = 320
+  viewport.scrollTop = 240
+  await user.click(screen.getByRole('button', { name: 'Enter fullscreen' }))
+  const fullscreen = within(await screen.findByRole('dialog', { name: 'Zone map' }))
+  const expandedViewport = fullscreen.getByRole('region', { name: 'Zone map canvas' })
+  expect(expandedViewport.scrollLeft).toBe(320)
+  expect(expandedViewport.scrollTop).toBe(240)
+  expect(fullscreen.getByText('125%')).toBeVisible()
+  expect(fullscreen.getByRole('button', { name: 'Table 1, 4 seats' })).toBeVisible()
+  fireEvent.wheel(expandedViewport, { ctrlKey: true, deltaY: -Math.log(1.2) / 0.005 })
+  await waitFor(() => expect(fullscreen.getByText('150%')).toBeVisible())
+  await user.click(fullscreen.getByRole('button', { name: 'Exit fullscreen' }))
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  expect(screen.getByText('150%')).toBeVisible()
+  expect(screen.getByLabelText('X position')).toHaveValue(20)
+  expect(screen.getByLabelText('Y position')).toHaveValue(20)
+  expect(saveZoneMap).not.toHaveBeenCalled()
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Enter fullscreen' })).toHaveFocus())
+  await user.click(screen.getByRole('button', { name: 'Enter fullscreen' }))
+  await screen.findByRole('dialog', { name: 'Zone map' })
+  await user.keyboard('{Escape}')
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  expect(screen.getByText('150%')).toBeVisible()
+})
+
+test('selects tables in fullscreen preview without editing or saving the map', async () => {
+  vi.mocked(loadZoneMap).mockResolvedValue({
+    version: 1, items: [{ id: 'table-1', kind: 'table', tableNumber: 1, x: 20, y: 20, width: 104, height: 88 }],
+  })
+  const user = userEvent.setup()
+  mount()
+  await user.click(await screen.findByRole('checkbox', { name: 'Preview table selection' }))
+  await user.click(screen.getByRole('button', { name: 'Enter fullscreen' }))
+  const fullscreen = within(await screen.findByRole('dialog', { name: 'Zone map' }))
+  const table = fullscreen.getByRole('button', { name: 'Table 1, 4 seats' })
+  await user.click(table)
+  expect(table).toHaveAttribute('aria-pressed', 'true')
+  expect(fullscreen.queryByRole('button', { name: /Resize/ })).not.toBeInTheDocument()
+  await user.click(fullscreen.getByRole('button', { name: 'Exit fullscreen' }))
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  expect(screen.getByRole('button', { name: 'Table 1, 4 seats' })).toHaveAttribute('aria-pressed', 'true')
+  expect(screen.getByRole('button', { name: 'Save map' })).toBeDisabled()
+  expect(saveZoneMap).not.toHaveBeenCalled()
+})
+
 test('edits positions with keyboard and fields, rejects overlap, removes and discards changes', async () => {
   const user = userEvent.setup()
   mount()

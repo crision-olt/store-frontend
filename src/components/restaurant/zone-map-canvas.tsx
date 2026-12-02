@@ -1,5 +1,6 @@
 import { useLingui } from '@lingui/react/macro'
-import { Accessibility, MoveDiagonal2, Sun, Users, ZoomIn, ZoomOut } from 'lucide-react'
+import { Dialog } from '@base-ui/react/dialog'
+import { Accessibility, Maximize, Minimize, MoveDiagonal2, Sun, Users, ZoomIn, ZoomOut } from 'lucide-react'
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type PointerEvent } from 'react'
 import { Button } from '@/components/ui/button'
 import type { MapItem, RestaurantTable } from '@/features/restaurant/domain/restaurant'
@@ -14,6 +15,8 @@ function useMapCamera(size: MapSize, editing: boolean, disabled: boolean) {
   const [zoom, setZoom] = useState(1)
   const [cameraBusy, setCameraBusy] = useState(false)
   const viewport = useRef<HTMLDivElement>(null)
+  const [viewportElement, setViewportElement] = useState<HTMLDivElement | null>(null)
+  const scroll = useRef({ left: 0, top: 0 })
   const surface = useRef<HTMLDivElement>(null)
   const frame = useRef<HTMLDivElement>(null)
   const liveZoom = useRef(1)
@@ -27,6 +30,21 @@ function useMapCamera(size: MapSize, editing: boolean, disabled: boolean) {
     zoom: number; distance: number; worldX: number; worldY: number
   } | undefined>(undefined)
   const anchor = useRef<{ x: number; y: number } | undefined>(undefined)
+
+  const attachViewport = useCallback((element: HTMLDivElement | null) => {
+    viewport.current = element
+    if (element) {
+      element.scrollLeft = scroll.current.left
+      element.scrollTop = scroll.current.top
+    }
+    setViewportElement(element)
+  }, [])
+
+  function rememberScroll() {
+    if (viewport.current) scroll.current = {
+      left: viewport.current.scrollLeft, top: viewport.current.scrollTop,
+    }
+  }
 
   const registerEdit = useCallback((cancel?: () => void) => { cancelEdit.current = cancel }, [])
   const isPinching = useCallback(() => pinching.current, [])
@@ -67,7 +85,7 @@ function useMapCamera(size: MapSize, editing: boolean, disabled: boolean) {
   }, [zoom])
 
   useEffect(() => {
-    const element = viewport.current
+    const element = viewportElement
     if (!element) return
     let timer: ReturnType<typeof setTimeout> | undefined
     function wheel(event: WheelEvent) {
@@ -87,7 +105,7 @@ function useMapCamera(size: MapSize, editing: boolean, disabled: boolean) {
     }
     element.addEventListener('wheel', wheel, { passive: false })
     return () => { element.removeEventListener('wheel', wheel); clearTimeout(timer) }
-  }, [disabled, zoom, zoomAt])
+  }, [disabled, zoom, zoomAt, viewportElement])
 
   function down(event: PointerEvent<HTMLDivElement>) {
     const element = viewport.current
@@ -162,7 +180,7 @@ function useMapCamera(size: MapSize, editing: boolean, disabled: boolean) {
   }
 
   return {
-    zoom, cameraBusy, viewport, surface, frame, isPinching, registerEdit, changeZoom,
+    zoom, cameraBusy, attachViewport, rememberScroll, surface, frame, isPinching, registerEdit, changeZoom,
     handlers: {
       onPointerDownCapture: down, onPointerMoveCapture: move,
       onPointerUpCapture: (event: PointerEvent<HTMLDivElement>) => end(event),
@@ -352,11 +370,18 @@ export function ZoneMapCanvas({ items, tables, selected, editing = false, disabl
   onChange: (item: MapItem) => void
 }) {
   const { t } = useLingui()
+  const [fullscreen, setFullscreen] = useState(false)
+  const fullscreenButton = useRef<HTMLButtonElement>(null)
   const size = useMemo(() => ({ width, height }), [width, height])
-  const { zoom, changeZoom, cameraBusy, viewport, frame, surface, handlers, isPinching, registerEdit } = useMapCamera(size, editing, disabled)
+  const { zoom, changeZoom, cameraBusy, attachViewport, rememberScroll, frame, surface, handlers, isPinching, registerEdit } = useMapCamera(size, editing, disabled)
   const zoomDisabled = disabled || cameraBusy
-  return (
-    <div className="min-w-0 space-y-3">
+  function changeFullscreen(next: boolean) {
+    if (cameraBusy) return
+    rememberScroll()
+    setFullscreen(next)
+  }
+  const content = <>
+      <div className="flex shrink-0 items-center justify-between gap-2">
       <div role="group" aria-label={t`Map zoom`} className="flex flex-wrap items-center gap-2">
         <Button className="min-h-11 min-w-11" variant="outline" aria-label={t`Zoom out`}
           disabled={zoomDisabled || zoom <= 0.75} onClick={() => changeZoom(zoom - 0.25)}><ZoomOut aria-hidden="true" /></Button>
@@ -366,12 +391,20 @@ export function ZoneMapCanvas({ items, tables, selected, editing = false, disabl
         <Button className="min-h-11" variant="outline" disabled={zoomDisabled || zoom === 1}
           onClick={() => changeZoom(1)}>{t`Reset zoom`}</Button>
       </div>
-      <div ref={viewport} role="region" aria-label={t`Zone map canvas`} tabIndex={0}
+      <Button ref={fullscreenButton} className="min-h-11 min-w-11 shrink-0" variant="outline"
+        aria-label={fullscreen ? t`Exit fullscreen` : t`Enter fullscreen`}
+        title={fullscreen ? t`Exit fullscreen` : t`Enter fullscreen`}
+        aria-expanded={fullscreen} disabled={cameraBusy} onClick={() => changeFullscreen(!fullscreen)}>
+        {fullscreen ? <Minimize aria-hidden="true" /> : <Maximize aria-hidden="true" />}
+      </Button>
+      </div>
+      <div ref={attachViewport} role="region" aria-label={t`Zone map canvas`} tabIndex={0}
         onPointerDownCapture={handlers.onPointerDownCapture} onPointerMoveCapture={handlers.onPointerMoveCapture}
         onPointerUpCapture={handlers.onPointerUpCapture} onPointerCancelCapture={handlers.onPointerCancelCapture}
         onLostPointerCapture={handlers.onLostPointerCapture} onClickCapture={handlers.onClickCapture}
         style={{ touchAction: 'none' }}
-        className="h-[min(70dvh,700px)] max-w-full overflow-auto overscroll-contain rounded-xl border bg-background outline-none focus-visible:bg-muted/30">
+        className={cn("max-w-full overflow-auto overscroll-contain rounded-xl border bg-background outline-none focus-visible:bg-muted/30",
+          fullscreen ? "min-h-0 flex-1" : "h-[min(70dvh,700px)]")}>
       <div ref={frame} className="overflow-hidden" style={{
         width: width * zoom + VIEW_PADDING * 2, height: height * zoom + VIEW_PADDING * 2, padding: VIEW_PADDING,
       }}>
@@ -387,6 +420,17 @@ export function ZoneMapCanvas({ items, tables, selected, editing = false, disabl
       </div>
       </div>
       </div>
-    </div>
+    </>
+  return (
+    <Dialog.Root open={fullscreen} onOpenChange={changeFullscreen}>
+      {!fullscreen && <div className="min-w-0 space-y-3">{content}</div>}
+      <Dialog.Portal>
+        <Dialog.Popup initialFocus={fullscreenButton} finalFocus={fullscreenButton}
+          className="fixed inset-0 z-50 flex h-dvh flex-col gap-3 bg-background p-4 text-foreground outline-none [padding-top:max(1rem,env(safe-area-inset-top))] [padding-right:max(1rem,env(safe-area-inset-right))] [padding-bottom:max(1rem,env(safe-area-inset-bottom))] [padding-left:max(1rem,env(safe-area-inset-left))]">
+          <Dialog.Title className="sr-only">{t`Zone map`}</Dialog.Title>
+          {fullscreen && content}
+        </Dialog.Popup>
+      </Dialog.Portal>
+    </Dialog.Root>
   )
 }
