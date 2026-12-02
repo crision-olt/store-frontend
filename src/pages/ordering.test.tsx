@@ -255,15 +255,44 @@ test('opens dashboard navigation on demand without leaving the full-window order
   expect(screen.getByLabelText('Zone')).toHaveTextContent('Main room')
 })
 
-test('shows the table order as a modal over the map and closes it with Escape', async () => {
+test('keeps the table order open through outside presses and Escape until its close button is used', async () => {
   renderOrdering()
   const user = await selectStaff()
   await user.click(screen.getByRole('button', { name: /Table 1/ }))
-  expect(screen.getByRole('dialog', { name: 'Table order' })).toBeVisible()
-  expect(document.querySelector('[aria-label="Zone map canvas"]')).toBeInTheDocument()
+  const dialog = screen.getByRole('dialog', { name: 'Table order' })
+  expect(dialog).toBeVisible()
   await user.keyboard('{Escape}')
+  expect(dialog).toBeVisible()
+  await user.click(screen.getByRole('region', { name: 'Zone map canvas' }))
+  expect(dialog).toBeVisible()
+  await user.click(within(dialog).getByRole('button', { name: 'Close order panel' }))
   expect(screen.queryByRole('dialog', { name: 'Table order' })).not.toBeInTheDocument()
   expect(screen.getByRole('region', { name: 'Zone map canvas' })).toBeVisible()
+})
+
+test('switches the open order panel when another table on the map is selected', async () => {
+  const { client } = renderOrdering()
+  act(() => {
+    client.setQueryData(queryKeys.zones, [
+      { id: 1, name: 'Patio', isBase: false, hasOutside: true, tableNumbers: [2] },
+      { id: 2, name: 'Main room', isBase: true, hasOutside: false, tableNumbers: [1, 2] },
+    ])
+    client.setQueryData(queryKeys.zoneMap(2), {
+      version: 1,
+      items: [
+        { id: 'table-1', kind: 'table', tableNumber: 1, x: 30, y: 30, width: 120, height: 100 },
+        { id: 'table-2', kind: 'table', tableNumber: 2, x: 180, y: 30, width: 120, height: 100 },
+      ],
+    })
+  })
+  const user = await selectStaff()
+  await user.click(screen.getByRole('button', { name: /Table 1/ }))
+  const panel = screen.getByRole('dialog', { name: 'Table order' })
+  const table2 = screen.getByRole('button', { name: /Table 2/ })
+  await user.click(table2)
+  expect(screen.getByRole('dialog', { name: 'Table order' })).toBe(panel)
+  expect(within(panel).getByRole('heading', { name: 'Table 2' })).toBeVisible()
+  expect(table2).toHaveAttribute('aria-pressed', 'true')
 })
 
 test('keeps the expanded canvas mounted while another zone map loads', async () => {

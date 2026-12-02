@@ -1,4 +1,5 @@
 import { useLingui } from '@lingui/react/macro'
+import { X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 import { OrderReceipt } from '@/components/ordering/order-receipt'
@@ -67,7 +68,10 @@ export function TableOrderPanel({ number, staff, session, onClose, onClosed }: {
   return <div className="space-y-5">
     <header className="flex items-center justify-between gap-3">
       <h2 ref={heading} tabIndex={-1} className="text-lg font-semibold outline-none">{t`Table ${number}`}</h2>
-      <Button variant="outline" onClick={onClose} disabled={busy}>{t`Close order panel`}</Button>
+      <Button variant="ghost" size="icon" className="min-h-11 min-w-11 shrink-0" aria-label={t`Close order panel`}
+        onClick={onClose} disabled={busy}>
+        <X aria-hidden="true" />
+      </Button>
     </header>
     <p className="wrap-anywhere text-sm text-muted-foreground">{t`Taking orders as ${staffName}`}</p>
     {notice && <p role="status" className="text-sm">{notice}</p>}

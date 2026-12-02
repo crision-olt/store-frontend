@@ -100,7 +100,7 @@ function OrderingMap({ zone, zones, staff, staffMembers, onZoneChange, onStaffCh
       toolbar={<>
         {zones.length > 1 && <>
           <Label htmlFor="ordering-zone" className="sr-only sm:not-sr-only">{t`Zone`}</Label>
-          <Select items={zoneOptions} value={String(zone.id)} disabled={!staff}
+          <Select items={zoneOptions} value={String(zone.id)} disabled={!staff || tableNumber !== undefined}
             onValueChange={(value) => {
               if (value === null) return
               setSelected(undefined); setReceipt(undefined); onZoneChange(Number(value))
@@ -116,12 +116,11 @@ function OrderingMap({ zone, zones, staff, staffMembers, onZoneChange, onStaffCh
         {tableNumber === undefined && staffControls}
       </>}
     />
-    {tableNumber !== undefined && staff && <Dialog.Root open onOpenChange={(open) => {
-      if (!open) setSelected(undefined)
-    }}>
+    {tableNumber !== undefined && staff && <Dialog.Root open modal={false} disablePointerDismissal
+      onOpenChange={(_, details) => details.cancel()}>
       <Dialog.Portal>
-        <Dialog.Backdrop className="fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm" />
-        <Dialog.Popup className="fixed top-1/2 right-4 z-[70] max-h-[calc(100dvh-2rem)] w-[min(24rem,calc(100vw-2rem))] -translate-y-1/2 overflow-auto overscroll-contain outline-none">
+        <Dialog.Backdrop className="pointer-events-none fixed inset-0 z-[60] bg-black/40 backdrop-blur-md" />
+        <Dialog.Popup className="fixed top-1/2 right-4 z-[70] max-h-[calc(100dvh-2rem)] w-[min(24rem,calc(100vw-2rem))] -translate-y-1/2 overflow-auto overscroll-contain rounded-2xl border bg-card p-4 shadow-2xl outline-none">
           <Dialog.Title className="sr-only">{t`Table order`}</Dialog.Title>
           <div className="py-2">{staffControls}</div>
           <TableOrderPanel key={`${staff.id}-${tableNumber}`} number={tableNumber} staff={staff} session={session}
