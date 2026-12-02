@@ -273,7 +273,7 @@ msgstr "Close column settings"
 msgid "Close filter"
 msgstr "Close filter"
 
-#: src/components/store-layout.tsx:71
+#: src/components/store-layout.tsx:65
 msgid "Close navigation"
 msgstr "Close navigation"
 
@@ -473,8 +473,7 @@ msgstr "Could not save this offer. Check the price and selected products, then t
 msgid "Could not sign in. Please try again."
 msgstr "Could not sign in. Please try again."
 
-#: src/components/store-layout.tsx:98
-#: src/components/store-layout.tsx:137
+#: src/components/store-layout.tsx:92
 msgid "Could not sign out. Please try again."
 msgstr "Could not sign out. Please try again."
 
@@ -1174,7 +1173,7 @@ msgstr "Only tables assigned to this zone are available."
 msgid "Open"
 msgstr "Open"
 
-#: src/components/store-layout.tsx:56
+#: src/components/store-layout.tsx:50
 msgid "Open navigation"
 msgstr "Open navigation"
 
@@ -1517,8 +1516,7 @@ msgstr "Sign in"
 msgid "Sign in to your account"
 msgstr "Sign in to your account"
 
-#: src/components/store-layout.tsx:94
-#: src/components/store-layout.tsx:133
+#: src/components/store-layout.tsx:88
 msgid "Sign out"
 msgstr "Sign out"
 
@@ -1552,10 +1550,8 @@ msgstr "Sort descending"
 msgid "Status"
 msgstr "Status"
 
-#: src/components/store-layout.tsx:50
-#: src/components/store-layout.tsx:68
-#: src/components/store-layout.tsx:75
-#: src/components/store-layout.tsx:106
+#: src/components/store-layout.tsx:62
+#: src/components/store-layout.tsx:69
 msgid "Store"
 msgstr "Store"
 

@@ -273,7 +273,7 @@ msgstr "Cerrar configuración de columnas"
 msgid "Close filter"
 msgstr "Cerrar filtro"
 
-#: src/components/store-layout.tsx:71
+#: src/components/store-layout.tsx:65
 msgid "Close navigation"
 msgstr "Cerrar navegación"
 
@@ -473,8 +473,7 @@ msgstr "No se pudo guardar la oferta. Revisa el precio y los productos seleccion
 msgid "Could not sign in. Please try again."
 msgstr "No se pudo iniciar sesión. Inténtalo de nuevo."
 
-#: src/components/store-layout.tsx:98
-#: src/components/store-layout.tsx:137
+#: src/components/store-layout.tsx:92
 msgid "Could not sign out. Please try again."
 msgstr "No se pudo cerrar la sesión. Inténtalo de nuevo."
 
@@ -1174,7 +1173,7 @@ msgstr "Solo están disponibles las mesas asignadas a esta zona."
 msgid "Open"
 msgstr "Abierta"
 
-#: src/components/store-layout.tsx:56
+#: src/components/store-layout.tsx:50
 msgid "Open navigation"
 msgstr "Abrir navegación"
 
@@ -1517,8 +1516,7 @@ msgstr "Iniciar sesión"
 msgid "Sign in to your account"
 msgstr "Inicia sesión en tu cuenta"
 
-#: src/components/store-layout.tsx:94
-#: src/components/store-layout.tsx:133
+#: src/components/store-layout.tsx:88
 msgid "Sign out"
 msgstr "Cerrar sesión"
 
@@ -1552,10 +1550,8 @@ msgstr "Ordenar descendente"
 msgid "Status"
 msgstr "Estado"
 
-#: src/components/store-layout.tsx:50
-#: src/components/store-layout.tsx:68
-#: src/components/store-layout.tsx:75
-#: src/components/store-layout.tsx:106
+#: src/components/store-layout.tsx:62
+#: src/components/store-layout.tsx:69
 msgid "Store"
 msgstr "Tienda"
 

@@ -1,13 +1,18 @@
+// @vitest-environment jsdom
+import '@/test/setup-dom'
 import { i18n } from '@lingui/core'
 import { I18nProvider } from '@lingui/react'
-import { renderToStaticMarkup } from 'react-dom/server'
+import { render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { SessionQueryProvider } from '@/providers/session-query-provider'
 import { StoreLayout } from './store-layout'
 
+vi.mock('@/hooks/use-session-guard', () => ({ useSessionGuard: () => undefined }))
+
 function renderLayout(path: string) {
-  i18n.activate('en')
-  return renderToStaticMarkup(
+  i18n.loadAndActivate({ locale: 'en', messages: {} })
+  return render(
     <I18nProvider i18n={i18n}>
       <MemoryRouter initialEntries={[path]}>
         <SessionQueryProvider>
@@ -33,21 +38,39 @@ describe('store navigation', () => {
     ['/discounts', 'Discounts content'],
     ['/users', 'Users content'],
     ['/access', 'Access content'],
-  ])('links to the pages and marks %s as current', (path, content) => {
-    const markup = renderLayout(path)
+  ])('hides navigation until opened and marks %s as current', async (path, content) => {
+    const user = userEvent.setup()
+    renderLayout(path)
+    expect(screen.getByText(content)).toBeVisible()
+    expect(screen.queryByRole('navigation', { hidden: true })).not.toBeInTheDocument()
+    const trigger = screen.getByRole('button', { name: 'Open navigation' })
+    expect(trigger).toHaveAttribute('aria-expanded', 'false')
+    await user.click(trigger)
+    const drawer = within(screen.getByRole('dialog', { name: 'Store' }))
+    const links = drawer.getAllByRole('link')
+    for (const href of ['/products', '/categories', '/allergens', '/discounts', '/users', '/access']) {
+      expect(links.some((link) => link.getAttribute('href') === href)).toBe(true)
+    }
+    expect(links.find((link) => link.getAttribute('href') === path)).toHaveAttribute('aria-current', 'page')
+    expect(drawer.getByRole('button', { name: 'Sign out' })).toBeVisible()
+    expect(drawer.getByRole('combobox', { name: 'Language' })).toBeVisible()
+    await user.click(drawer.getByRole('button', { name: 'Close navigation' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(screen.getByText(content)).toBeVisible()
+  })
 
-    expect(markup).toContain('href="/products"')
-    expect(markup).toContain('href="/categories"')
-    expect(markup).toContain('href="/allergens"')
-    expect(markup).toContain('href="/discounts"')
-    expect(markup).toContain('href="/users"')
-    expect(markup).toContain('href="/access"')
-    expect(markup.indexOf('href="/users"')).toBeLessThan(markup.indexOf('href="/access"'))
-    expect(markup).toMatch(new RegExp(`aria-current="page"[^>]*href="${path}"`))
-    expect(markup).toContain(content)
-    expect(markup).toContain('Sign out')
-    expect(markup).toContain('Open navigation')
-    expect(markup).not.toContain('Switch to light mode')
-    expect(markup).not.toContain('Switch to dark mode')
+  it('closes after following a link and supports reopening and Escape', async () => {
+    const user = userEvent.setup()
+    renderLayout('/products')
+    await user.click(screen.getByRole('button', { name: 'Open navigation' }))
+    await user.click(screen.getByRole('link', { name: 'Categories' }))
+    expect(screen.getByText('Categories content')).toBeVisible()
+    expect(screen.queryByRole('navigation', { hidden: true })).not.toBeInTheDocument()
+    const trigger = screen.getByRole('button', { name: 'Open navigation' })
+    await user.click(trigger)
+    expect(screen.getByRole('dialog', { name: 'Store' })).toBeVisible()
+    await user.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    await waitFor(() => expect(trigger).toHaveFocus())
   })
 })

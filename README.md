@@ -75,6 +75,14 @@ falling back to another destination.
 
 ## Architecture and dependency direction
 
+### Dashboard navigation
+
+Every dashboard page uses the same initially hidden navigation drawer, on desktop
+and mobile. The top-left menu icon opens it over the current page; close it with
+the close button, Escape, the backdrop, or by following a link. Language selection
+and sign-out remain inside the drawer. Normal pages retain document scrolling and
+leave room above their content for the icon; ordering keeps its full-window canvas.
+
 ### Taking table orders
 
 Before using `/ordering`, apply the companion service's repeatable
@@ -98,7 +106,8 @@ asks which zone to use.
 - Ordering fills the application window immediately, with no persistent dashboard
   sidebar. The navigation icon opens dashboard links over the map without leaving
   this full-window layout. This does not request browser/OS fullscreen, which
-  requires a user gesture. Other pages retain their normal dashboard layout.
+  requires a user gesture. Other dashboard pages use the same hidden navigation
+  drawer while retaining their normal scrolling content.
 - Choose a product category to see products without a subcategory immediately;
   choose a subcategory to see its products. Search filters the current group.
 - Switch zones inside the canvas. Empty, open and partially paid tables have
