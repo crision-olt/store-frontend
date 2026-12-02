@@ -117,14 +117,32 @@ test('requires a new staff selection on each visit and starts on the primary zon
   expect(picker).toBeVisible()
   const user = await selectStaff()
   expect(screen.getByRole('button', { name: 'Alex Rivera (staff@example.test)' })).toHaveAttribute('aria-pressed', 'true')
-  expect(screen.getByLabelText('Zone')).toHaveValue('2')
+  const zoneSelect = screen.getByLabelText('Zone')
+  expect(zoneSelect).toHaveAttribute('data-slot', 'select-trigger')
   expect(screen.getByRole('button', { name: /Table 1/ })).toHaveAttribute('data-state', 'empty')
-  await user.selectOptions(screen.getByLabelText('Zone'), '1')
+  await user.click(zoneSelect)
+  await user.click(await screen.findByRole('option', { name: 'Patio' }))
+  expect(zoneSelect).toHaveTextContent('Patio')
   expect(screen.getByRole('button', { name: /Table 2/ })).toBeVisible()
   rendered.unmount()
   renderOrdering()
   expect(screen.getByRole('dialog', { name: 'Who is taking orders?' })).toBeVisible()
   expect(screen.queryByRole('button', { name: 'Enter fullscreen' })).not.toBeInTheDocument()
+})
+
+test('uses the shared select to choose a zone when no primary zone is configured', async () => {
+  const rendered = renderOrdering()
+  act(() => rendered.client.setQueryData(queryKeys.zones, [
+    { id: 1, name: 'Patio', isBase: false, hasOutside: true, tableNumbers: [2] },
+    { id: 2, name: 'Main room', isBase: false, hasOutside: false, tableNumbers: [1] },
+  ]))
+  const user = await selectStaff()
+  const zoneSelect = screen.getByRole('combobox', { name: 'Zone' })
+  expect(zoneSelect).toHaveAttribute('data-slot', 'select-trigger')
+  expect(zoneSelect).toHaveTextContent('Select a zone')
+  await user.click(zoneSelect)
+  await user.click(await screen.findByRole('option', { name: 'Patio' }))
+  expect(screen.getByRole('button', { name: /Table 2/ })).toBeVisible()
 })
 
 test('adds products with selected staff, session version and preserves attribution in the sidebar', async () => {
@@ -173,7 +191,7 @@ test('opens dashboard navigation on demand without leaving the full-window order
   expect(within(screen.getByRole('dialog')).getByRole('link', { name: 'Products' })).toBeVisible()
   await user.click(screen.getByRole('button', { name: 'Close navigation' }))
   expect(screen.getByRole('complementary', { name: 'Table order' })).toBeVisible()
-  expect(screen.getByLabelText('Zone')).toHaveValue('2')
+  expect(screen.getByLabelText('Zone')).toHaveTextContent('Main room')
 })
 
 test('keeps the expanded canvas mounted while another zone map loads', async () => {
@@ -183,10 +201,11 @@ test('keeps the expanded canvas mounted while another zone map loads', async () 
   const { client } = renderOrdering()
   client.removeQueries({ queryKey: queryKeys.zoneMap(1) })
   const user = await selectStaff()
-  await user.selectOptions(screen.getByLabelText('Zone'), '1')
+  await user.click(screen.getByLabelText('Zone'))
+  await user.click(await screen.findByRole('option', { name: 'Patio' }))
   await waitFor(() => expect(load).toHaveBeenCalled())
   expect(screen.getByRole('region', { name: 'Zone map canvas' })).toBeVisible()
-  expect(screen.getByLabelText('Zone')).toHaveValue('1')
+  expect(screen.getByLabelText('Zone')).toHaveTextContent('Patio')
   finish?.({ version: 1, items: [
     { id: 'table-2', kind: 'table', tableNumber: 2, x: 30, y: 30, width: 120, height: 100 },
   ] })
@@ -239,7 +258,7 @@ test('switches staff in one click using visible bubbles and highlights who recei
   expect(sam).toHaveAttribute('aria-pressed', 'true')
   expect(alex).toHaveAttribute('aria-pressed', 'false')
   expect(screen.getByRole('complementary', { name: 'Table order' })).toHaveTextContent('Taking orders as Sam')
-  expect(screen.getByLabelText('Zone')).toHaveValue('2')
+  expect(screen.getByLabelText('Zone')).toHaveTextContent('Main room')
   await user.click(screen.getByRole('button', { name: 'Drinks' }))
   await user.click(screen.getByRole('button', { name: 'Add Coca-Cola' }))
   await waitFor(() => expect(add).toHaveBeenCalledWith(1, expect.objectContaining({ staffId: 3 })))

@@ -9,6 +9,7 @@ import { ZoneMapCanvas } from '@/components/restaurant/zone-map-canvas'
 import { StoreLayout } from '@/components/store-layout'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import type { StaffMember, TableSession, TableState } from '@/features/ordering/domain/ordering'
 import { useOrderingStaff, useTableSessions } from '@/features/ordering/hooks'
 import { hasHttpStatus } from '@/features/restaurant/application/http-error'
@@ -20,7 +21,6 @@ import { UserAvatar } from '@/components/users/user-avatar'
 import { getUserName } from '@/features/users/domain/user-profile'
 
 const ignoreMapChange = () => {}
-const selectClass = 'min-h-11 rounded-md border bg-background px-3 text-base'
 
 function OrderingMap({ zone, zones, staff, staffMembers, onZoneChange, onStaffChange }: {
   zone: Zone
@@ -37,6 +37,7 @@ function OrderingMap({ zone, zones, staff, staffMembers, onZoneChange, onStaffCh
   const sessions = useTableSessions()
   const [selected, setSelected] = useState<string>()
   const [receipt, setReceipt] = useState<TableSession>()
+  const zoneOptions = useMemo(() => zones.map((item) => ({ value: String(item.id), label: item.name })), [zones])
   const revealSelectedStaff = useCallback((button: HTMLButtonElement | null) => {
     if (!button) return
     const reveal = () => button.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
@@ -83,12 +84,18 @@ function OrderingMap({ zone, zones, staff, staffMembers, onZoneChange, onStaffCh
       onSelect={selectTable} onChange={ignoreMapChange}
       toolbar={<>
         <Label htmlFor="ordering-zone" className="sr-only sm:not-sr-only">{t`Zone`}</Label>
-        <select id="ordering-zone" className={`${selectClass} w-full min-w-0 max-w-full sm:w-auto sm:max-w-64`} value={zone.id} disabled={!staff}
-          onChange={(event) => {
-            setSelected(undefined); setReceipt(undefined); onZoneChange(Number(event.target.value))
+        <Select items={zoneOptions} value={String(zone.id)} disabled={!staff}
+          onValueChange={(value) => {
+            if (value === null) return
+            setSelected(undefined); setReceipt(undefined); onZoneChange(Number(value))
           }}>
-          {zones.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
-        </select>
+          <SelectTrigger id="ordering-zone" className="w-full min-w-0 max-w-full sm:w-auto sm:max-w-64">
+            <SelectValue className="min-w-0" />
+          </SelectTrigger>
+          <SelectContent alignItemWithTrigger={false}>
+            {zoneOptions.map((option) => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}
+          </SelectContent>
+        </Select>
         <div role="group" aria-label={t`Staff members`}
           className="flex w-full min-w-0 max-w-full items-center gap-2 overflow-x-auto p-1 sm:w-auto sm:flex-1">
           {staffMembers.map((member) => <Button key={member.id} type="button" variant="ghost"
@@ -129,6 +136,7 @@ function OrderingContent() {
   const zonesQuery = useZones()
   const { staff, selectStaff } = useOrderingStaffSelection()
   const [zoneId, setZoneId] = useState<number>()
+  const zoneOptions = useMemo(() => zonesQuery.data?.map((zone) => ({ value: String(zone.id), label: zone.name })) ?? [], [zonesQuery.data])
   if ([staffQuery.error, zonesQuery.error].some((error) => hasHttpStatus(error, 401))) {
     return <Navigate to={buildLinkWithRedirect('/login', location.pathname + location.search)} replace />
   }
@@ -169,10 +177,15 @@ function OrderingContent() {
       : !zone ? <div className="space-y-3">
         <p>{t`No primary zone is configured. Choose a zone to start.`}</p>
         <Label htmlFor="initial-ordering-zone">{t`Zone`}</Label>
-        <select id="initial-ordering-zone" className={selectClass} defaultValue="" onChange={(event) => setZoneId(Number(event.target.value))}>
-          <option disabled value="">{t`Select a zone`}</option>
-          {zonesQuery.data.map((candidate) => <option key={candidate.id} value={candidate.id}>{candidate.name}</option>)}
-        </select>
+        <Select items={zoneOptions} value={zoneId === undefined ? null : String(zoneId)}
+          onValueChange={(value) => { if (value !== null) setZoneId(Number(value)) }}>
+          <SelectTrigger id="initial-ordering-zone" className="w-full">
+            <SelectValue>{t`Select a zone`}</SelectValue>
+          </SelectTrigger>
+          <SelectContent alignItemWithTrigger={false}>
+            {zoneOptions.map((option) => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}
+          </SelectContent>
+        </Select>
       </div> : <OrderingMap zone={zone} zones={zonesQuery.data} staff={staff} staffMembers={staffQuery.data}
         onZoneChange={setZoneId} onStaffChange={selectStaff} />}
   </div>
