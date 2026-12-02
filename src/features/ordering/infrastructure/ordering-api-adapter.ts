@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { userProfileSchema } from '@/lib/user-profile-schema'
 import type { OrderingRepository } from '@/features/ordering/domain/ordering'
 import { resolveServiceUrl } from '@/lib/http'
 
@@ -56,7 +57,7 @@ export function createOrderingApi(serviceUrl: string): OrderingRepository {
 
   return {
     async listStaff(signal) {
-      return z.array(z.object({ id, email: z.string() })).parse(await request('/staff', signal))
+      return z.array(userProfileSchema.extend({ id, email: z.string() })).parse(await request('/staff', signal))
     },
     async listSessions(signal) {
       return z.array(sessionSchema).parse(await request('/sessions', signal))

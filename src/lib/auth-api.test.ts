@@ -8,6 +8,15 @@ afterEach(() => {
 })
 
 describe('auth API', () => {
+  it('sends the registration first name without changing login credentials', async () => {
+    const fetch = vi.fn().mockResolvedValue(new Response(JSON.stringify(user), { status: 201 }))
+    vi.stubGlobal('fetch', fetch)
+    const registration = { ...credentials, firstName: 'Alex' }
+    await createAuthApi('https://auth.example.com').registerUser(registration)
+    expect(fetch).toHaveBeenLastCalledWith('https://auth.example.com/auth/register', expect.objectContaining({
+      body: JSON.stringify(registration),
+    }))
+  })
   it.each([
     ['login', '/auth/login'],
     ['registerUser', '/auth/register'],

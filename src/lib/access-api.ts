@@ -1,5 +1,7 @@
 import { z } from 'zod'
 import { resolveServiceUrl } from '@/lib/http'
+import { userProfileSchema } from '@/lib/user-profile-schema'
+import type { UserInput } from '@/features/users/domain/user'
 
 const permissionSchema = z.object({ id: z.number().int().positive(), name: z.string() })
 const roleSchema = z.object({
@@ -8,7 +10,7 @@ const roleSchema = z.object({
   permissions: z.array(permissionSchema),
 })
 
-const userSchema = z.object({
+const userSchema = userProfileSchema.extend({
   id: z.number().int().positive(),
   email: z.string(),
   created_at: z.string(),
@@ -19,7 +21,7 @@ const userSchema = z.object({
 export type Permission = z.infer<typeof permissionSchema>
 export type Role = z.infer<typeof roleSchema>
 export type AccessUser = z.infer<typeof userSchema>
-export type UserInput = { email: string; roleId: number; password?: string }
+export type { UserInput } from '@/features/users/domain/user'
 
 export class AccessApiError extends Error {
   readonly status: number

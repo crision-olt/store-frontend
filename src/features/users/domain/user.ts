@@ -1,6 +1,7 @@
 import type { Role } from '@/features/access/domain/access'
+import type { UserProfile } from './user-profile'
 
-export type User = {
+export type User = UserProfile & {
   id: number
   email: string
   created_at: string
@@ -8,7 +9,7 @@ export type User = {
   role: { id: number; name: string }
 }
 
-export type UserInput = { email: string; roleId: number; password?: string }
+export type UserInput = { email: string; roleId: number; password?: string } & Partial<UserProfile>
 
 export interface UserRepository {
   listUsers(): Promise<User[]>

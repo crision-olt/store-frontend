@@ -22,8 +22,8 @@ function renderUsersPage() {
   client.setQueryData(queryKeys.currentUser, { id: 1, email: 'admin@example.com', created_at: '2026-01-01' })
   client.setQueryData(queryKeys.roles, [{ id: 3, name: 'reader', permissions: [] }, { id: 4, name: 'manager', permissions: [] }])
   client.setQueryData(queryKeys.users, [
-    { id: 7, email: 'member@example.com', created_at: '2026-01-01T00:00:00.000Z', blocked: false, role: { id: 3, name: 'reader' } },
-    { id: 8, email: 'fired@example.com', created_at: '2026-01-01T00:00:00.000Z', blocked: true, role: { id: 4, name: 'manager' } },
+    { id: 7, email: 'member@example.com', firstName: 'Alex', lastName: 'Rivera', color: '#000000', created_at: '2026-01-01T00:00:00.000Z', blocked: false, role: { id: 3, name: 'reader' } },
+    { id: 8, email: 'fired@example.com', firstName: 'Sam', lastName: '', color: '#476b9e', created_at: '2026-01-01T00:00:00.000Z', blocked: true, role: { id: 4, name: 'manager' } },
   ])
   render(
     <I18nProvider i18n={i18n}>
@@ -59,6 +59,9 @@ describe('users page', () => {
     const savedUser = {
       id: 7,
       email: 'updated@example.com',
+      firstName: 'Taylor',
+      lastName: '',
+      color: '#735a8e' as const,
       created_at: '2026-01-01T00:00:00.000Z',
       blocked: false,
       role: { id: 3, name: 'reader' },
@@ -71,10 +74,20 @@ describe('users page', () => {
     const dialog = within(screen.getByRole('dialog', { name: 'Edit user' }))
     await user.clear(dialog.getByLabelText('Email'))
     await user.type(dialog.getByLabelText('Email'), 'updated@example.com')
+    expect(dialog.getByLabelText('First name')).toHaveValue('Alex')
+    expect(dialog.getByLabelText('Last name')).toHaveValue('Rivera')
+    await user.clear(dialog.getByLabelText('First name'))
+    await user.type(dialog.getByLabelText('First name'), 'Taylor')
+    await user.clear(dialog.getByLabelText('Last name'))
+    await user.click(dialog.getByRole('combobox', { name: 'Color' }))
+    await user.keyboard('{ArrowDown}')
+    await user.click(await screen.findByRole('option', { name: 'Purple' }))
     await user.click(dialog.getByRole('button', { name: 'Save' }))
 
     await waitFor(() => {
-      expect(updateUser).toHaveBeenCalledWith(7, { email: 'updated@example.com', roleId: 3 })
+      expect(updateUser).toHaveBeenCalledWith(7, {
+        email: 'updated@example.com', roleId: 3, firstName: 'Taylor', lastName: '', color: '#735a8e',
+      })
     })
     updateUser.mockRestore()
     listUsers.mockRestore()

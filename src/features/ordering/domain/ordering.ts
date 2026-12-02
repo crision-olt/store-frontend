@@ -1,4 +1,6 @@
-export type StaffMember = { id: number; email: string }
+import type { UserProfile } from '@/features/users/domain/user-profile'
+
+export type StaffMember = { id: number; email: string } & UserProfile
 export type PaymentMode = 'full' | 'equal' | 'items'
 export type PaymentMethod = 'cash' | 'card' | 'other'
 export type TableState = 'empty' | 'open' | 'partially_paid'

@@ -32,7 +32,7 @@ function UsersContent() {
     <div className="mx-auto flex max-w-6xl flex-col gap-6 p-4 sm:p-6">
       <div className="flex flex-col gap-1">
         <h1 className="text-2xl font-semibold tracking-tight">{t`Users`}</h1>
-        <p className="text-sm text-muted-foreground">{t`Create users, change their email or password, and assign roles.`}</p>
+        <p className="text-sm text-muted-foreground">{t`Create users, edit their names and colors, change credentials, and assign roles.`}</p>
       </div>
       <div className="flex min-w-0 flex-col gap-4">
         <Card className="w-full max-w-xl">

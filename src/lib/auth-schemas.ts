@@ -12,6 +12,7 @@ export const getLoginSchema = (i18n: I18n) =>
 export const getRegisterSchema = (i18n: I18n) =>
   z
     .object({
+      firstName: z.string().trim().min(1, t(i18n)`First name is required`).max(100, t(i18n)`First name must be at most 100 characters`),
       email: z.email(t(i18n)`Enter a valid email`),
       password: z.string().min(8, t(i18n)`Password must be at least 8 characters`),
       confirmPassword: z.string().min(1, t(i18n)`Confirm your password`),

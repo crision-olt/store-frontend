@@ -1,6 +1,5 @@
 import { useLingui } from '@lingui/react/macro'
 import { Dialog } from '@base-ui/react/dialog'
-import { UserRound } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import { RequireAuth } from '@/components/auth/require-auth'
@@ -16,6 +15,8 @@ import type { Zone } from '@/features/restaurant/domain/restaurant'
 import { useTables, useZoneMap, useZones } from '@/features/restaurant/hooks'
 import { buildLinkWithRedirect } from '@/lib/redirect'
 import { useOrderingStaffSelection } from '@/hooks/use-ordering-staff'
+import { UserAvatar } from '@/components/users/user-avatar'
+import { getUserName } from '@/features/users/domain/user-profile'
 
 const ignoreMapChange = () => {}
 const selectClass = 'min-h-11 rounded-md border bg-background px-3 text-base'
@@ -34,6 +35,7 @@ function OrderingMap({ zone, zones, staff, onZoneChange, onStaffChange }: {
   const sessions = useTableSessions()
   const [selected, setSelected] = useState<string>()
   const [receipt, setReceipt] = useState<TableSession>()
+  const staffName = staff ? getUserName(staff) : t`Select a staff member`
   const eligible = useMemo(() => tables.data?.filter((table) => zone.tableNumbers.includes(table.number)) ?? [], [tables.data, zone.tableNumbers])
   const items = useMemo(() => map.data?.items.filter((item) =>
     item.kind !== 'table' || eligible.some((table) => table.number === item.tableNumber)) ?? [], [map.data, eligible])
@@ -77,9 +79,9 @@ function OrderingMap({ zone, zones, staff, onZoneChange, onStaffChange }: {
           {zones.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
         </select>
         <Button variant="outline" className="min-h-11 min-w-0 max-w-[45%] gap-2 sm:max-w-64" onClick={onStaffChange}
-          aria-label={staff ? t`Change staff member: ${staff.email}` : t`Select a staff member`}>
-          <UserRound aria-hidden="true" className="shrink-0" />
-          <span className="truncate">{staff?.email ?? t`Select a staff member`}</span>
+          aria-label={staff ? t`Change staff member: ${staffName}` : t`Select a staff member`}>
+          {staff && <UserAvatar user={staff} className="size-6 text-xs" />}
+          <span className="truncate">{staffName}</span>
         </Button>
       </>}
       sidebar={tableNumber === undefined || !staff ? undefined : <TableOrderPanel key={`${staff.id}-${tableNumber}`}
@@ -127,11 +129,10 @@ function OrderingContent() {
             : <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               {staffQuery.data.map((member) => <li key={member.id} className="min-w-0">
                 <Button variant="outline" className="h-auto min-h-32 w-full flex-col gap-3 rounded-2xl px-3 py-4 whitespace-normal"
-                  aria-label={member.email} onClick={() => selectStaff(member)}>
-                  <span aria-hidden="true" className="flex size-14 items-center justify-center rounded-full bg-primary/10 text-xl font-semibold text-primary">
-                    {member.email.slice(0, 1).toLocaleUpperCase()}
-                  </span>
-                  <span className="w-full wrap-anywhere text-center text-sm">{member.email}</span>
+                  aria-label={`${getUserName(member)} (${member.email})`} onClick={() => selectStaff(member)}>
+                  <UserAvatar user={member} className="size-14 text-xl" />
+                  <span className="w-full wrap-anywhere text-center text-sm">{getUserName(member)}</span>
+                  <span className="w-full wrap-anywhere text-center text-xs text-muted-foreground">{member.email}</span>
                 </Button>
               </li>)}
             </ul>}

@@ -20,7 +20,7 @@ export function RegisterPage() {
   const registerMutation = useRegister()
   const { control, handleSubmit, setError, trigger, formState } = useForm<RegisterValues>({
     resolver: zodResolver(schema),
-    defaultValues: { email: '', password: '', confirmPassword: '' },
+    defaultValues: { firstName: '', email: '', password: '', confirmPassword: '' },
   })
 
   useRevalidateOnLocale({ formState, trigger })
@@ -30,6 +30,7 @@ export function RegisterPage() {
       await registerMutation.mutateAsync({
         email: values.email,
         password: values.password,
+        firstName: values.firstName,
       })
       navigate(redirect || '/')
     } catch (error) {
@@ -48,6 +49,7 @@ export function RegisterPage() {
     >
       <form onSubmit={handleSubmit(onSubmit)} noValidate>
         <FieldGroup>
+          <TextField control={control} name="firstName" label={t`First name`} autoComplete="given-name" />
           <TextField control={control} name="email" label={t`Email`} type="email" autoComplete="email" />
           <TextField control={control} name="password" label={t`Password`} type="password" autoComplete="new-password" />
           <TextField control={control} name="confirmPassword" label={t`Confirm password`} type="password" autoComplete="new-password" />

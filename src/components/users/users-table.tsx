@@ -8,6 +8,8 @@ import { tableFeatureSet, type TableFeatureSet } from '@/components/table/featur
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
 import { UserActions } from '@/components/users/user-actions'
+import { UserAvatar } from '@/components/users/user-avatar'
+import { getUserName } from '@/features/users/domain/user-profile'
 import type { User } from '@/features/users/domain/user'
 import type { Role } from '@/features/access/domain/access'
 
@@ -26,6 +28,7 @@ export function UsersTable({ users = emptyUsers, roles = emptyRoles, isLoading }
   const locale = i18n.locale
   const labels = useMemo(() => ({
     email: t`Email`,
+    name: t`Name`,
     role: t`Role`,
     status: t`Status`,
     created_at: t`Created`,
@@ -39,6 +42,16 @@ export function UsersTable({ users = emptyUsers, roles = emptyRoles, isLoading }
   }), [t])
 
   const columns = useMemo(() => columnHelper.columns([
+    columnHelper.accessor(getUserName, {
+      id: 'name',
+      header: labels.name,
+      size: 220,
+      cell: ({ row }) => <span className="flex min-w-0 items-center gap-2">
+        <UserAvatar user={row.original} />
+        <span className="truncate">{getUserName(row.original)}</span>
+      </span>,
+      meta: { textEllipsis: true, enableCellTooltip: true },
+    }),
     columnHelper.accessor('email', {
       header: labels.email,
       size: 260,

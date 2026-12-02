@@ -1,7 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { authUseCases } from '@/features/auth/auth'
-import type { AuthUser, Credentials } from '@/features/auth/domain/auth'
+import type { AuthUser, Credentials, Registration } from '@/features/auth/domain/auth'
 import type { EndpointMutationOptions, EndpointQueryOptions } from '@/hooks/endpoint-options'
 import { mutationKeys, queryKeys } from '@/lib/query-keys'
 
@@ -23,7 +23,7 @@ export function useLogin(options?: EndpointMutationOptions<AuthUser, Credentials
   })
 }
 
-export function useRegister(options?: EndpointMutationOptions<AuthUser, Credentials>) {
+export function useRegister(options?: EndpointMutationOptions<AuthUser, Registration>) {
   return useMutation({
     ...options,
     mutationKey: mutationKeys.register,

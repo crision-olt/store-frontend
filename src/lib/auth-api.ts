@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import type { LoginValues } from '@/lib/auth-schemas'
 import { resolveServiceUrl } from '@/lib/http'
+import type { Registration } from '@/features/auth/domain/auth'
 
 const userSchema = z.object({
   id: z.number(),
@@ -19,12 +20,15 @@ export class AuthApiError extends Error {
 }
 
 export function createAuthApi(serviceUrl: string) {
-  async function submit(path: string, values: LoginValues) {
+  async function submit(path: string, values: Registration) {
     const response = await fetch(resolveServiceUrl(serviceUrl, path), {
       method: 'POST',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: values.email, password: values.password }),
+      body: JSON.stringify({
+        email: values.email, password: values.password,
+        ...(path === '/auth/register' && values.firstName !== undefined ? { firstName: values.firstName } : {}),
+      }),
     })
     if (!response.ok) throw new AuthApiError(response.status)
     return userSchema.parse(await response.json())
@@ -32,7 +36,7 @@ export function createAuthApi(serviceUrl: string) {
 
   return {
     login: (values: LoginValues) => submit('/auth/login', values),
-    registerUser: (values: LoginValues) => submit('/auth/register', values),
+    registerUser: (values: Registration) => submit('/auth/register', values),
     async getCurrentUser() {
       const response = await fetch(resolveServiceUrl(serviceUrl, '/auth/me'), {
         credentials: 'include',

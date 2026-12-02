@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import type { OrderVersion, StaffMember, TableSession } from '@/features/ordering/domain/ordering'
+import { getUserName } from '@/features/users/domain/user-profile'
 import { useAddOrderItem, useCloseTable } from '@/features/ordering/hooks'
 import { useCategories, useProducts, useSubcategories } from '@/features/products/hooks'
 import { hasHttpStatus } from '@/features/restaurant/application/http-error'
@@ -59,6 +60,7 @@ export function TableOrderPanel({ number, staff, session, onClose, onClosed }: {
   }
   const busy = add.isPending || close.isPending
   const version = { staffId: staff.id, sessionId: session?.id ?? null, version: session?.version ?? 0 }
+  const staffName = getUserName(staff)
   const mutationError = add.error ?? close.error
 
   return <div className="space-y-5">
@@ -66,7 +68,7 @@ export function TableOrderPanel({ number, staff, session, onClose, onClosed }: {
       <h2 ref={heading} tabIndex={-1} className="text-lg font-semibold outline-none">{t`Table ${number}`}</h2>
       <Button variant="outline" onClick={onClose} disabled={busy}>{t`Close sidebar`}</Button>
     </header>
-    <p className="wrap-anywhere text-sm text-muted-foreground">{t`Taking orders as ${staff.email}`}</p>
+    <p className="wrap-anywhere text-sm text-muted-foreground">{t`Taking orders as ${staffName}`}</p>
     {notice && <p role="status" className="text-sm">{notice}</p>}
     {mutationError && <p role="alert" className="text-sm text-destructive">
       {hasHttpStatus(mutationError, 409)

@@ -59,7 +59,7 @@ describe('access API', () => {
   })
 
   it('lists, creates and updates users', async () => {
-    const user = { id: 5, email: 'a@b.co', created_at: '2026-01-01T00:00:00.000Z', blocked: false, role: { id: 3, name: 'viewer' } }
+    const user = { id: 5, email: 'a@b.co', firstName: 'Alex', lastName: '', color: '#000000', created_at: '2026-01-01T00:00:00.000Z', blocked: false, role: { id: 3, name: 'viewer' } }
     const fetch = vi.fn()
       .mockResolvedValueOnce(new Response(JSON.stringify([user])))
       .mockResolvedValueOnce(new Response(JSON.stringify(user), { status: 201 }))
@@ -79,7 +79,7 @@ describe('access API', () => {
   })
 
   it('blocks and unblocks users', async () => {
-    const user = { id: 5, email: 'a@b.co', created_at: '2026-01-01T00:00:00.000Z', blocked: true, role: { id: 3, name: 'viewer' } }
+    const user = { id: 5, email: 'a@b.co', firstName: 'Alex', lastName: '', color: '#000000', created_at: '2026-01-01T00:00:00.000Z', blocked: true, role: { id: 3, name: 'viewer' } }
     const fetch = vi.fn()
       .mockResolvedValueOnce(new Response(JSON.stringify(user)))
       .mockResolvedValueOnce(new Response(JSON.stringify({ ...user, blocked: false })))

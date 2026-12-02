@@ -50,7 +50,8 @@ function renderOrdering(sessions: TableSession[] = []) {
   const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, retry: false } } })
   client.setQueryData(queryKeys.currentUser, { id: 1, email: 'login@example.test', created_at: item.addedAt })
   const staff = [
-    { id: 2, email: 'staff@example.test' }, { id: 3, email: 'another@example.test' },
+    { id: 2, email: 'staff@example.test', firstName: 'Alex', lastName: 'Rivera', color: '#476b9e' as const },
+    { id: 3, email: 'another@example.test', firstName: 'Sam', lastName: '', color: '#000000' as const },
   ]
   client.setQueryData(queryKeys.orderingStaff, staff)
   vi.spyOn(orderingUseCases, 'listStaff').mockResolvedValue(staff)
@@ -77,7 +78,7 @@ function renderOrdering(sessions: TableSession[] = []) {
 async function selectStaff() {
   const user = userEvent.setup()
   await user.click(within(screen.getByRole('dialog', { name: 'Who is taking orders?' }))
-    .getByRole('button', { name: 'staff@example.test' }))
+    .getByRole('button', { name: 'Alex Rivera (staff@example.test)' }))
   return user
 }
 
@@ -86,10 +87,13 @@ afterEach(() => { vi.restoreAllMocks(); vi.useRealTimers() })
 test('requires a new staff selection on each visit and starts on the primary zone', async () => {
   const rendered = renderOrdering()
   const picker = screen.getByRole('dialog', { name: 'Who is taking orders?' })
+  const person = within(picker).getByRole('button', { name: 'Alex Rivera (staff@example.test)' })
+  expect(within(person).getByText('AR')).toHaveStyle({ backgroundColor: '#476b9e' })
   expect(within(picker).queryByRole('combobox')).not.toBeInTheDocument()
   fireEvent.keyDown(picker, { key: 'Escape' })
   expect(picker).toBeVisible()
   const user = await selectStaff()
+  expect(screen.getByRole('button', { name: 'Change staff member: Alex Rivera' })).toBeVisible()
   expect(screen.getByLabelText('Zone')).toHaveValue('2')
   expect(screen.getByRole('button', { name: /Table 1/ })).toHaveAttribute('data-state', 'empty')
   await user.selectOptions(screen.getByLabelText('Zone'), '1')
@@ -202,7 +206,7 @@ test('switches staff next to the zone and attributes subsequent additions to the
   const user = await selectStaff()
   await user.click(screen.getByRole('button', { name: /Table 1/ }))
   await user.click(screen.getByRole('button', { name: /Change staff member/ }))
-  await user.click(screen.getByRole('button', { name: 'another@example.test' }))
+  await user.click(screen.getByRole('button', { name: 'Sam (another@example.test)' }))
   await user.click(screen.getByRole('button', { name: 'Drinks' }))
   await user.click(screen.getByRole('button', { name: 'Add Coca-Cola' }))
   await waitFor(() => expect(add).toHaveBeenCalledWith(1, expect.objectContaining({ staffId: 3 })))
@@ -224,7 +228,7 @@ test('locks at exactly one minute of inactivity, resets on interaction and disca
   expect(screen.getByRole('dialog', { name: 'Who is taking orders?' })).toBeVisible()
   expect(close).not.toHaveBeenCalled()
   vi.useRealTimers()
-  await user.click(screen.getByRole('button', { name: 'another@example.test' }))
+  await user.click(screen.getByRole('button', { name: 'Sam (another@example.test)' }))
   expect(screen.queryByRole('button', { name: 'Confirm close' })).not.toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Close table and generate invoice' })).toBeVisible()
 })

@@ -41,7 +41,7 @@ export function UserActions({ user, roles }: { user: User; roles: Role[] }) {
             <Dialog.Backdrop className="fixed inset-0 z-40 bg-black/50" />
             <Dialog.Popup className="fixed top-1/2 left-1/2 z-50 max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 space-y-4 overflow-y-auto rounded-xl border bg-background p-6 text-foreground shadow-lg outline-none">
               <Dialog.Title className="text-lg font-semibold">{t`Edit user`}</Dialog.Title>
-              <UserForm idPrefix={`user-${user.id}`} roles={roles} initial={{ email: user.email, roleId: user.role.id }}
+              <UserForm idPrefix={`user-${user.id}`} roles={roles} initial={{ ...user, roleId: user.role.id }}
                 passwordRequired={false} submitLabel={t`Save`} pending={update.isPending} error={update.error}
                 onSubmit={(input) => update.mutate({ id: user.id, input })} onCancel={() => setEditing(false)} />
             </Dialog.Popup>

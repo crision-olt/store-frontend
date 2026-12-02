@@ -78,14 +78,15 @@ falling back to another destination.
 ### Taking table orders
 
 Before using `/ordering`, apply the companion service's repeatable
-`sql/ordering.sql` and `sql/ordering-close.sql` migrations and configure a zone
+`sql/user-profiles.sql`, `sql/ordering.sql` and `sql/ordering-close.sql` migrations and configure a zone
 with placed tables in Zone maps. Existing installations must run
 `sql/ordering-close.sql` before deploying payment-free closure.
 Set a primary zone in Zones to make it the initial view; otherwise the screen
 asks which zone to use.
 
 - Select the staff member from the blocking bubble picker on every visit.
-  Accounts currently have only an email, so that is their visible label.
+  Bubbles display full names, initials and each user's chosen color, with email
+  underneath to distinguish people sharing a name.
   The page locks again after exactly 60 seconds without pointer, keyboard or
   scrolling activity, including time spent in a background tab. Choose a person
   again to unlock it; pending confirmations are discarded. The staff button
@@ -113,6 +114,12 @@ Closed tables become available again and appear in
 of live records. Invoice history shows 50 receipts at a time with an older-page
 button. Amounts use the existing EUR convention and timestamps display in the
 browser's timezone.
+
+Registration asks for a first name; surname starts empty and color starts black.
+The Users page lets you edit both names and choose from nine named, muted colors
+with visual swatches. Existing users initially use the email prefix as their name
+until edited. New order/payment snapshots retain the full name at that moment;
+editing a profile does not rename historical invoice entries.
 
 Stale mutations are rejected without overwriting newer orders. Review refreshed
 data before retrying. After a network failure, reload before retrying to determine
