@@ -51,6 +51,21 @@ function OrderingMap({ zone, zones, staff, staffMembers, onZoneChange, onStaffCh
   const eligible = useMemo(() => tables.data?.filter((table) => zone.tableNumbers.includes(table.number)) ?? [], [tables.data, zone.tableNumbers])
   const items = useMemo(() => map.data?.items.filter((item) =>
     item.kind !== 'table' || eligible.some((table) => table.number === item.tableNumber)) ?? [], [map.data, eligible])
+  const staffControls = <div role="group" aria-label={t`Staff members`}
+    className="flex w-full min-w-0 max-w-full items-center gap-2 overflow-x-auto p-1 sm:w-auto sm:flex-1">
+    {staffMembers.map((member) => <Button key={member.id} type="button" variant="ghost"
+      ref={staff?.id === member.id ? revealSelectedStaff : undefined}
+      className="size-11 shrink-0 rounded-full p-0 aria-pressed:bg-accent aria-pressed:text-accent-foreground focus-visible:ring-inset"
+      aria-label={`${getUserName(member)} (${member.email})`} aria-pressed={staff?.id === member.id}
+      disabled={!staff} onClick={() => onStaffChange(member)}>
+      <span className="relative">
+        <UserAvatar user={member} className="size-8 text-sm" />
+        {staff?.id === member.id && <span className="absolute -right-1 -bottom-1 rounded-full bg-primary p-0.5 text-primary-foreground">
+          <Check aria-hidden="true" className="size-3" />
+        </span>}
+      </span>
+    </Button>)}
+  </div>
   const states = useMemo(() => {
     const result: Record<number, TableState> = {}
     for (const table of eligible) {
@@ -98,25 +113,23 @@ function OrderingMap({ zone, zones, staff, staffMembers, onZoneChange, onStaffCh
             </SelectContent>
           </Select>
         </>}
-        <div role="group" aria-label={t`Staff members`}
-          className="flex w-full min-w-0 max-w-full items-center gap-2 overflow-x-auto p-1 sm:w-auto sm:flex-1">
-          {staffMembers.map((member) => <Button key={member.id} type="button" variant="ghost"
-            ref={staff?.id === member.id ? revealSelectedStaff : undefined}
-            className="size-11 shrink-0 rounded-full p-0 aria-pressed:bg-accent aria-pressed:text-accent-foreground focus-visible:ring-inset"
-            aria-label={`${getUserName(member)} (${member.email})`} aria-pressed={staff?.id === member.id}
-            disabled={!staff} onClick={() => onStaffChange(member)}>
-            <span className="relative">
-              <UserAvatar user={member} className="size-8 text-sm" />
-              {staff?.id === member.id && <span className="absolute -right-1 -bottom-1 rounded-full bg-primary p-0.5 text-primary-foreground">
-                <Check aria-hidden="true" className="size-3" />
-              </span>}
-            </span>
-          </Button>)}
-        </div>
+        {tableNumber === undefined && staffControls}
       </>}
-      sidebar={tableNumber === undefined || !staff ? undefined : <TableOrderPanel key={`${staff.id}-${tableNumber}`}
-        number={tableNumber} staff={staff} session={session} onClose={() => setSelected(undefined)}
-        onClosed={(closed) => { setReceipt(closed); setSelected(undefined) }} />} />
+    />
+    {tableNumber !== undefined && staff && <Dialog.Root open onOpenChange={(open) => {
+      if (!open) setSelected(undefined)
+    }}>
+      <Dialog.Portal>
+        <Dialog.Backdrop className="fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm" />
+        <Dialog.Popup className="fixed top-1/2 right-4 z-[70] max-h-[calc(100dvh-2rem)] w-[min(24rem,calc(100vw-2rem))] -translate-y-1/2 overflow-auto overscroll-contain outline-none">
+          <Dialog.Title className="sr-only">{t`Table order`}</Dialog.Title>
+          <div className="py-2">{staffControls}</div>
+          <TableOrderPanel key={`${staff.id}-${tableNumber}`} number={tableNumber} staff={staff} session={session}
+            onClose={() => setSelected(undefined)}
+            onClosed={(closed) => { setReceipt(closed); setSelected(undefined) }} />
+        </Dialog.Popup>
+      </Dialog.Portal>
+    </Dialog.Root>}
     {receipt && <p role="status" className="shrink-0 border-t bg-card p-3 text-sm">
       {t`Table ${receipt.tableNumber} closed. Invoice #${receipt.id} saved.`} <Link to="/invoices" className="underline">{t`View invoices`}</Link>
     </p>}

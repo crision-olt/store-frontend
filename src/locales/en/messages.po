@@ -286,8 +286,8 @@ msgid "Close navigation"
 msgstr "Close navigation"
 
 #: src/components/ordering/table-order-panel.tsx:70
-msgid "Close sidebar"
-msgstr "Close sidebar"
+msgid "Close order panel"
+msgstr "Close order panel"
 
 #: src/components/ordering/table-order-panel.tsx:134
 msgid "Close table"

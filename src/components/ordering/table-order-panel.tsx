@@ -67,7 +67,7 @@ export function TableOrderPanel({ number, staff, session, onClose, onClosed }: {
   return <div className="space-y-5">
     <header className="flex items-center justify-between gap-3">
       <h2 ref={heading} tabIndex={-1} className="text-lg font-semibold outline-none">{t`Table ${number}`}</h2>
-      <Button variant="outline" onClick={onClose} disabled={busy}>{t`Close sidebar`}</Button>
+      <Button variant="outline" onClick={onClose} disabled={busy}>{t`Close order panel`}</Button>
     </header>
     <p className="wrap-anywhere text-sm text-muted-foreground">{t`Taking orders as ${staffName}`}</p>
     {notice && <p role="status" className="text-sm">{notice}</p>}
