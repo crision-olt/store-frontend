@@ -46,6 +46,7 @@ describe('store navigation', () => {
     expect(markup).toMatch(new RegExp(`aria-current="page"[^>]*href="${path}"`))
     expect(markup).toContain(content)
     expect(markup).toContain('Sign out')
+    expect(markup).toContain('Open navigation')
     expect(markup).not.toContain('Switch to light mode')
     expect(markup).not.toContain('Switch to dark mode')
   })

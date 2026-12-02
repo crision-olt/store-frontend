@@ -40,7 +40,10 @@ function DimensionInput({ label, value, minimum, maximum, busy, onCommit }: {
         if (valid && number !== value) onCommit(number)
       }}
       onKeyDown={(event) => {
-        if (event.key === 'Enter') { event.preventDefault(); event.currentTarget.blur() }
+        if (event.key === 'Enter' && !event.nativeEvent.isComposing && event.nativeEvent.keyCode !== 229) {
+          event.preventDefault()
+          event.currentTarget.blur()
+        }
       }} />
     {invalid && <p id={`${id}-error`} role="alert" className="text-destructive">
       {t`Enter a whole-number size between ${minimum} and ${maximum}.`}
@@ -111,8 +114,8 @@ function MapEditor({ zone, tables, saved, busy, savingError, onSave, onDirty }: 
   const selectedTable = current?.kind === 'table' ? current.tableNumber : undefined
   return (
     <div className="flex min-w-0 flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <label className="flex min-h-11 items-center gap-2 text-sm">
+      <div className="sticky top-3 z-20 flex flex-col gap-3 rounded-xl border bg-card p-3 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+        <label className="flex min-h-11 items-center gap-2 rounded-lg px-1 text-sm">
           <input type="checkbox" checked={preview} disabled={busy} onChange={(event) => {
             setPreview(event.target.checked); setSelected(undefined); setError('')
           }} />
@@ -132,7 +135,7 @@ function MapEditor({ zone, tables, saved, busy, savingError, onSave, onDirty }: 
       {(error || savingError) && <p role="alert" className="text-sm text-destructive">
         {error || t`Could not save the map. Your changes are kept. Save again, or discard and reload if the map or table assignments changed.`}
       </p>}
-      <div className="grid min-w-0 items-start gap-4 lg:grid-cols-[220px_minmax(0,1fr)]">
+      <div className="grid min-w-0 items-start gap-4 lg:grid-cols-[240px_minmax(0,1fr)]">
         {!preview && <aside aria-label={t`Map tools`} className="space-y-5 rounded-xl border bg-card p-4 lg:col-start-1 lg:row-start-1">
           <section className="space-y-2">
             <h2 className="font-semibold">{t`Map size`}</h2>
