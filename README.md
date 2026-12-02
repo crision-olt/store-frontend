@@ -1,133 +1,627 @@
 # Store frontend
 
-A React and Vite application for managing a store. The frontend is organized around
-feature boundaries so presentation, application workflows, domain rules, and network
-details can change independently.
+A React and Vite application for managing a store's catalog, offers, discounts,
+restaurant layout, and users. English and Spanish are supported for both the
+interface and catalog names.
 
-## Architecture
+This guide explains how the implementation works, where its responsibilities live,
+and the tradeoffs of its design decisions. It describes current behavior, not a
+roadmap: storing discount definitions is not the same as applying them to invoices,
+and displaying permissions is not the same as enforcing authorization.
 
-| Layer | Location | Responsibility |
+## Reading guide
+
+- [Run the application](#local-development)
+- [Architecture and dependency direction](#architecture-and-dependency-direction)
+- [Endpoint hooks, state, and cache keys](#endpoint-hooks-state-and-cache-keys)
+- [Products and the shared table](#products-and-the-shared-table)
+- [Authentication and session isolation](#authentication-and-session-isolation)
+- [Localization and form validation](#localization-and-form-validation)
+- [Business rules by feature](#business-rules-by-feature)
+- [Excel export](#excel-export)
+- [Deployment requirements](#deployment-requirements)
+- [Verification and extending the application](#verification-and-extending-the-application)
+
+## Design decisions at a glance
+
+| Decision | Benefit | Cost or limitation |
 | --- | --- | --- |
-| Presentation | `src/pages`, `src/components` | Render views, collect input, and show loading, success, and error states. |
-| Server-state hooks | `src/features/<feature>/hooks.ts` | Bind endpoints to TanStack Query and own cache keys, invalidation, and cache updates. |
-| Application | `src/features/<feature>/application` | Expose use cases and feature workflows to the UI. |
-| Domain | `src/features/<feature>/domain` | Define feature types, rules, and repository contracts without React or network dependencies. |
-| Infrastructure | `src/features/<feature>/infrastructure`, `src/lib/*-api.ts` | Implement repository contracts and handle HTTP, response validation, and service errors. |
-| Composition | Feature entry points under `src/features` | Connect application use cases to concrete infrastructure adapters. |
-| Shared platform | `src/providers`, `src/hooks`, `src/components/ui` | Configure routing, localization, session/query state, and reusable UI. |
-
-The dependency direction is inward:
-
-```text
-pages and components → feature hooks → feature application → domain contracts
-infrastructure adapters → domain contracts
-feature composition → application + infrastructure
-```
-
-Views should use endpoint hooks, not construct queries or call transport APIs. Use cases
-depend on repository interfaces; adapters implement those interfaces and reuse the
-existing API modules instead of duplicating requests or validation. Keep domain rules
-independent of React, TanStack Query, and `fetch`. Add an interface when it protects a
-real feature boundary or makes the workflow independently testable.
-
-For example, product creation flows from the dialog through a create-product use case
-and repository contract to an API adapter. The adapter delegates to the existing
-products API, which owns HTTP and response validation. The view remains responsible
-for form interaction and rendering the result.
-
-### Endpoint hooks and cache keys
-
-Use the feature's query and mutation hooks for endpoint calls. Pass UI callbacks or
-query options such as `enabled`; keep cache invalidation inside the hooks. Shared
-resources, such as roles used by Users and Access, use the same hook and cache entry.
-
-`src/lib/query-keys.ts` defines the resource identifiers and all query/mutation keys.
-Keys start with the resource and HTTP method, for example `[Service.Users, HttpMethod.GET]`.
-Filtered product keys also include their parameters; mutations use `mutationKey`
-with their actual write method. Invalidate the centralized resource query prefix
-when all filtered variants need refreshing.
-
-`Service` and `HttpMethod` are typed, enum-like constant objects because the project enables
-TypeScript's `erasableSyntaxOnly`; they provide named identifiers without requiring
-runtime enum compilation or changing the compiler configuration.
+| Separate domain/application code from React and HTTP. | Business rules can be tested and reused without rendering UI. | More modules; simple operations can remain thin delegations. |
+| Put endpoint setup and invalidation in feature hooks. | Consumers share cache behavior instead of repeating it. | Related resources still need deliberate invalidation rules. |
+| Centralize resource/method identifiers as typed constants. | Named keys preserve consistent literal values without changing the compiler setup. | Prefix matching must be distinguished from exact matching. |
+| Fetch every matching product page, then virtualize rows. | The table and export operate on a complete filtered result. | Network and memory costs still grow with the number of matches. |
+| Project pending creations from mutation state. | Immediate feedback without inserting invented records into server data. | Pending rows need separate identity, recovery, and export rules. |
+| Push blocked-session events and replace invalidated session caches. | Cleanup need not wait for another request, and late results stay in the old cache. | SSE requires deployment support; resetting a session discards unsaved state. |
+| Calculate offer percentages in integer cents. | Currency rounding is explicit rather than accumulated through floating-point operations. | Conversion and rounding rules must stay consistent with the service. |
+| Separate translated UI messages from bilingual catalog fields. | Interface language can change without rewriting database records. | Both message catalogs and translated business data need maintenance. |
 
 ## Local development
 
-1. Install dependencies with `pnpm install`.
-2. Copy `.env.example` to `.env.local` and set `AUTH_SERVICE_URL` to the browser-
-   accessible service origin. The example uses `http://localhost:3000`.
-3. Start `store-service` with its database prepared. The service's `.env.example`
-   sets `AUTH_FRONTEND_URL` to `http://localhost:5173`; update it if Vite uses a
-   different origin, and use the same hostname for both applications.
-4. Run `pnpm dev` and open the URL reported by Vite.
+1. Install dependencies:
 
-The service database must include the `user` role for registration; the documented
-initial schema currently does not create it. Vite embeds `AUTH_SERVICE_URL` at build
-time, so rebuild when it changes. Do not put secrets in this variable.
+   ```bash
+   pnpm install
+   ```
 
-## Session and deployment
+2. Copy [.env.example](./.env.example) to `.env.local`. Set `AUTH_SERVICE_URL` to
+   the browser-accessible service origin; the default example is
+   `http://localhost:3000`.
+3. Prepare the companion `store-service` database and start the service. Its
+   `AUTH_FRONTEND_URL` must match the frontend origin, normally
+   `http://localhost:5173`. Use the same hostname for both applications rather than
+   mixing `localhost` and `127.0.0.1`.
+4. Start Vite and open the URL it reports:
 
-Login and registration call `/auth/login` and `/auth/register` with cookies enabled.
-`AUTH_FRONTEND_URL` must match this application's origin for CORS. The service uses a
-`SameSite=Lax` cookie, so the applications must be deployed on compatible sites for
-the browser to send the session cookie. Production cookies use `Secure` and require
-HTTPS.
+   ```bash
+   pnpm dev
+   ```
 
-Inside the authenticated layout, `useSessionGuard` keeps an `EventSource` connection
-open to `GET /auth/events` with credentials. A `blocked` event triggers logout, query
-cache clearing, and a redirect with a blocked-account notice. A protected request
-returning `401` clears cached data and redirects to login with the current path as the
-return destination. Unsaved changes are lost. The frontend does not refresh tokens or
-poll for expiry; a reverse proxy must allow the service's SSE connection to stay open.
+Database schemas, seed data, migrations, and administrator bootstrapping belong to
+the service, not this frontend. When the repositories are checked out side by side,
+see the [service setup guide](../store-service/README.md). Registration depends on
+the service's seeded `user` role; existing databases must be brought up to date.
 
-The redirect parameter accepts only paths on this frontend's origin and cannot send
-users to external applications.
+`AUTH_SERVICE_URL` is embedded into the browser bundle by
+[vite.config.ts](./vite.config.ts). It is not a server-only secret, and changing it
+requires rebuilding the frontend. Requests require an absolute HTTP(S) service URL;
+[the URL helper](./src/lib/http.ts) rejects invalid origins instead of silently
+falling back to another destination.
 
-## Feature behavior
+## Architecture and dependency direction
 
-- **Catalog:** Categories and subcategories organize products; names support English
-  and Spanish. Older records with no Spanish name fall back to English, but saving an
-  edit requires both names. Product creation supports optional descriptions and
-  allergens. An empty allergen selection means none were recorded, not that a product
-  is allergen-free.
-- **Products:** Creation shows a pending row while saving without inserting it into
-  the catalog cache; failed saves remove the row and reopen the form with entered
-  values. Editing preserves filters and sorting. Archiving hides a product while
-  retaining its data and SKU; there is no restore screen. Existing databases need
-  `sql/products-archived.sql`.
-- **Tables and zones:** Apply the service's zones migration, configure tables, then
-  create zones. Zones can include multiple tables, designate a base zone, and
-  represent outdoor and accessible tables. Saving a new base zone removes that
-  designation from the previous one; disabling outdoor seating clears outdoor
-  selections when saved.
-- **Allergens:** The page is a read-only reference to the 14 EU food allergen
-  categories in English and Spanish.
-- **Menus and promotions:** Bundles contain selected products. Menus use a fixed
-  price or a percentage discount; promotions allow eligible subsets that meet a
-  minimum number of different products. Repeated units count once. These pages
-  preview offer totals; they do not apply offers to orders. Remove archived products
-  from a bundle before saving.
-- **Discounts:** `/discounts` manages invoice-wide discount definitions; it does not
-  apply them to invoices. Apply `sql/discounts.sql` in `store-service` first.
-- **Users and access:** Users can be filtered by email, role, or account status.
-  Roles and permissions can be created, but this page does not assign roles to users.
-  The access API requires `access:manage`; see the service README for administrator
-  bootstrapping.
-- **Product export:** Download Excel exports all loaded results for the current
-  filters and sort, not only visible rows. It includes visible data columns in their
-  displayed order, excludes actions and unsaved products, and preserves numeric
-  prices and ISO creation dates. The service's `/exports/xlsx` endpoint provides the
-  styled workbook. Failed or interrupted downloads can be retried without resetting
-  the table configuration.
+### Separate business rules from framework and transport details
 
-For existing service database setup and migrations, see the `store-service` README.
+The application combines feature-oriented boundaries with shared technical folders.
+Business code is grouped under [src/features](./src/features); reusable presentation,
+routing, and platform code remain outside those features.
 
-## Verification
+| Layer | Location | Owns | Does not own |
+| --- | --- | --- | --- |
+| Presentation | [pages](./src/pages), [components](./src/components) | Rendering, form interaction, dialogs, navigation, and user-facing messages. | HTTP requests and duplicated cache keys. |
+| Server-state hooks | `src/features/<feature>/hooks.ts` | Query/mutation setup, cache identity, invalidation, and cache updates. | Domain rules and JSX. |
+| Application | `src/features/<feature>/application` | Feature operations, input normalization, and orchestration through repository contracts. | React state and concrete HTTP clients. |
+| Domain | `src/features/<feature>/domain` | Feature types, repository interfaces, pricing, and validation rules independent of React. | TanStack Query, browser APIs, and network requests. |
+| Infrastructure | `src/features/<feature>/infrastructure`, `src/lib/*-api.ts` | Repository implementations, HTTP, response validation, and transport errors. | Dialog state and translated UI messages. |
+| Composition | Feature entry points such as [users.ts](./src/features/users/users.ts) | Constructing adapters and injecting them into application operations. | New business rules. |
+| Shared platform | [providers](./src/providers), [hooks](./src/hooks), [UI primitives](./src/components/ui) | Session/query setup and reusable application/UI behavior. | Feature-specific business decisions. |
 
-- `pnpm test` runs Vitest. Tests use jsdom and mocked service calls where appropriate;
-  they do not replace browser tests against a running service.
-- `pnpm lint` checks import aliases and runs Oxlint.
-- `pnpm build` runs strict TypeScript checks and creates the production build.
+The runtime request path goes outward toward HTTP, but application dependencies
+point toward contracts:
 
-Vitest globals (`describe`, `it`, `expect`, hooks, and `vi`) are available without
+```text
+Page / component
+  -> feature hook
+     -> application use case
+        -> repository interface
+
+API adapter implements the repository interface
+  -> existing API module
+     -> HTTP service
+
+Feature composition connects the use case to the adapter.
+```
+
+For example, the [user use cases](./src/features/users/application/users.ts) receive a
+repository rather than importing a concrete API client. The
+[adapter](./src/features/users/infrastructure/users-api-adapter.ts) implements that
+contract; [the composition entry point](./src/features/users/users.ts) wires them
+together.
+
+**Reasoning:** changing transport details should not require rewriting business
+rules or page components. Tests can supply a repository double without rendering
+React or making HTTP requests.
+
+**Tradeoff:** this introduces more modules and some use cases currently just
+delegate. Those boundaries provide replaceable dependencies; they do not justify
+inventing a new view model, service, or abstraction for every field. Keep a domain
+object when it already fits the view, and extract logic when it has a concrete
+responsibility.
+
+### Keep transport and response validation together
+
+Feature adapters reuse the existing `src/lib/*-api.ts` modules instead of introducing
+a second HTTP implementation. Those modules construct requests, include cookies,
+validate JSON response shapes with Zod, and expose errors with HTTP status
+information. Binary workbook downloads have their own Blob-handling path.
+
+For example, [the products API](./src/lib/products-api.ts) checks product/category
+response shapes before returning them. A malformed response is an error, not an
+empty catalog. The UI can distinguish a failed request from a successful empty
+result and offer a retry.
+
+HTTP status handling remains contextual: a duplicate product SKU and an invalid
+login need different messages even though both originate at the network boundary.
+Infrastructure reports the failure; the feature/UI decides how to present it.
+
+## Endpoint hooks, state, and cache keys
+
+### Server state and local interaction state are different
+
+| State | Owner | Example |
+| --- | --- | --- |
+| Data fetched from the service | TanStack Query through endpoint hooks. | Users, roles, product lists, and zones. |
+| Request lifecycle | Query/mutation results. | Pending, fetching, error, and mutation variables. |
+| Temporary interaction state | The relevant page, form, or table. | Open dialog, selected editor, filters, and confirmation state. |
+| Cross-session cache lifecycle | [SessionQueryProvider](./src/providers/session-query-provider.tsx). | Replacing the query client after session invalidation. |
+| Language preference | [i18n.ts](./src/i18n.ts). | The persisted locale. |
+
+The application does not need a second global store containing copies of query
+results. A page coordinates interaction state while hooks coordinate server state.
+This keeps cache synchronization in one place rather than making every component
+responsible for refreshing its own copy.
+
+### One endpoint hook owns the query setup
+
+The [Users page](./src/pages/users.tsx), for example, calls `useUsers`, the shared
+`useRoles`, and `useCreateUser`. It renders their data/errors and resets the create
+form after success; it does not repeat `useQuery` options or construct cache keys.
+
+The request lifecycle is:
+
+1. The hook supplies its centralized key and application operation to TanStack Query.
+2. The operation calls its repository; the adapter delegates to the API module.
+3. Validated data enters the query cache, and consumers render the result.
+4. A mutation calls the corresponding operation.
+5. Hook-owned invalidation or a cache update synchronizes affected readers. UI
+   callbacks handle the form/dialog response, with ordering kept explicit.
+
+Shared resources use shared hooks. Users, Access, and Discounts all consume roles
+through [the access hooks](./src/features/access/hooks.ts). They therefore share
+cached data and in-flight requests rather than maintaining separate role lists.
+Sharing a key does not make data permanently fresh: normal query freshness and
+refetch behavior still apply.
+
+Endpoint query hooks default to `retry: false`, so failures can reach the existing
+error/retry UI without a hidden sequence of automatic retries. Callers can pass
+supported query options such as `enabled`; hook option types exclude `queryKey` and
+`queryFn`, and mutation options exclude `mutationKey` and `mutationFn`.
+
+### Resource, method, and parameters identify a cached operation
+
+[query-keys.ts](./src/lib/query-keys.ts) is the source of truth for identifiers and
+keys:
+
+```ts
+queryKeys.users
+// [Service.Users, HttpMethod.GET]
+
+queryKeys.productList({ search: 'milk', sortBy: 'price', sortOrder: 'asc' })
+// [Service.Products, HttpMethod.GET, { search: 'milk', sortBy: 'price', sortOrder: 'asc' }]
+
+mutationKeys.archiveProduct
+// [Service.Products, HttpMethod.POST, 'archive']
+```
+
+- `Service` identifies a resource, not a backend hostname or deployment.
+- `HttpMethod` names the request method; GET queries and write mutations are not
+  interchangeable cache entries.
+- Parameters that change a query result belong in its key. Different filters must
+  not overwrite each other's product results.
+- Operation suffixes distinguish endpoints sharing a resource and method, such as
+  product creation and product archiving.
+
+`Service` and `HttpMethod` are `as const` objects with derived union types.
+This gives named, typed identifiers while preserving literal string values.
+The [TypeScript configuration](./tsconfig.app.json) enables `erasableSyntaxOnly`,
+so a runtime TypeScript `enum` would require changing the compilation model.
+
+### Invalidate broadly; match a specific mutation exactly
+
+`queryKeys.products` is the GET resource prefix. Invalidating it covers filtered
+product query variants without reconstructing the currently selected filters.
+Mutation hooks use these centralized prefixes instead of copying strings into
+pages.
+
+Prefix matching needs care for pending mutations: the create-product POST key is a
+prefix of the archive-product POST key. The pending-row selector uses `exact: true`
+so archiving cannot appear as a temporary product creation.
+
+**Tradeoff:** central keys make naming and invalidation consistent, but they are
+still cache contracts. A new endpoint needs a deliberate identity and an explicit
+decision about which existing readers become stale after it succeeds.
+
+## Products and the shared table
+
+### Server filtering with complete result loading
+
+The [Products page](./src/pages/products.tsx) owns filter and sort state and converts
+it to service query parameters. The product table uses manual filtering/sorting:
+the server determines which records match and their order instead of the table
+reapplying those operations to a partial result.
+
+The API is paginated, but the current frontend intentionally loads the complete
+matching result before presenting it as the product dataset.
+[listAllProducts](./src/lib/products-api.ts) requests pages of 100 sequentially until
+the reported total is reached. If a page is empty before completion, it throws
+instead of presenting a truncated result as complete.
+
+Filter changes are debounced by 300 ms before becoming request parameters.
+`keepPreviousData` retains the previous dataset while the next query loads rather
+than emptying the table on every change. An invalid minimum/maximum price range
+disables the product query and displays validation feedback.
+
+Changing the category resets the dependent subcategory filter. The form/table state
+and the applied request state are separate, allowing the UI to represent an edit
+before the next dataset arrives. Export is disabled while data is loading/fetching,
+after query errors, for invalid ranges, or while raw filters differ from the
+debounced filters. This prevents exporting the previous filter result as if it
+matched the newly edited filters.
+
+**Reasoning:** one complete filtered dataset supports the table and full-result
+export without treating the currently visible screen as the entire catalog.
+
+**Tradeoff:** pagination limits each HTTP response, not total browser memory or
+total download time. A large matching catalog still requires multiple requests and
+loads all matching rows. Virtualization reduces DOM work; it does not solve this
+network/memory cost.
+
+### A reusable table owns table behavior, not product rules
+
+The shared [table module](./src/components/table/README.md) provides sorting,
+filtering, column visibility/order, sizing, loading states, and virtualized rows.
+Feature-specific columns and filters are configured separately, for example in
+[the product column configuration](./src/components/products/products-table-columns.config.ts)
+and [filter configuration](./src/components/products/products-table-filters.config.ts).
+
+Virtualization is enabled by default, so a long result does not require mounting
+every row at once. The container memoizes layout calculations from their relevant
+layout inputs rather than depending only on the table instance. Automatic sizing
+has a cost, particularly with large datasets or complex cells; see the table
+module's guide before enabling more expensive sizing behavior.
+
+These are separate performance decisions: shared query data avoids duplicate
+sources of truth, layout calculation reuse avoids unnecessary work, and
+virtualization limits rendered rows. None is a guarantee that every React rerender
+is avoided.
+
+### Creation uses a temporary projection, not a fake server record
+
+The [product dialog](./src/components/products/create-product-dialog.tsx) and
+[product hooks](./src/features/products/hooks.ts) split responsibilities:
+
+1. The form gathers the complete input. The
+   [create use case](./src/features/products/application/create-product.ts) trims
+   names and SKU and normalizes an empty description before repository submission.
+2. Creating closes the dialog while the request runs.
+3. [ProductsTable](./src/components/products/products-table.tsx) observes matching
+   pending create mutations and projects temporary rows with negative mutation
+   identifiers. These rows are not inserted into the product query cache.
+4. A failed request removes the pending projection and reopens the form with its
+   submitted values, so the user can correct and retry it.
+5. Settlement invalidates product queries, before the caller's `onSettled`
+   callback, so the service remains the source of truth for the resulting list.
+
+**Reasoning:** the interface acknowledges a submitted creation immediately without
+inventing a persistent product ID or duplicating the service's filter/sort rules
+inside an optimistic cache insertion.
+
+**Tradeoff:** the pending row is only a local projection, not proof of persistence.
+It must be excluded from export, and a failure can reopen the editor.
+
+Editing uses the existing record and preserves the page's filter/sort state.
+Archiving is a separate POST operation followed by invalidation on success. The
+service preserves the archived product and its SKU while excluding it from active
+listings; there is no restore screen. Existing service databases created before
+archiving need `sql/products-archived.sql`.
+
+## Authentication and session isolation
+
+### Startup and protected page entry
+
+[main.tsx](./src/main.tsx) activates the initial locale before rendering, then mounts
+the localization provider, browser router, and session query provider.
+[App.tsx](./src/App.tsx) defines login/register and feature routes; unknown routes,
+including the default `/` destination, redirect to `/products`.
+
+Protected pages render through [RequireAuth](./src/components/auth/require-auth.tsx).
+It calls `useCurrentUser`, which requests `/auth/me` and keeps that query fresh for
+60 seconds. While checking it shows a loading state; `401` navigates to login with
+the requested path, and other errors offer a retry.
+
+The frontend sends `credentials: 'include'` for authentication requests rather
+than reading a token from local storage and adding its own Authorization header.
+The service manages the HTTP-only session cookie.
+
+### Distinguish invalid credentials from an expired protected session
+
+The authenticated [StoreLayout](./src/components/store-layout.tsx) installs
+[useSessionGuard](./src/hooks/use-session-guard.ts). While that layout is mounted,
+the guard observes query and mutation cache errors. A failure whose status is
+`401` resets the session and navigates to login with the current pathname and search
+parameters as the return destination.
+
+Login itself is outside that authenticated layout. A `401` from the login form
+means invalid credentials and remains a form error instead of starting another
+protected-session redirect. A `403` produces the blocked-account message; other
+login failures use a generic server error.
+
+**Reasoning:** the same HTTP status has different meanings in a public
+authentication form and an already-authenticated workflow.
+
+### Blocking is pushed through SSE, not discovered only by polling
+
+[useSessionEvents](./src/features/auth/hooks.ts) subscribes through the auth adapter
+to `GET /auth/events` using `EventSource` with credentials. On a `blocked` event:
+
+1. The transport closes the event stream.
+2. The hook starts logout immediately.
+3. The session guard resets the session and navigates to `/login` with blocked
+   notice state, without waiting for logout to finish.
+4. If logout fails, the error is logged; it does not prevent local session cleanup.
+
+This ordering matters. Waiting for logout would delay cleanup when the request is
+slow or fails. The frontend does not implement token refresh or expiry polling;
+protected request failures provide the other invalidation path.
+
+### Replace the query client when the session is invalidated
+
+[SessionQueryProvider](./src/providers/session-query-provider.tsx) does more than
+empty a shared cache. Its reset function:
+
+1. Clears the old query client.
+2. Creates a new client and increments a session generation.
+3. Remounts the query-provider subtree with that generation as its key.
+
+A request or mutation started under the old session may finish late and still
+reference the old client. Giving the next session a different client prevents that
+late result from repopulating the next session's cache.
+
+**Tradeoff:** the subtree remount discards local state, including unsaved edits.
+That is preferable to carrying session-scoped data into a different session.
+Explicit sign-out has its own existing flow: only after logout succeeds does the
+layout clear its current client and navigate to login.
+
+### Preserve a frontend return destination
+
+The login/register links preserve a valid `redirect` parameter through
+[redirect helpers](./src/lib/redirect.ts). After successful authentication, the
+forms navigate to it, or to `/` when none is accepted.
+
+The current validator accepts strings beginning with `/` but not `//`. The
+supported use case is returning to a path inside this frontend, not redirecting
+users to another application's origin. Do not treat this helper as a general
+cross-application SSO redirect policy.
+
+## Localization and form validation
+
+### Interface language and stored business names are separate
+
+[Lingui configuration](./lingui.config.ts) defines English as the source language
+and English/Spanish catalogs. UI messages use Lingui macros; catalogs live under
+[src/locales](./src/locales).
+
+[Locale detection](./src/i18n.ts) checks the stored preference first, then the
+browser's two-letter language, then falls back to English. Activation dynamically
+imports the catalog, updates Lingui, persists the choice, and updates the document
+language. The [language selector](./src/components/language-switcher.tsx) changes
+that application-level preference.
+
+Catalog names are data fields, not translation message IDs. Products, categories,
+and subcategories store English and Spanish names; older records without a Spanish
+name display the English fallback. Saving the bilingual forms requires both names.
+This permits dynamic catalog data without generating translation catalogs from
+database records.
+
+### Keep validation messages synchronized with the active locale
+
+Login and registration use React Hook Form with Zod resolvers.
+[Schema factories](./src/lib/auth-schemas.ts) receive the active Lingui instance,
+so validation creates messages in the current language.
+
+- Login requires a valid email and a nonempty password.
+- Registration also requires at least eight password characters and matching
+  confirmation.
+- Confirmation is a frontend concern: registration sends email/password, not the
+  confirmation field.
+
+Changing locale does not automatically replace error strings already produced by
+a resolver. [useRevalidateOnLocale](./src/hooks/use-revalidate-on-locale.ts) reruns
+validation for fields that currently have errors, excluding root/server errors.
+This updates displayed field errors without resetting entered values or validating
+every untouched field. Root errors are rendered from their error type in the page.
+
+Frontend validation improves feedback, but the service remains authoritative for
+uniqueness, valid references, and accepted requests. A valid local form is not a
+guarantee that a write will succeed.
+
+## Business rules by feature
+
+### Catalog and allergens
+
+Categories/subcategories are separate catalog resources, including categories with
+no products. Product forms use category IDs and a dependent subcategory selection,
+not category display names as identifiers.
+
+The [Allergens page](./src/pages/allergens.tsx) is a read-only reference to the
+14 EU food allergen categories in English and Spanish. Product forms can assign
+those IDs. An empty selection means no allergens were recorded; it must not be
+presented as a claim that the product is allergen-free.
+
+### Menus and promotions
+
+An offer is either a **Menu** with a fixed bundle price or a **Promotion** applying
+a percentage discount to eligible products. A menu contains one of each selected
+product; optional qualification rules count different selected products, not
+repeated units of the same product.
+
+The [offer pricing rules](./src/features/offers/domain/offer-pricing.ts) are
+independent of React:
+
+- Amounts must be finite and have at most two decimal places.
+- A menu allows a zero fixed price; a promotion requires a percentage greater than
+  zero and no greater than 100.
+- An optional minimum must be an integer between one and the selected product count.
+- Product prices are converted to integer cents before summing. Percentage
+  arithmetic uses integer/`BigInt` calculations and rounds back to cents, rather
+  than accumulating floating-point currency operations.
+
+For example, products totaling 10.00 with a 10% promotion preview a total of 9.00.
+The [Offers page](./src/pages/offers.tsx) manages definitions and previews; it does
+not apply offers to orders. Archived products must be removed from a bundle before
+saving it.
+
+### Invoice discount definitions
+
+The [Discounts page](./src/pages/discounts.tsx) manages invoice-wide discount
+definitions and their eligible roles. [Domain validation](./src/features/discounts/domain/discount-rules.ts)
+checks amount precision and valid fixed/percentage ranges, and the form requires
+at least one valid role.
+
+Role eligibility here is discount configuration, not evidence that the frontend or
+service enforces role permissions for every action. This page does not calculate
+or persist discounted invoices. Existing service databases need `sql/discounts.sql`.
+
+### Restaurant tables and zones
+
+The [Tables page](./src/pages/tables.tsx) configures the number of tables and each
+table's capacity, outdoor flag, and accessibility flag.
+
+Shrinking the count asks for confirmation. The resize request includes both the
+requested count and the previously observed `expectedCount`, rather than treating
+the user's cached count as guaranteed current. Resize success replaces the table
+cache and invalidates zones, since changing tables can affect zone assignments.
+
+The [Zones page](./src/pages/zones.tsx) groups tables, tracks outdoor-area support,
+and allows a base zone. Its editor excludes tables assigned to other zones.
+Disabling outdoor support removes outdoor selections when the form is saved.
+
+The [restaurant hooks](./src/features/restaurant/hooks.ts) preserve consistency
+after a zone save by canceling zone queries before updating cached results. If the
+saved zone becomes the base, the cache clears the previous zone's base flag.
+The hook then refreshes zone data. Conflict/invalid-input responses trigger
+refreshes of the zone and table data so corrections use current information.
+
+**Reasoning:** related resources must be refreshed together, and an older in-flight
+zone response must not overwrite the just-saved result. The UI's restrictions are
+not a substitute for service-side validation.
+
+Apply the service's table/zone schema changes before using these pages; the setup
+order is tables before zones.
+
+### Users, roles, and permissions
+
+The [Users page](./src/pages/users.tsx) lists and edits users and lets a user-creation
+form select a role. Role selection starts empty and must be explicit; the UI does
+not silently assign a default role. The list filters the loaded data client-side
+by email substring, exact role ID, and active/blocked status.
+
+Editing can change email/role and optionally password; leaving the password out
+preserves it rather than submitting an empty replacement. Blocking asks for
+confirmation. The UI does not disable a current user's own block action in advance;
+it presents the service's `409` response as a self-block error.
+
+The [Access page](./src/pages/access.tsx) manages permission definitions and the
+permissions attached to roles. Assigning a role to a user belongs to the Users
+workflow, not the Access page.
+
+Cache dependencies follow the data relationships:
+
+- User mutations run their success callback and then invalidate users.
+- Permission edits/deletes invalidate permissions and roles because role data
+  contains permission information.
+- Role edits/deletes invalidate roles and users because user data contains role
+  information.
+
+Protected/default roles are not disabled in advance in the Access UI. The service
+can reject an operation with `409`, and the interface explains possible protection,
+duplication, or assignment conflicts rather than pretending the write succeeded.
+
+**Current authorization boundary:** `RequireAuth` verifies a session; it does not
+gate routes by role or permission. The companion service currently documents role
+and permission records as metadata and requires authentication, not an
+`access:manage` permission, for these endpoints. Do not assume that hiding controls
+or configuring permissions creates an authorization boundary.
+
+The service's seeded default role is used by public registration. Its README
+documents protected-role rules and initial administrator bootstrapping.
+
+## Excel export
+
+The [download button](./src/components/products/download-products-button.tsx)
+creates a snapshot from the current product table:
+
+1. Take the current row model, not only rows mounted by virtualization.
+2. Exclude unsaved/pending products.
+3. Use visible exportable columns in their displayed order; omit action columns.
+4. Preserve data types such as numeric prices and ISO creation dates instead of
+   scraping formatted cell text.
+5. Submit the table through [useDownloadExcel](./src/hooks/use-download-excel.ts)
+   and the export use case to the service's `/exports/xlsx` endpoint.
+
+The frontend prepares table data; the service generates the styled workbook.
+Because the product view loads all matching pages, export covers the loaded
+filtered/sorted result, not just the visible scroll window.
+
+The [export transport](./src/lib/exports-api.ts) POSTs JSON and reads the response
+as a Blob. It creates an object URL, clicks a temporary download anchor, removes
+the anchor, and revokes the URL after one second to release that browser resource.
+Errors can be retried without resetting table configuration. There is currently
+no explicit cancel control or abort signal for the export request.
+
+**Tradeoff:** this keeps column visibility/order consistent with the view, but
+export still depends on having the relevant dataset loaded. It is not an
+independent server-side query over an arbitrarily large catalog.
+
+## Deployment requirements
+
+Build the frontend with `pnpm build` and serve the generated `dist` directory.
+Because routing uses `BrowserRouter`, the static host must serve the SPA entry
+point for application paths such as `/products` and `/users`, not return a file
+404 on direct navigation.
+
+| Requirement | Why it matters |
+| --- | --- |
+| Set `AUTH_SERVICE_URL` at frontend build time. | Vite embeds it in the generated JavaScript. |
+| Set service `AUTH_FRONTEND_URL` to the browser origin. | Credentialed CORS must allow the actual frontend origin. |
+| Use compatible sites/hostnames for frontend and service. | The service uses a `SameSite=Lax` session cookie. |
+| Use HTTPS in production. | The service marks production cookies `Secure`. |
+| Preserve streaming for `/auth/events`. | Proxies must not buffer or prematurely close the SSE response. |
+| Apply the service's current migrations and seeds. | The frontend expects the matching catalog, roles, and session-related schema. |
+
+The companion service stores SSE streams per instance. With multiple service
+instances, immediate push delivery has that deployment limitation; protected
+requests still provide a `401`-based session invalidation path.
+
+## Verification and extending the application
+
+### Checks and what they establish
+
+| Command | Checks |
+| --- | --- |
+| `pnpm test` | Vitest unit and interaction tests. |
+| `pnpm exec vitest run <test-files>` | A focused selection of tests. |
+| `pnpm lint` | Import-alias checks and Oxlint. |
+| `pnpm build` | Strict TypeScript checks and the production Vite build. |
+| `pnpm extract` | Extract/refresh Lingui message catalogs after changing UI copy. |
+
+Tests cover different boundaries: pure domain calculations, application operations
+with repository doubles, API response/error handling, hooks and cache effects, and
+page/component interactions. Tests needing a browser-like environment use jsdom;
+service calls are mocked where appropriate. Vitest globals are available without
 imports.
+
+These checks do not replace browser testing against a running service. Cookie/CORS
+configuration, real SSE delivery, deployment routing, and large-data performance
+need integration or runtime verification in the target environment.
+
+### Adding an endpoint without bypassing the boundaries
+
+1. Define the feature data and repository contract. Put reusable business rules
+   in the domain or application layer, not a page callback.
+2. Implement HTTP/response validation in the transport module and expose it through
+   the feature adapter. Preserve meaningful errors rather than returning an empty
+   success-shaped result on failure.
+3. Wire the adapter into an application operation at the feature composition entry
+   point.
+4. Add resource/method keys in [query-keys.ts](./src/lib/query-keys.ts), including
+   parameters that change query results and suffixes that distinguish operations.
+5. Add the endpoint hook. Decide which caches need invalidation or updates, whether
+   cancellation is needed, and how UI callbacks compose with that work.
+6. Use the hook from the page/component. Keep form interaction, translations, and
+   navigation there; do not copy transport calls or key strings into the view.
+7. Test the changed behavior and its failure path, including any affected cache
+   dependencies, then run the relevant checks.
+
+Use `@/` aliases for cross-directory source imports. For more detail on reusable
+table capabilities and costs, continue with the
+[table module documentation](./src/components/table/README.md).
