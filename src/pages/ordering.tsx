@@ -99,7 +99,7 @@ function OrderingMap({ zone, zones, staff, staffMembers, onZoneChange, onStaffCh
           </Select>
         </>}
         <div role="group" aria-label={t`Staff members`}
-          className="flex w-full min-w-0 max-w-full items-center gap-2 overflow-x-auto px-1 sm:w-auto sm:flex-1">
+          className="flex w-full min-w-0 max-w-full items-center gap-2 overflow-x-auto p-1 sm:w-auto sm:flex-1">
           {staffMembers.map((member) => <Button key={member.id} type="button" variant="ghost"
             ref={staff?.id === member.id ? revealSelectedStaff : undefined}
             className="size-11 shrink-0 rounded-full p-0 aria-pressed:bg-accent aria-pressed:text-accent-foreground focus-visible:ring-inset"
