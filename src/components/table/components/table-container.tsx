@@ -302,7 +302,7 @@ export const TableContainer = <T extends RowData>({
           data-testid={`${testId}-container`}
           data-size-mode={sizeMode}
           className={cn(
-            'relative h-full has-[[data-slot=table-feedback-state]]:overflow-hidden has-[[data-slot=table-loading]]:overflow-hidden',
+            'relative h-full overflow-hidden',
             hasFixedColumns &&
               '[&_table]:flex [&_table]:flex-col [&_tbody]:grid [&_td]:content-center [&_tfoot]:grid [&_thead]:grid [&_th]:flex [&_tr]:flex',
             className,
