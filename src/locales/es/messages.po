@@ -183,6 +183,11 @@ msgstr "Explora y filtra el catálogo de productos."
 msgid "Browser fullscreen is unavailable. The map is expanded within this window."
 msgstr "La pantalla completa del navegador no está disponible. El plano se muestra ampliado dentro de esta ventana."
 
+#: src/pages/ordering.tsx:239
+#: src/pages/ordering.tsx:245
+msgid "Browser fullscreen is unavailable. The ordering page is still usable in this window."
+msgstr "La pantalla completa del navegador no está disponible. La página de pedidos sigue disponible en esta ventana."
+
 #: src/pages/offers.tsx:207
 msgid "Bundle products with a fixed menu price or a percentage discount."
 msgstr "Agrupa productos con un precio fijo de menú o un descuento porcentual."

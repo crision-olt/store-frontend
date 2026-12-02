@@ -48,6 +48,36 @@ const session: TableSession = {
   items: [item], payments: [], totalCents: 1002, paidCents: 0, balanceCents: 1002,
 }
 
+function mockBrowserFullscreen() {
+  let active = false
+  const request = vi.fn(() => {
+    active = true
+    fireEvent(document, new Event('fullscreenchange'))
+    return Promise.resolve()
+  })
+  const exit = vi.fn(() => {
+    active = false
+    fireEvent(document, new Event('fullscreenchange'))
+    return Promise.resolve()
+  })
+  const properties = [
+    [HTMLElement.prototype, 'requestFullscreen', { value: request }],
+    [document, 'exitFullscreen', { value: exit }],
+    [document, 'fullscreenElement', { get: () => active ? document.documentElement : null }],
+  ] as const
+  for (const [target, key, descriptor] of properties) {
+    const original = Object.getOwnPropertyDescriptor(target, key)
+    Object.defineProperty(target, key, { ...descriptor, configurable: true })
+    onTestFinished(() => {
+      if (original) Object.defineProperty(target, key, original)
+      else Reflect.deleteProperty(target, key)
+    })
+  }
+  return { request, exit }
+}
+
+let browserFullscreen: ReturnType<typeof mockBrowserFullscreen>
+
 function renderOrdering(sessions: TableSession[] = []) {
   i18n.loadAndActivate({ locale: 'en', messages: {} })
   const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, retry: false } } })
@@ -85,6 +115,7 @@ async function selectStaff() {
   return user
 }
 
+beforeEach(() => { browserFullscreen = mockBrowserFullscreen() })
 afterEach(() => { vi.restoreAllMocks(); vi.useRealTimers() })
 
 test('uses category images as decorative backgrounds and keeps ordering usable if an image fails', async () => {
@@ -128,6 +159,26 @@ test('requires a new staff selection on each visit and starts on the primary zon
   renderOrdering()
   expect(screen.getByRole('dialog', { name: 'Who is taking orders?' })).toBeVisible()
   expect(screen.queryByRole('button', { name: 'Enter fullscreen' })).not.toBeInTheDocument()
+})
+
+test('enters browser fullscreen when staff unlocks the ordering page', async () => {
+  renderOrdering()
+  await selectStaff()
+  expect(browserFullscreen.request).toHaveBeenCalledOnce()
+  expect(browserFullscreen.request).toHaveBeenCalledWith({ navigationUI: 'hide' })
+  expect(await screen.findByRole('button', { name: 'Exit fullscreen' })).toBeVisible()
+})
+
+test('shows a fullscreen retry if the browser blocks the request', async () => {
+  renderOrdering()
+  browserFullscreen.request.mockRejectedValueOnce(new Error('Permission denied'))
+  const user = await selectStaff()
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'Browser fullscreen is unavailable. The ordering page is still usable in this window.',
+  )
+  await user.click(screen.getByRole('button', { name: 'Enter fullscreen' }))
+  expect(await screen.findByRole('button', { name: 'Exit fullscreen' })).toBeVisible()
+  expect(browserFullscreen.request).toHaveBeenCalledTimes(2)
 })
 
 test('uses the shared select to choose a zone when no primary zone is configured', async () => {

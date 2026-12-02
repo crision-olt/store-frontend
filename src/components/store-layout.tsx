@@ -11,7 +11,19 @@ import { Button } from '@/components/ui/button'
 import { useLogout } from '@/features/auth/hooks'
 import { cn } from '@/lib/utils'
 
-export function StoreLayout({ children, immersive = false }: { children: ReactNode; immersive?: boolean }) {
+function requestOrderingFullscreen() {
+  const root = document.documentElement
+  if (document.fullscreenElement || !root.requestFullscreen) return
+  void root.requestFullscreen({ navigationUI: 'hide' }).catch((error: unknown) => {
+    console.error('Could not enter browser fullscreen from store navigation.', error)
+  })
+}
+
+export function StoreLayout({ children, immersive = false, fullscreenControl }: {
+  children: ReactNode
+  immersive?: boolean
+  fullscreenControl?: ReactNode
+}) {
   const { t } = useLingui()
   const [navigationOpen, setNavigationOpen] = useState(false)
   const navigate = useNavigate()
@@ -42,7 +54,7 @@ export function StoreLayout({ children, immersive = false }: { children: ReactNo
   return (
     <div className={cn('flex min-h-svh bg-background', immersive && 'h-dvh overflow-hidden')}>
       <aside className="contents">
-        <div className="fixed top-[max(0.75rem,env(safe-area-inset-top))] left-[max(0.75rem,env(safe-area-inset-left))] z-20">
+        <div className="fixed top-[max(0.75rem,env(safe-area-inset-top))] left-[max(0.75rem,env(safe-area-inset-left))] z-20 flex items-center gap-2">
           <Dialog.Root open={navigationOpen} onOpenChange={setNavigationOpen}>
             <Dialog.Trigger
               render={<Button variant="outline" size="icon"
@@ -68,7 +80,12 @@ export function StoreLayout({ children, immersive = false }: { children: ReactNo
                 </div>
                 <nav aria-label={t`Store`} className="flex-1 space-y-1 overflow-y-auto p-3">
                   {links.map(({ to, label, icon: Icon }) => (
-                    <NavLink key={to} to={to} onClick={() => setNavigationOpen(false)}
+                    <NavLink key={to} to={to} onClick={(event) => {
+                      if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && to === '/ordering') {
+                        requestOrderingFullscreen()
+                      }
+                      setNavigationOpen(false)
+                    }}
                       className={({ isActive }) => cn(
                         'flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring',
                         isActive
@@ -96,6 +113,7 @@ export function StoreLayout({ children, immersive = false }: { children: ReactNo
               </Dialog.Popup>
             </Dialog.Portal>
           </Dialog.Root>
+          {immersive && fullscreenControl}
         </div>
       </aside>
       <main className={cn('min-w-0 flex-1 bg-muted/30',

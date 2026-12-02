@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro'
 import { Dialog } from '@base-ui/react/dialog'
-import { Check } from 'lucide-react'
-import { useCallback, useMemo, useState } from 'react'
+import { Check, Maximize, Minimize } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import { RequireAuth } from '@/components/auth/require-auth'
 import { TableOrderPanel } from '@/components/ordering/table-order-panel'
@@ -142,7 +142,10 @@ function OrderingMap({ zone, zones, staff, staffMembers, onZoneChange, onStaffCh
   </div>
 }
 
-function OrderingContent() {
+function OrderingContent({ onEnterFullscreen, fullscreenError }: {
+  onEnterFullscreen: () => void
+  fullscreenError?: string
+}) {
   const { t } = useLingui()
   const location = useLocation()
   const staffQuery = useOrderingStaff()
@@ -156,8 +159,16 @@ function OrderingContent() {
   const zone = zonesQuery.data?.find((candidate) => candidate.id === zoneId)
     ?? zonesQuery.data?.find((candidate) => candidate.isBase)
     ?? (zonesQuery.data?.length === 1 ? zonesQuery.data[0] : undefined)
+  const handleStaffSelect = (member: StaffMember) => {
+    onEnterFullscreen()
+    selectStaff(member)
+  }
   return <div className="h-full min-w-0">
     <h1 className="sr-only">{t`Table ordering`}</h1>
+    {fullscreenError && <p role="alert"
+      className="fixed top-[max(4rem,calc(env(safe-area-inset-top)+3.5rem))] right-3 z-[80] max-w-sm rounded-md border bg-background p-3 text-sm text-destructive">
+      {fullscreenError}
+    </p>}
     <Dialog.Root open={!staff} disablePointerDismissal onOpenChange={(_, details) => details.cancel()}>
       <Dialog.Portal>
         <Dialog.Backdrop className="fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm" />
@@ -174,7 +185,7 @@ function OrderingContent() {
             : <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               {staffQuery.data.map((member) => <li key={member.id} className="min-w-0">
                 <Button variant="outline" className="h-auto min-h-32 w-full flex-col gap-3 rounded-2xl px-3 py-4 whitespace-normal"
-                  aria-label={`${getUserName(member)} (${member.email})`} onClick={() => selectStaff(member)}>
+                  aria-label={`${getUserName(member)} (${member.email})`} onClick={() => handleStaffSelect(member)}>
                   <UserAvatar user={member} className="size-14 text-xl" />
                   <span className="w-full wrap-anywhere text-center text-sm">{getUserName(member)}</span>
                   <span className="w-full wrap-anywhere text-center text-xs text-muted-foreground">{member.email}</span>
@@ -206,6 +217,52 @@ function OrderingContent() {
 }
 
 export function OrderingPage() {
+  const { t } = useLingui()
   const location = useLocation()
-  return <RequireAuth><StoreLayout immersive><OrderingContent key={location.key} /></StoreLayout></RequireAuth>
+  const [fullscreen, setFullscreen] = useState(false)
+  const [fullscreenError, setFullscreenError] = useState<string>()
+  useEffect(() => {
+    function syncFullscreen() {
+      const active = document.fullscreenElement === document.documentElement
+      setFullscreen(active)
+      if (active) setFullscreenError(undefined)
+    }
+    syncFullscreen()
+    document.addEventListener('fullscreenchange', syncFullscreen)
+    return () => document.removeEventListener('fullscreenchange', syncFullscreen)
+  }, [])
+  const enterFullscreen = useCallback(async () => {
+    if (document.fullscreenElement === document.documentElement) return
+    setFullscreenError(undefined)
+    const root = document.documentElement
+    if (!root.requestFullscreen) {
+      setFullscreenError(t`Browser fullscreen is unavailable. The ordering page is still usable in this window.`)
+      return
+    }
+    try {
+      await root.requestFullscreen({ navigationUI: 'hide' })
+    } catch {
+      setFullscreenError(t`Browser fullscreen is unavailable. The ordering page is still usable in this window.`)
+    }
+  }, [t])
+  const toggleFullscreen = useCallback(async () => {
+    setFullscreenError(undefined)
+    if (document.fullscreenElement !== document.documentElement) {
+      await enterFullscreen()
+      return
+    }
+    try {
+      await document.exitFullscreen()
+    } catch {
+      setFullscreenError(t`Could not exit browser fullscreen. Try again or press Escape.`)
+    }
+  }, [enterFullscreen, t])
+  const fullscreenControl = <Button type="button" variant="outline" size="icon" className="min-h-11 min-w-11 bg-background"
+    aria-label={fullscreen ? t`Exit fullscreen` : t`Enter fullscreen`}
+    title={fullscreen ? t`Exit fullscreen` : t`Enter fullscreen`} onClick={() => void toggleFullscreen()}>
+    {fullscreen ? <Minimize aria-hidden="true" /> : <Maximize aria-hidden="true" />}
+  </Button>
+  return <RequireAuth><StoreLayout immersive fullscreenControl={fullscreenControl}>
+    <OrderingContent key={location.key} onEnterFullscreen={() => { void enterFullscreen() }} fullscreenError={fullscreenError} />
+  </StoreLayout></RequireAuth>
 }

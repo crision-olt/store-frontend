@@ -18,6 +18,7 @@ function renderLayout(path: string) {
         <SessionQueryProvider>
           <Routes>
             <Route path="/products" element={<StoreLayout><div>Products content</div></StoreLayout>} />
+            <Route path="/ordering" element={<StoreLayout immersive><div>Ordering content</div></StoreLayout>} />
             <Route path="/categories" element={<StoreLayout><div>Categories content</div></StoreLayout>} />
             <Route path="/allergens" element={<StoreLayout><div>Allergens content</div></StoreLayout>} />
             <Route path="/discounts" element={<StoreLayout><div>Discounts content</div></StoreLayout>} />
@@ -72,5 +73,21 @@ describe('store navigation', () => {
     await user.keyboard('{Escape}')
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     await waitFor(() => expect(trigger).toHaveFocus())
+  })
+
+  it('requests browser fullscreen from the ordering navigation gesture', async () => {
+    const original = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'requestFullscreen')
+    const request = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(HTMLElement.prototype, 'requestFullscreen', { configurable: true, value: request })
+    onTestFinished(() => {
+      if (original) Object.defineProperty(HTMLElement.prototype, 'requestFullscreen', original)
+      else Reflect.deleteProperty(HTMLElement.prototype, 'requestFullscreen')
+    })
+    const user = userEvent.setup()
+    renderLayout('/products')
+    await user.click(screen.getByRole('button', { name: 'Open navigation' }))
+    await user.click(screen.getByRole('link', { name: 'Table ordering' }))
+    expect(request).toHaveBeenCalledWith({ navigationUI: 'hide' })
+    expect(screen.getByText('Ordering content')).toBeVisible()
   })
 })
