@@ -110,6 +110,10 @@ asks which zone to use.
   drawer while retaining their normal scrolling content.
 - Choose a product category to see products without a subcategory immediately;
   choose a subcategory to see its products. Search filters the current group.
+  Categories and subcategories can have optional image URLs, edited in
+  **Manage categories**. Images appear behind their selection buttons, with a
+  dark overlay and a checkmark for the selected group. Missing or unavailable
+  images never prevent selecting a group.
 - Switch zones inside the canvas. Empty, open and partially paid tables have
   distinct colors and text labels; statuses refresh every five seconds.
 - Use **Close table and generate invoice**, then confirm, to free the table and
@@ -134,6 +138,18 @@ Stale mutations are rejected without overwriting newer orders. Review refreshed
 data before retrying. After a network failure, reload before retrying to determine
 whether the change was recorded. Offers, invoice-wide discounts, refunds, kitchen
 workflow, reservations and payment-provider integrations are not part of this flow.
+
+### Category images
+
+Apply the service's repeatable [category image migration](../store-service/sql/category-images.sql)
+before deploying this feature on an existing database.
+Create or edit a category/subcategory with a public HTTP(S) image URL; clear the
+field to remove it. A preview loads after leaving the field, and image errors are
+shown explicitly. File uploads and image hosting are not provided.
+
+The browser loads images directly from the supplied host without a referrer.
+Use trusted image hosts and appropriately sized images: their availability and
+download size remain outside the application's control.
 
 ### Separate business rules from framework and transport details
 

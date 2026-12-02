@@ -222,6 +222,13 @@ describe('products API', () => {
     }))
   })
 
+  it('rejects unsafe image URLs received from the catalog', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify([
+      { id: 1, name: 'Drinks', nameEs: 'Bebidas', imageUrl: 'javascript:alert(1)' },
+    ]))))
+    await expect(createProductsApi('https://api.example.com').listCategories()).rejects.toThrow('Invalid image URL')
+  })
+
   it('lists categories', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify([
       { id: 1, name: 'Kitchen', nameEs: 'Cocina' },

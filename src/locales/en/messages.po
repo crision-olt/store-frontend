@@ -35,7 +35,7 @@ msgstr "Active"
 msgid "Active filters"
 msgstr "Active filters"
 
-#: src/components/ordering/table-order-panel.tsx:119
+#: src/components/ordering/table-order-panel.tsx:117
 msgid "Add {name}"
 msgstr "Add {name}"
 
@@ -193,13 +193,13 @@ msgstr "Bundle total"
 
 #: src/components/access/permission-list.tsx:46
 #: src/components/access/role-list.tsx:67
-#: src/components/ordering/table-order-panel.tsx:146
+#: src/components/ordering/table-order-panel.tsx:144
 #: src/components/products/archive-product-dialog.tsx:43
 #: src/components/products/create-product-dialog.tsx:150
 #: src/components/products/create-product-dialog.tsx:210
 #: src/components/users/user-form.tsx:117
-#: src/pages/categories.tsx:185
-#: src/pages/categories.tsx:212
+#: src/pages/categories.tsx:215
+#: src/pages/categories.tsx:250
 #: src/pages/discounts.tsx:117
 #: src/pages/offers.tsx:167
 #: src/pages/tables.tsx:116
@@ -220,9 +220,9 @@ msgstr "Card"
 msgid "Cash"
 msgstr "Cash"
 
-#: src/components/ordering/table-order-panel.tsx:86
+#: src/components/ordering/table-order-panel.tsx:87
 #: src/components/store-layout.tsx:31
-#: src/pages/categories.tsx:157
+#: src/pages/categories.tsx:179
 msgid "Categories"
 msgstr "Categories"
 
@@ -230,17 +230,22 @@ msgstr "Categories"
 #: src/components/products/products-table-columns.config.ts:9
 #: src/components/products/products-table-columns.tsx:91
 #: src/components/products/products-table-filters.config.ts:28
-#: src/pages/categories.tsx:130
+#: src/pages/categories.tsx:147
 msgid "Category"
 msgstr "Category"
 
-#: src/pages/categories.tsx:114
-#: src/pages/categories.tsx:176
+#: src/pages/categories.tsx:130
+#: src/pages/categories.tsx:206
+msgid "Category image URL (optional)"
+msgstr "Category image URL (optional)"
+
+#: src/pages/categories.tsx:126
+#: src/pages/categories.tsx:199
 msgid "Category name (English)"
 msgstr "Category name (English)"
 
-#: src/pages/categories.tsx:116
-#: src/pages/categories.tsx:179
+#: src/pages/categories.tsx:128
+#: src/pages/categories.tsx:202
 msgid "Category name (Spanish)"
 msgstr "Category name (Spanish)"
 
@@ -251,6 +256,13 @@ msgstr "Change staff member: {staffName}"
 #: src/components/users/user-form.tsx:111
 msgid "Check the name, surname, color, email, password (8 to 72 characters) and role."
 msgstr "Check the name, surname, color, email, password (8 to 72 characters) and role."
+
+#: src/pages/categories.tsx:136
+#: src/pages/categories.tsx:170
+#: src/pages/categories.tsx:210
+#: src/pages/categories.tsx:245
+msgid "Check the names and use an HTTP or HTTPS image URL without credentials."
+msgstr "Check the names and use an HTTP or HTTPS image URL without credentials."
 
 #: src/components/products/create-product-dialog.tsx:144
 msgid "Check the product details, category, and allergens, then try again."
@@ -277,20 +289,20 @@ msgstr "Close filter"
 msgid "Close navigation"
 msgstr "Close navigation"
 
-#: src/components/ordering/table-order-panel.tsx:69
+#: src/components/ordering/table-order-panel.tsx:70
 msgid "Close sidebar"
 msgstr "Close sidebar"
 
-#: src/components/ordering/table-order-panel.tsx:136
+#: src/components/ordering/table-order-panel.tsx:134
 msgid "Close table"
 msgstr "Close table"
 
-#: src/components/ordering/table-order-panel.tsx:139
+#: src/components/ordering/table-order-panel.tsx:137
 msgid "Close table and generate invoice"
 msgstr "Close table and generate invoice"
 
 #. placeholder {0}: format.money(session.totalCents)
-#: src/components/ordering/table-order-panel.tsx:141
+#: src/components/ordering/table-order-panel.tsx:139
 msgid "Close this order for {0} and generate its invoice?"
 msgstr "Close this order for {0} and generate its invoice?"
 
@@ -310,7 +322,7 @@ msgstr "Columns"
 msgid "Configure the number and settings of your restaurant tables."
 msgstr "Configure the number and settings of your restaurant tables."
 
-#: src/components/ordering/table-order-panel.tsx:144
+#: src/components/ordering/table-order-panel.tsx:142
 msgid "Confirm close"
 msgstr "Confirm close"
 
@@ -330,7 +342,7 @@ msgstr "Could not archive the product. Please try again."
 msgid "Could not change the user status. Please try again."
 msgstr "Could not change the user status. Please try again."
 
-#: src/pages/categories.tsx:120
+#: src/pages/categories.tsx:137
 msgid "Could not create category. Please try again."
 msgstr "Could not create category. Please try again."
 
@@ -342,7 +354,7 @@ msgstr "Could not create permission. Please try again."
 msgid "Could not create role. Please try again."
 msgstr "Could not create role. Please try again."
 
-#: src/pages/categories.tsx:149
+#: src/pages/categories.tsx:171
 msgid "Could not create subcategory. Please try again."
 msgstr "Could not create subcategory. Please try again."
 
@@ -368,7 +380,7 @@ msgid "Could not load allergens."
 msgstr "Could not load allergens."
 
 #: src/components/products/create-product-dialog.tsx:204
-#: src/pages/categories.tsx:107
+#: src/pages/categories.tsx:119
 #: src/pages/products.tsx:72
 msgid "Could not load categories. Please try again."
 msgstr "Could not load categories. Please try again."
@@ -389,11 +401,11 @@ msgstr "Could not load offers or products."
 msgid "Could not load permissions. Please try again."
 msgstr "Could not load permissions. Please try again."
 
-#: src/components/ordering/table-order-panel.tsx:83
+#: src/components/ordering/table-order-panel.tsx:84
 msgid "Could not load product categories."
 msgstr "Could not load product categories."
 
-#: src/components/ordering/table-order-panel.tsx:108
+#: src/components/ordering/table-order-panel.tsx:106
 msgid "Could not load products."
 msgstr "Could not load products."
 
@@ -423,6 +435,10 @@ msgstr "Could not load the map. Try reloading."
 #: src/pages/ordering.tsx:66
 msgid "Could not load the ordering map. Orders are disabled until it can be refreshed."
 msgstr "Could not load the ordering map. Orders are disabled until it can be refreshed."
+
+#: src/components/products/catalog-image-field.tsx:29
+msgid "Could not load this image. Check that the URL is public and points to an image."
+msgstr "Could not load this image. Check that the URL is public and points to an image."
 
 #: src/pages/users.tsx:58
 msgid "Could not load users. Please try again."
@@ -457,7 +473,7 @@ msgstr "Could not save the zone. Please try again."
 msgid "Could not save the zone. Review the current table options and try again."
 msgstr "Could not save the zone. Review the current table options and try again."
 
-#: src/components/ordering/table-order-panel.tsx:78
+#: src/components/ordering/table-order-panel.tsx:79
 msgid "Could not save this change. Reload the order before retrying to check whether it was saved."
 msgstr "Could not save this change. Reload the order before retrying to check whether it was saved."
 
@@ -477,7 +493,7 @@ msgstr "Could not sign in. Please try again."
 msgid "Could not sign out. Please try again."
 msgstr "Could not sign out. Please try again."
 
-#: src/pages/categories.tsx:182
+#: src/pages/categories.tsx:211
 msgid "Could not update category. Please try again."
 msgstr "Could not update category. Please try again."
 
@@ -489,7 +505,7 @@ msgstr "Could not update permission. Please try again."
 msgid "Could not update role. Please try again."
 msgstr "Could not update role. Please try again."
 
-#: src/pages/categories.tsx:209
+#: src/pages/categories.tsx:246
 msgid "Could not update subcategory. Please try again."
 msgstr "Could not update subcategory. Please try again."
 
@@ -525,12 +541,12 @@ msgstr "Create account"
 msgid "Create an account"
 msgstr "Create an account"
 
-#: src/pages/categories.tsx:104
+#: src/pages/categories.tsx:116
 msgid "Create categories and assign subcategories to them."
 msgstr "Create categories and assign subcategories to them."
 
-#: src/pages/categories.tsx:111
-#: src/pages/categories.tsx:122
+#: src/pages/categories.tsx:123
+#: src/pages/categories.tsx:139
 msgid "Create category"
 msgstr "Create category"
 
@@ -564,8 +580,8 @@ msgstr "Create product"
 msgid "Create role"
 msgstr "Create role"
 
-#: src/pages/categories.tsx:127
-#: src/pages/categories.tsx:151
+#: src/pages/categories.tsx:144
+#: src/pages/categories.tsx:173
 msgid "Create subcategory"
 msgstr "Create subcategory"
 
@@ -603,7 +619,7 @@ msgstr "Creating account…"
 msgid "Creating product…"
 msgstr "Creating product…"
 
-#: src/components/ordering/table-order-panel.tsx:132
+#: src/components/ordering/table-order-panel.tsx:130
 msgid "Current order"
 msgstr "Current order"
 
@@ -682,8 +698,8 @@ msgstr "Drag to move. Use arrow keys for 10-unit steps, Shift + arrow for 1. Swi
 #: src/components/access/role-list.tsx:41
 #: src/components/products/products-table-columns.tsx:246
 #: src/components/users/user-actions.tsx:38
-#: src/pages/categories.tsx:172
-#: src/pages/categories.tsx:199
+#: src/pages/categories.tsx:195
+#: src/pages/categories.tsx:230
 #: src/pages/discounts.tsx:198
 #: src/pages/offers.tsx:240
 #: src/pages/zones.tsx:178
@@ -845,7 +861,7 @@ msgstr "Fixed amount"
 msgid "Fixed price (€)"
 msgstr "Fixed price (€)"
 
-#: src/components/ordering/table-order-panel.tsx:137
+#: src/components/ordering/table-order-panel.tsx:135
 msgid "Generate the invoice and free this table. No payment will be recorded."
 msgstr "Generate the invoice and free this table. No payment will be recorded."
 
@@ -869,6 +885,14 @@ msgstr "Height"
 #: src/pages/invoices.tsx:24
 msgid "Historical table receipts keep the original items, prices and staff attribution, even after catalog changes."
 msgstr "Historical table receipts keep the original items, prices and staff attribution, even after catalog changes."
+
+#: src/components/products/catalog-image-field.tsx:30
+msgid "Image preview"
+msgstr "Image preview"
+
+#: src/components/ordering/catalog-group-button.tsx:32
+msgid "Image unavailable"
+msgstr "Image unavailable"
 
 #: src/pages/zones.tsx:175
 msgid "Indoor only"
@@ -912,8 +936,8 @@ msgstr "Loading"
 msgid "Loading allergens…"
 msgstr "Loading allergens…"
 
-#: src/components/ordering/table-order-panel.tsx:85
-#: src/pages/categories.tsx:159
+#: src/components/ordering/table-order-panel.tsx:86
+#: src/pages/categories.tsx:181
 msgid "Loading categories…"
 msgstr "Loading categories…"
 
@@ -947,7 +971,7 @@ msgstr "Loading permissions…"
 msgid "Loading product options…"
 msgstr "Loading product options…"
 
-#: src/components/ordering/table-order-panel.tsx:111
+#: src/components/ordering/table-order-panel.tsx:109
 msgid "Loading products…"
 msgstr "Loading products…"
 
@@ -970,7 +994,7 @@ msgstr "Loading zones…"
 msgid "Loading…"
 msgstr "Loading…"
 
-#: src/pages/categories.tsx:103
+#: src/pages/categories.tsx:115
 msgid "Manage categories"
 msgstr "Manage categories"
 
@@ -1061,7 +1085,7 @@ msgstr "No active staff members are available."
 msgid "No allergens found."
 msgstr "No allergens found."
 
-#: src/pages/categories.tsx:160
+#: src/pages/categories.tsx:182
 msgid "No categories yet."
 msgstr "No categories yet."
 
@@ -1089,7 +1113,7 @@ msgstr "No matching products."
 msgid "No offers yet."
 msgstr "No offers yet."
 
-#: src/components/ordering/table-order-panel.tsx:133
+#: src/components/ordering/table-order-panel.tsx:131
 msgid "No orders yet. Adding the first product opens this table."
 msgstr "No orders yet. Adding the first product opens this table."
 
@@ -1106,7 +1130,7 @@ msgstr "No permissions yet."
 msgid "No primary zone is configured. Choose a zone to start."
 msgstr "No primary zone is configured. Choose a zone to start."
 
-#: src/components/ordering/table-order-panel.tsx:112
+#: src/components/ordering/table-order-panel.tsx:110
 #: src/components/products/products-table.tsx:105
 msgid "No products found."
 msgstr "No products found."
@@ -1119,7 +1143,7 @@ msgstr "No roles exist yet."
 msgid "No roles yet."
 msgstr "No roles yet."
 
-#: src/pages/categories.tsx:218
+#: src/pages/categories.tsx:256
 msgid "No subcategories yet."
 msgstr "No subcategories yet."
 
@@ -1273,7 +1297,7 @@ msgstr "Preview table selection"
 msgid "Price"
 msgstr "Price"
 
-#: src/components/ordering/table-order-panel.tsx:39
+#: src/components/ordering/table-order-panel.tsx:40
 msgid "Product added."
 msgstr "Product added."
 
@@ -1281,7 +1305,7 @@ msgstr "Product added."
 msgid "Product filters"
 msgstr "Product filters"
 
-#: src/components/ordering/table-order-panel.tsx:81
+#: src/components/ordering/table-order-panel.tsx:82
 #: src/components/store-layout.tsx:30
 #: src/pages/products.tsx:65
 msgid "Products"
@@ -1400,8 +1424,8 @@ msgstr "Rotate"
 #: src/components/access/role-list.tsx:66
 #: src/components/products/create-product-dialog.tsx:152
 #: src/components/users/user-actions.tsx:45
-#: src/pages/categories.tsx:184
-#: src/pages/categories.tsx:211
+#: src/pages/categories.tsx:214
+#: src/pages/categories.tsx:249
 #: src/pages/discounts.tsx:119
 #: src/pages/offers.tsx:168
 msgid "Save"
@@ -1443,7 +1467,7 @@ msgstr "Saving…"
 msgid "Search"
 msgstr "Search"
 
-#: src/components/ordering/table-order-panel.tsx:104
+#: src/components/ordering/table-order-panel.tsx:102
 #: src/components/products/products-table-columns.tsx:78
 msgid "Search products"
 msgstr "Search products"
@@ -1453,11 +1477,11 @@ msgid "Seats"
 msgstr "Seats"
 
 #: src/components/products/create-product-dialog.tsx:85
-#: src/pages/categories.tsx:135
+#: src/pages/categories.tsx:152
 msgid "Select a category"
 msgstr "Select a category"
 
-#: src/components/ordering/table-order-panel.tsx:110
+#: src/components/ordering/table-order-panel.tsx:108
 msgid "Select a category to see its products."
 msgstr "Select a category to see its products."
 
@@ -1555,7 +1579,7 @@ msgstr "Status"
 msgid "Store"
 msgstr "Store"
 
-#: src/components/ordering/table-order-panel.tsx:94
+#: src/components/ordering/table-order-panel.tsx:93
 msgid "Subcategories"
 msgstr "Subcategories"
 
@@ -1569,13 +1593,18 @@ msgstr "Subcategory"
 msgid "Subcategory (optional)"
 msgstr "Subcategory (optional)"
 
-#: src/pages/categories.tsx:143
-#: src/pages/categories.tsx:203
+#: src/pages/categories.tsx:164
+#: src/pages/categories.tsx:241
+msgid "Subcategory image URL (optional)"
+msgstr "Subcategory image URL (optional)"
+
+#: src/pages/categories.tsx:160
+#: src/pages/categories.tsx:234
 msgid "Subcategory name (English)"
 msgstr "Subcategory name (English)"
 
-#: src/pages/categories.tsx:145
-#: src/pages/categories.tsx:206
+#: src/pages/categories.tsx:162
+#: src/pages/categories.tsx:237
 msgid "Subcategory name (Spanish)"
 msgstr "Subcategory name (Spanish)"
 
@@ -1602,7 +1631,7 @@ msgstr "Table {0} closed. Invoice #{1} saved."
 msgid "Table {0}, {1} seats"
 msgstr "Table {0}, {1} seats"
 
-#: src/components/ordering/table-order-panel.tsx:68
+#: src/components/ordering/table-order-panel.tsx:69
 #: src/pages/zones.tsx:19
 msgid "Table {number}"
 msgstr "Table {number}"
@@ -1646,7 +1675,7 @@ msgstr "Tables in another zone are not shown. Turning off the outdoor area clear
 msgid "Tables must not overlap."
 msgstr "Tables must not overlap."
 
-#: src/components/ordering/table-order-panel.tsx:71
+#: src/components/ordering/table-order-panel.tsx:72
 msgid "Taking orders as {staffName}"
 msgstr "Taking orders as {staffName}"
 
@@ -1666,7 +1695,7 @@ msgstr "The 14 food allergen categories listed by the European Union."
 msgid "The bundle includes one of each selected product."
 msgstr "The bundle includes one of each selected product."
 
-#: src/components/ordering/table-order-panel.tsx:75
+#: src/components/ordering/table-order-panel.tsx:76
 msgid "The table changed. Review the refreshed order before trying again."
 msgstr "The table changed. Review the refreshed order before trying again."
 
@@ -1674,7 +1703,7 @@ msgstr "The table changed. Review the refreshed order before trying again."
 msgid "This account is blocked. Contact an administrator."
 msgstr "This account is blocked. Contact an administrator."
 
-#: src/pages/categories.tsx:120
+#: src/pages/categories.tsx:134
 msgid "This category already exists."
 msgstr "This category already exists."
 
@@ -1707,11 +1736,11 @@ msgstr "This role already exists."
 msgid "This role is protected, already exists, or is assigned to users."
 msgstr "This role is protected, already exists, or is assigned to users."
 
-#: src/components/ordering/table-order-panel.tsx:77
+#: src/components/ordering/table-order-panel.tsx:78
 msgid "This selection is no longer valid. Check the staff member and quantities."
 msgstr "This selection is no longer valid. Check the staff member and quantities."
 
-#: src/pages/categories.tsx:149
+#: src/pages/categories.tsx:168
 msgid "This subcategory already exists in the selected category."
 msgstr "This subcategory already exists in the selected category."
 
@@ -1720,8 +1749,8 @@ msgid "Total"
 msgstr "Total"
 
 #: src/components/auth/require-auth.tsx:24
-#: src/components/ordering/table-order-panel.tsx:84
-#: src/components/ordering/table-order-panel.tsx:109
+#: src/components/ordering/table-order-panel.tsx:85
+#: src/components/ordering/table-order-panel.tsx:107
 #: src/components/products/create-product-dialog.tsx:209
 #: src/pages/access.tsx:84
 #: src/pages/access.tsx:114
@@ -1771,6 +1800,10 @@ msgstr "Update table count"
 msgid "Update the product details."
 msgstr "Update the product details."
 
+#: src/components/products/catalog-image-field.tsx:26
+msgid "Use a public HTTP or HTTPS image URL. Leave blank to remove the image."
+msgstr "Use a public HTTP or HTTPS image URL. Leave blank to remove the image."
+
 #: src/components/users/users-table.tsx:146
 msgid "User filters"
 msgstr "User filters"
@@ -1805,7 +1838,7 @@ msgstr "Who is taking orders?"
 msgid "Width"
 msgstr "Width"
 
-#: src/components/ordering/table-order-panel.tsx:96
+#: src/components/ordering/table-order-panel.tsx:94
 msgid "Without subcategory"
 msgstr "Without subcategory"
 
