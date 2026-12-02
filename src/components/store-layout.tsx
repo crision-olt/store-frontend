@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro'
 import { useQueryClient } from '@tanstack/react-query'
-import { Boxes, FolderTree, Layers, LogOut, Percent, ShieldCheck, Store, Table, Tags, Users, Wheat } from 'lucide-react'
+import { Boxes, FolderTree, Layers, LogOut, Map, Percent, ShieldCheck, Store, Table, Tags, Users, Wheat } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
 import { LanguageSwitcher } from '@/components/language-switcher'
@@ -29,6 +29,7 @@ export function StoreLayout({ children }: { children: ReactNode }) {
     { to: '/discounts', label: t`Discounts`, icon: Percent },
     { to: '/tables', label: t`Tables`, icon: Table },
     { to: '/zones', label: t`Zones`, icon: Layers },
+    { to: '/zone-maps', label: t`Zone maps`, icon: Map },
     { to: '/users', label: t`Users`, icon: Users },
     { to: '/access', label: t`Roles and permissions`, icon: ShieldCheck },
   ]

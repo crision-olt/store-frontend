@@ -43,6 +43,7 @@ export const queryKeys = {
   discounts: [Service.Discounts, HttpMethod.GET],
   tables: [Service.Tables, HttpMethod.GET],
   zones: [Service.Zones, HttpMethod.GET],
+  zoneMap: (id: number) => [Service.Zones, HttpMethod.GET, id, 'map'] as const,
   currentUser: [Service.Auth, HttpMethod.GET, 'me'],
 } as const
 
@@ -72,6 +73,7 @@ export const mutationKeys = {
   saveTable: [Service.Tables, HttpMethod.PUT, 'table'],
   createZone: [Service.Zones, HttpMethod.POST],
   updateZone: [Service.Zones, HttpMethod.PUT],
+  saveZoneMap: [Service.Zones, HttpMethod.PUT, 'map'],
   login: [Service.Auth, HttpMethod.POST, 'login'],
   register: [Service.Auth, HttpMethod.POST, 'register'],
   logout: [Service.Auth, HttpMethod.POST, 'logout'],

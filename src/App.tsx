@@ -10,6 +10,7 @@ import { RegisterPage } from '@/pages/register'
 import { TablesPage } from '@/pages/tables'
 import { UsersPage } from '@/pages/users'
 import { ZonesPage } from '@/pages/zones'
+import { ZoneMapPage } from '@/pages/zone-map'
 
 export default function App() {
   return (
@@ -22,6 +23,7 @@ export default function App() {
       <Route path="/discounts" element={<DiscountsPage />} />
       <Route path="/tables" element={<TablesPage />} />
       <Route path="/zones" element={<ZonesPage />} />
+      <Route path="/zone-maps" element={<ZoneMapPage />} />
       <Route path="/offers" element={<OffersPage />} />
       <Route path="/users" element={<UsersPage />} />
       <Route path="/access" element={<AccessPage />} />

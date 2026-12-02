@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { restaurantUseCases } from '@/features/restaurant/restaurant'
 import { hasHttpStatus } from '@/features/restaurant/application/http-error'
-import type { RestaurantTable, TableInput, Zone, ZoneInput } from '@/features/restaurant/domain/restaurant'
+import type { RestaurantTable, TableInput, Zone, ZoneInput, ZoneMap } from '@/features/restaurant/domain/restaurant'
 import type { EndpointMutationOptions, EndpointQueryOptions } from '@/hooks/endpoint-options'
 import { mutationKeys, queryKeys } from '@/lib/query-keys'
 
@@ -23,6 +23,22 @@ export function useZones(options?: EndpointQueryOptions<Zone[]>) {
   })
 }
 
+export function useZoneMap(id: number) {
+  return useQuery({
+    queryKey: queryKeys.zoneMap(id),
+    queryFn: ({ signal }) => restaurantUseCases.loadZoneMap(id, signal),
+    retry: false,
+  })
+}
+
+export function useSaveZoneMap(id: number) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationKey: mutationKeys.saveZoneMap,
+    mutationFn: (input: ZoneMap) => restaurantUseCases.saveZoneMap(id, input),
+    onSuccess: (saved) => client.setQueryData(queryKeys.zoneMap(id), saved),
+  })
+}
 type ResizeTablesInput = { count: number; expectedCount: number }
 type SaveTableInput = { number: number; input: TableInput }
 

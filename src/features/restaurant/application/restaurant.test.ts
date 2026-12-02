@@ -18,6 +18,8 @@ describe('restaurant use cases', () => {
       saveTable: vi.fn().mockResolvedValue(table),
       listZones: vi.fn().mockResolvedValue([zone]),
       saveZone: vi.fn().mockResolvedValue(zone),
+      loadZoneMap: vi.fn(),
+      saveZoneMap: vi.fn(),
     }
     const useCases = createRestaurantUseCases(repository)
 

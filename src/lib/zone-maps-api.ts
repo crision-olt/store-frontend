@@ -1,0 +1,41 @@
+import { z } from 'zod'
+import { resolveServiceUrl } from '@/lib/http'
+import { ZonesApiError } from '@/lib/zones-api'
+import type { ZoneMap } from '@/features/restaurant/domain/restaurant'
+
+const geometry = {
+  id: z.string(),
+  x: z.number().int().nonnegative(),
+  y: z.number().int().nonnegative(),
+  width: z.number().int().positive(),
+  height: z.number().int().positive(),
+}
+const mapSchema = z.object({
+  version: z.number().int().nonnegative(),
+  items: z.array(z.discriminatedUnion('kind', [
+    z.object({ ...geometry, kind: z.literal('table'), tableNumber: z.number().int().min(1).max(50) }),
+    z.object({ ...geometry, kind: z.literal('wall') }),
+    z.object({ ...geometry, kind: z.literal('bar') }),
+  ])),
+})
+
+async function request(id: number, options: RequestInit): Promise<ZoneMap> {
+  const response = await fetch(resolveServiceUrl(import.meta.env.AUTH_SERVICE_URL, `/zones/${id}/map`), {
+    ...options,
+    credentials: 'include',
+  })
+  if (!response.ok) throw new ZonesApiError(response.status)
+  return mapSchema.parse(await response.json())
+}
+
+export function loadZoneMap(id: number, signal: AbortSignal) {
+  return request(id, { signal })
+}
+
+export function saveZoneMap(id: number, input: ZoneMap) {
+  return request(id, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
+  })
+}

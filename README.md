@@ -584,6 +584,28 @@ requests still provide a `401`-based session invalidation path.
 
 ## Verification and extending the application
 
+### Zone-map editor
+
+Open **Zone maps** (`/zone-maps`) and select an existing zone. Place its assigned
+tables, then add bars and wall segments. Drag items with a mouse or finger, or
+edit their position and size in the tools panel. Arrow keys move the focused item
+by 10 units; Shift + arrow moves it by 1. Rotate swaps width and height.
+
+Table numbers, capacity, outdoor status (Sun), and accessibility (Accessibility)
+remain visible. Tables cannot overlap each other. The 1000 x 700 canvas scrolls
+instead of shrinking touch targets; tables are at least 72 x 72 units.
+**Preview table selection** lets you test tapping tables without moving them.
+The reusable canvas can also serve the future Table management screen.
+
+Save explicitly, or discard changes before switching zones. Removing a table
+from the map does not delete it or change its zone. Layouts are stored by the
+service, not in this browser; apply its `sql/zone-maps.sql` migration first.
+Conflicting saves retain the draft and require reloading rather than overwriting
+another user's layout. Reload is enabled after saving or discarding changes.
+Tables removed from a zone are omitted from its map.
+
+Touch dragging, scrolling, and selection still need verification on a real phone.
+
 ### Checks and what they establish
 
 | Command | Checks |

@@ -17,10 +17,22 @@ export type Zone = {
 
 export type ZoneInput = Omit<Zone, 'id'>
 
+export type MapItem = {
+  id: string
+  x: number
+  y: number
+  width: number
+  height: number
+} & ({ kind: 'table'; tableNumber: number } | { kind: 'wall' | 'bar' })
+
+export type ZoneMap = { version: number; items: MapItem[] }
+
 export interface RestaurantRepository {
   listTables(signal: AbortSignal): Promise<RestaurantTable[]>
   resizeTables(count: number, expectedCount: number): Promise<RestaurantTable[]>
   saveTable(number: number, input: TableInput): Promise<RestaurantTable>
   listZones(signal: AbortSignal): Promise<Zone[]>
   saveZone(id: number | undefined, input: ZoneInput): Promise<Zone>
+  loadZoneMap(id: number, signal: AbortSignal): Promise<ZoneMap>
+  saveZoneMap(id: number, input: ZoneMap): Promise<ZoneMap>
 }

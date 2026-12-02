@@ -15,6 +15,9 @@ msgstr "A product with this SKU already exists."
 msgid "A user with this email already exists."
 msgstr "A user with this email already exists."
 
+#: src/components/restaurant/zone-map-canvas.tsx:24
+#: src/components/restaurant/zone-map-canvas.tsx:95
+#: src/pages/zone-map.tsx:162
 #: src/pages/zones.tsx:21
 msgid "Accessible"
 msgstr "Accessible"
@@ -36,6 +39,14 @@ msgstr "Active filters"
 msgid "Add a new product to your catalog."
 msgstr "Add a new product to your catalog."
 
+#: src/pages/zone-map.tsx:120
+msgid "Add bar"
+msgstr "Add bar"
+
+#: src/pages/zone-map.tsx:121
+msgid "Add wall"
+msgstr "Add wall"
+
 #: src/components/products/products-table-columns.tsx:109
 #: src/components/products/products-table-columns.tsx:166
 msgid "All"
@@ -48,6 +59,10 @@ msgstr "All roles"
 #: src/components/users/users-table.tsx:34
 msgid "All statuses"
 msgstr "All statuses"
+
+#: src/pages/zone-map.tsx:105
+msgid "All tables placed."
+msgstr "All tables placed."
 
 #: src/pages/users.tsx:56
 msgid "All users"
@@ -97,6 +112,19 @@ msgstr "Archive product {0}"
 #: src/components/products/archive-product-dialog.tsx:48
 msgid "Archiving…"
 msgstr "Archiving…"
+
+#: src/pages/zone-map.tsx:210
+msgid "Arrange existing tables, the bar, and walls to make your restaurant easy to understand."
+msgstr "Arrange existing tables, the bar, and walls to make your restaurant easy to understand."
+
+#: src/pages/zone-map.tsx:104
+msgid "Assign tables on the Zones page first."
+msgstr "Assign tables on the Zones page first."
+
+#: src/components/restaurant/zone-map-canvas.tsx:25
+#: src/pages/zone-map.tsx:125
+msgid "Bar"
+msgstr "Bar"
 
 #: src/pages/zones.tsx:79
 #: src/pages/zones.tsx:192
@@ -289,10 +317,15 @@ msgstr "Could not load roles. Please try again."
 msgid "Could not load tables."
 msgstr "Could not load tables."
 
+#: src/pages/zone-map.tsx:188
+msgid "Could not load the map. Try reloading."
+msgstr "Could not load the map. Try reloading."
+
 #: src/pages/users.tsx:60
 msgid "Could not load users. Please try again."
 msgstr "Could not load users. Please try again."
 
+#: src/pages/zone-map.tsx:213
 #: src/pages/zones.tsx:169
 msgid "Could not load zones or tables."
 msgstr "Could not load zones or tables."
@@ -300,6 +333,10 @@ msgstr "Could not load zones or tables."
 #: src/pages/tables.tsx:145
 msgid "Could not save table settings."
 msgstr "Could not save table settings."
+
+#: src/pages/zone-map.tsx:97
+msgid "Could not save the map. Your changes are kept. Save again, or discard and reload if the map or table assignments changed."
+msgstr "Could not save the map. Your changes are kept. Save again, or discard and reload if the map or table assignments changed."
 
 #: src/components/products/create-product-dialog.tsx:143
 msgid "Could not save the product. Please try again."
@@ -364,6 +401,10 @@ msgstr "Create a category on the Categories page before adding products."
 #: src/pages/discounts.tsx:98
 msgid "Create a role"
 msgstr "Create a role"
+
+#: src/pages/zone-map.tsx:216
+msgid "Create a zone before designing its map."
+msgstr "Create a zone before designing its map."
 
 #: src/pages/register.tsx:57
 msgid "Create account"
@@ -480,6 +521,10 @@ msgstr "Delete role {0}?"
 msgid "Description (optional)"
 msgstr "Description (optional)"
 
+#: src/pages/zone-map.tsx:88
+msgid "Discard changes"
+msgstr "Discard changes"
+
 #: src/pages/discounts.tsx:89
 #: src/pages/offers.tsx:108
 msgid "Discount (%)"
@@ -513,6 +558,10 @@ msgstr "Download Excel"
 #: src/components/table/components/table-column-visibility.tsx:170
 msgid "Drag handles to reorder columns. Or focus a handle, press Space, then use the arrow keys."
 msgstr "Drag handles to reorder columns. Or focus a handle, press Space, then use the arrow keys."
+
+#: src/pages/zone-map.tsx:154
+msgid "Drag to move. Use arrow keys for 10-unit steps, Shift + arrow for 1. Scroll to explore the map."
+msgstr "Drag to move. Use arrow keys for 10-unit steps, Shift + arrow for 1. Scroll to explore the map."
 
 #: src/components/access/permission-list.tsx:41
 #: src/components/access/role-list.tsx:47
@@ -658,6 +707,10 @@ msgstr "Group your restaurant tables into zones."
 msgid "Has an outdoor area"
 msgstr "Has an outdoor area"
 
+#: src/pages/zone-map.tsx:128
+msgid "Height"
+msgstr "Height"
+
 #: src/pages/zones.tsx:194
 msgid "Indoor only"
 msgstr "Indoor only"
@@ -690,6 +743,10 @@ msgstr "Loading categories…"
 msgid "Loading discounts and roles…"
 msgstr "Loading discounts and roles…"
 
+#: src/pages/zone-map.tsx:189
+msgid "Loading map…"
+msgstr "Loading map…"
+
 #: src/pages/offers.tsx:222
 msgid "Loading offers and products…"
 msgstr "Loading offers and products…"
@@ -712,6 +769,7 @@ msgstr "Loading roles…"
 msgid "Loading tables…"
 msgstr "Loading tables…"
 
+#: src/pages/zone-map.tsx:215
 #: src/pages/zones.tsx:172
 msgid "Loading zones…"
 msgstr "Loading zones…"
@@ -719,6 +777,18 @@ msgstr "Loading zones…"
 #: src/pages/categories.tsx:109
 msgid "Manage categories"
 msgstr "Manage categories"
+
+#: src/pages/zone-map.tsx:90
+msgid "Map saved."
+msgstr "Map saved."
+
+#: src/pages/zone-map.tsx:163
+msgid "Map size: 1000 × 700. Tables stay large enough to tap."
+msgstr "Map size: 1000 × 700. Tables stay large enough to tap."
+
+#: src/pages/zone-map.tsx:100
+msgid "Map tools"
+msgstr "Map tools"
 
 #: src/components/products/products-table-columns.tsx:216
 #: src/components/products/products-table-filters.config.ts:52
@@ -794,6 +864,10 @@ msgstr "No discounts yet."
 msgid "No eligible tables available."
 msgstr "No eligible tables available."
 
+#: src/pages/zone-map.tsx:65
+msgid "No free space. Move or remove an item before adding another."
+msgstr "No free space. Move or remove an item before adding another."
+
 #: src/pages/offers.tsx:129
 msgid "No matching products."
 msgstr "No matching products."
@@ -860,6 +934,13 @@ msgstr "Number of tables"
 msgid "Offer type"
 msgstr "Offer type"
 
+#: src/pages/zone-map.tsx:103
+msgid "Only tables assigned to this zone are available."
+msgstr "Only tables assigned to this zone are available."
+
+#: src/components/restaurant/zone-map-canvas.tsx:24
+#: src/components/restaurant/zone-map-canvas.tsx:94
+#: src/pages/zone-map.tsx:161
 #: src/pages/zones.tsx:20
 msgid "Outdoor"
 msgstr "Outdoor"
@@ -912,9 +993,18 @@ msgstr "Pinned"
 msgid "Pinned columns cannot be hidden or moved."
 msgstr "Pinned columns cannot be hidden or moved."
 
+#. placeholder {0}: table.number
+#: src/pages/zone-map.tsx:108
+msgid "Place table {0}"
+msgstr "Place table {0}"
+
 #: src/components/products/download-products-button.tsx:48
 msgid "Preparing Excel…"
 msgstr "Preparing Excel…"
+
+#: src/pages/zone-map.tsx:83
+msgid "Preview table selection"
+msgstr "Preview table selection"
 
 #: src/components/products/create-product-dialog.tsx:110
 #: src/components/products/products-table-columns.config.ts:11
@@ -950,6 +1040,10 @@ msgstr "Promotion"
 msgid "Qualifies with any {threshold} different products from the selected list."
 msgstr "Qualifies with any {threshold} different products from the selected list."
 
+#: src/pages/zone-map.tsx:186
+msgid "Reload map"
+msgstr "Reload map"
+
 #: src/pages/tables.tsx:133
 msgid "Reload tables"
 msgstr "Reload tables"
@@ -957,6 +1051,10 @@ msgstr "Reload tables"
 #: src/components/table/components/table-filters.tsx:91
 msgid "Remove filter: {label}"
 msgstr "Remove filter: {label}"
+
+#: src/pages/zone-map.tsx:147
+msgid "Remove from map"
+msgstr "Remove from map"
 
 #: src/pages/tables.tsx:122
 msgid "Remove tables"
@@ -973,6 +1071,10 @@ msgstr "Remove unavailable products"
 #: src/pages/offers.tsx:134
 msgid "Remove unavailable products before saving."
 msgstr "Remove unavailable products before saving."
+
+#: src/pages/zone-map.tsx:148
+msgid "Removing a table here does not delete it or change its zone."
+msgstr "Removing a table here does not delete it or change its zone."
 
 #: src/components/table/components/table-column-visibility.tsx:93
 msgid "Reorder {label}"
@@ -1005,6 +1107,14 @@ msgstr "Roles allowed to use this discount"
 msgid "Roles and permissions"
 msgstr "Roles and permissions"
 
+#: src/pages/zone-map.tsx:118
+msgid "Room features"
+msgstr "Room features"
+
+#: src/pages/zone-map.tsx:143
+msgid "Rotate"
+msgstr "Rotate"
+
 #: src/components/access/permission-list.tsx:54
 #: src/components/access/role-list.tsx:72
 #: src/components/products/create-product-dialog.tsx:148
@@ -1015,6 +1125,10 @@ msgstr "Roles and permissions"
 #: src/pages/offers.tsx:168
 msgid "Save"
 msgstr "Save"
+
+#: src/pages/zone-map.tsx:91
+msgid "Save map"
+msgstr "Save map"
 
 #. placeholder {0}: table.number
 #: src/pages/tables.tsx:53
@@ -1037,6 +1151,7 @@ msgstr "Saved offers"
 msgid "Saving this zone as the base will replace {currentBaseName}."
 msgstr "Saving this zone as the base will replace {currentBaseName}."
 
+#: src/pages/zone-map.tsx:91
 #: src/components/products/create-product-dialog.tsx:148
 #: src/pages/discounts.tsx:120
 #: src/pages/offers.tsx:168
@@ -1050,6 +1165,10 @@ msgstr "Search"
 #: src/components/products/products-table-columns.tsx:77
 msgid "Search products"
 msgstr "Search products"
+
+#: src/pages/zone-map.tsx:160
+msgid "Seats"
+msgstr "Seats"
 
 #: src/components/products/create-product-dialog.tsx:81
 #: src/pages/categories.tsx:141
@@ -1080,6 +1199,10 @@ msgstr "Select tables"
 #: src/pages/offers.tsx:131
 msgid "Selected products: {0} of 100"
 msgstr "Selected products: {0} of 100"
+
+#: src/pages/zone-map.tsx:158
+msgid "Selected table {selectedTable}"
+msgstr "Selected table {selectedTable}"
 
 #: src/pages/login.tsx:70
 #: src/pages/register.tsx:48
@@ -1145,10 +1268,17 @@ msgstr "Subcategory name (English)"
 msgid "Subcategory name (Spanish)"
 msgstr "Subcategory name (Spanish)"
 
+#: src/pages/zone-map.tsx:125
 #. placeholder {0}: table.number
 #: src/pages/tables.tsx:31
 msgid "Table {0}"
 msgstr "Table {0}"
+
+#. placeholder {0}: table.number
+#. placeholder {1}: table.capacity
+#: src/components/restaurant/zone-map-canvas.tsx:22
+msgid "Table {0}, {1} seats"
+msgstr "Table {0}, {1} seats"
 
 #: src/pages/zones.tsx:19
 msgid "Table {number}"
@@ -1175,6 +1305,14 @@ msgstr "Tables above the new count will be permanently removed."
 #: src/pages/zones.tsx:87
 msgid "Tables in another zone are not shown. Turning off the outdoor area clears outdoor selections."
 msgstr "Tables in another zone are not shown. Turning off the outdoor area clears outdoor selections."
+
+#: src/pages/zone-map.tsx:50
+msgid "Tables must not overlap."
+msgstr "Tables must not overlap."
+
+#: src/pages/zone-map.tsx:153
+msgid "Tap a table to select it. Scroll the map to see the rest of the zone."
+msgstr "Tap a table to select it. Scroll the map to see the rest of the zone."
 
 #: src/pages/allergens.tsx:22
 msgid "The 14 food allergen categories listed by the European Union."
@@ -1225,6 +1363,7 @@ msgstr "This role is protected, already exists, or is assigned to users."
 msgid "This subcategory already exists in the selected category."
 msgstr "This subcategory already exists in the selected category."
 
+#: src/pages/zone-map.tsx:214
 #: src/components/auth/require-auth.tsx:29
 #: src/components/products/create-product-dialog.tsx:209
 #: src/pages/access.tsx:89
@@ -1249,6 +1388,14 @@ msgstr "Unblock"
 msgid "Unblock user {0}"
 msgstr "Unblock user {0}"
 
+#: src/pages/zone-map.tsx:102
+msgid "Unplaced tables"
+msgstr "Unplaced tables"
+
+#: src/pages/zone-map.tsx:94
+msgid "Unsaved changes. Save or discard before switching zones."
+msgstr "Unsaved changes. Save or discard before switching zones."
+
 #: src/pages/tables.tsx:117
 msgid "Update table count"
 msgstr "Update table count"
@@ -1270,9 +1417,26 @@ msgstr "Users"
 msgid "Visible columns"
 msgstr "Visible columns"
 
+#: src/components/restaurant/zone-map-canvas.tsx:25
+#: src/pages/zone-map.tsx:125
+msgid "Wall"
+msgstr "Wall"
+
 #: src/pages/login.tsx:47
 msgid "Welcome back"
 msgstr "Welcome back"
+
+#: src/pages/zone-map.tsx:128
+msgid "Width"
+msgstr "Width"
+
+#: src/pages/zone-map.tsx:128
+msgid "X position"
+msgstr "X position"
+
+#: src/pages/zone-map.tsx:128
+msgid "Y position"
+msgstr "Y position"
 
 #: src/components/users/user-actions.tsx:62
 msgid "You cannot block your own account."
@@ -1282,10 +1446,28 @@ msgstr "You cannot block your own account."
 msgid "Your account has been blocked. Contact an administrator."
 msgstr "Your account has been blocked. Contact an administrator."
 
+#: src/pages/zone-map.tsx:157
+msgid "Your map is empty. Place a table or add a room feature to begin."
+msgstr "Your map is empty. Place a table or add a room feature to begin."
+
+#: src/pages/zone-map.tsx:218
+msgid "Zone"
+msgstr "Zone"
+
+#: src/components/restaurant/zone-map-canvas.tsx:118
+msgid "Zone map canvas"
+msgstr "Zone map canvas"
+
+#: src/components/store-layout.tsx:32
+#: src/pages/zone-map.tsx:209
+msgid "Zone maps"
+msgstr "Zone maps"
+
 #: src/pages/zones.tsx:61
 msgid "Zone name"
 msgstr "Zone name"
 
+#: src/pages/zone-map.tsx:216
 #: src/components/store-layout.tsx:32
 #: src/pages/zones.tsx:162
 msgid "Zones"

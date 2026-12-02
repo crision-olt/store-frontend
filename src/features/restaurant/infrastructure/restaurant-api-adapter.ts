@@ -1,6 +1,7 @@
 import { listTables, resizeTables, saveTable } from '@/lib/tables-api'
 import { listZones, saveZone } from '@/lib/zones-api'
-import type { RestaurantRepository, TableInput, ZoneInput } from '@/features/restaurant/domain/restaurant'
+import { loadZoneMap, saveZoneMap } from '@/lib/zone-maps-api'
+import type { RestaurantRepository, TableInput, ZoneInput, ZoneMap } from '@/features/restaurant/domain/restaurant'
 
 export class RestaurantApiAdapter implements RestaurantRepository {
   listTables(signal: AbortSignal) {
@@ -21,5 +22,13 @@ export class RestaurantApiAdapter implements RestaurantRepository {
 
   saveZone(id: number | undefined, input: ZoneInput) {
     return saveZone(id, input)
+  }
+
+  loadZoneMap(id: number, signal: AbortSignal) {
+    return loadZoneMap(id, signal)
+  }
+
+  saveZoneMap(id: number, input: ZoneMap) {
+    return saveZoneMap(id, input)
   }
 }
