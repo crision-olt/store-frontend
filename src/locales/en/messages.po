@@ -660,6 +660,14 @@ msgstr "Enter a whole-number size between {minimum} and {maximum}."
 msgid "Enter fullscreen"
 msgstr "Enter fullscreen"
 
+#: src/components/restaurant/zone-map-canvas.tsx
+msgid "Browser fullscreen is unavailable. The map is expanded within this window."
+msgstr "Browser fullscreen is unavailable. The map is expanded within this window."
+
+#: src/components/restaurant/zone-map-canvas.tsx
+msgid "Could not exit browser fullscreen. Try again or press Escape."
+msgstr "Could not exit browser fullscreen. Try again or press Escape."
+
 #: src/pages/register.tsx:45
 msgid "Enter your details to get started"
 msgstr "Enter your details to get started"

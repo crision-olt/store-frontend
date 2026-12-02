@@ -611,8 +611,12 @@ Zoom changes only the view, not saved coordinates. Tables remain at least
 44 x 44. Handles sit over the corners rather than covering the table's center,
 with a small viewport margin keeping them reachable at the map edges.
 The normal map viewport is capped at 70dvh/700px rather than stretching the mobile page.
-Use **Enter fullscreen** to fill the browser window with the map and its zoom
-controls. **Exit fullscreen** or Escape returns to the editor, preserving zoom,
+Use the **Enter fullscreen** icon inside the map's top-right corner to fill the
+browser window with only the map; the zoom controls are hidden.
+On supported browsers this also enters native fullscreen, hiding the browser
+toolbar like a fullscreen video. If unavailable or denied, a notice appears and
+the map still fills the current window.
+The overlaid **Exit fullscreen** icon or Escape returns to the editor, preserving zoom,
 scroll position, table selection, and unsaved layout changes.
 Selection and keyboard focus use background highlights, not an outer focus ring.
 **Preview table selection** lets you test tapping tables without moving them.

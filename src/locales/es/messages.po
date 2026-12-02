@@ -660,6 +660,14 @@ msgstr "Introduce un tamaño entero entre {minimum} y {maximum}."
 msgid "Enter fullscreen"
 msgstr "Entrar en pantalla completa"
 
+#: src/components/restaurant/zone-map-canvas.tsx
+msgid "Browser fullscreen is unavailable. The map is expanded within this window."
+msgstr "La pantalla completa del navegador no está disponible. El plano se muestra ampliado dentro de esta ventana."
+
+#: src/components/restaurant/zone-map-canvas.tsx
+msgid "Could not exit browser fullscreen. Try again or press Escape."
+msgstr "No se pudo salir de la pantalla completa del navegador. Inténtalo de nuevo o pulsa Escape."
+
 #: src/pages/register.tsx:45
 msgid "Enter your details to get started"
 msgstr "Introduce tus datos para empezar"

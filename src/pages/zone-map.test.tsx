@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import userEvent from '@testing-library/user-event'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
+import { onTestFinished } from 'vitest'
 import { MemoryRouter } from 'react-router-dom'
 import '@/test/setup-dom'
 import { AppWrapper } from '@/test/utils'
@@ -36,6 +37,88 @@ function mount() {
     <MemoryRouter><ZoneMapPage /></MemoryRouter>
   </QueryClientProvider></AppWrapper>)
 }
+
+function mockBrowserFullscreen() {
+  let active = false
+  const request = vi.fn(() => {
+    active = true
+    fireEvent(document, new Event('fullscreenchange'))
+    return Promise.resolve()
+  })
+  const exit = vi.fn(() => {
+    active = false
+    fireEvent(document, new Event('fullscreenchange'))
+    return Promise.resolve()
+  })
+  const properties = [
+    [HTMLElement.prototype, 'requestFullscreen', { value: request }],
+    [document, 'exitFullscreen', { value: exit }],
+    [document, 'fullscreenElement', { get: () => active ? request.mock.contexts.at(-1) : null }],
+  ] as const
+  for (const [target, key, descriptor] of properties) {
+    const original = Object.getOwnPropertyDescriptor(target, key)
+    Object.defineProperty(target, key, { ...descriptor, configurable: true })
+    onTestFinished(() => {
+      if (original) Object.defineProperty(target, key, original)
+      else Reflect.deleteProperty(target, key)
+    })
+  }
+  return { request, exit }
+}
+
+test('requests native browser fullscreen and exits it with the map button', async () => {
+  const browser = mockBrowserFullscreen()
+  const user = userEvent.setup()
+  mount()
+  await user.click(await screen.findByRole('button', { name: 'Enter fullscreen' }))
+  expect(browser.request).toHaveBeenCalledOnce()
+  const dialog = await screen.findByRole('dialog', { name: 'Zone map' })
+  expect(document.fullscreenElement).toContainElement(dialog)
+  expect(within(dialog).queryByRole('group', { name: 'Map zoom' })).not.toBeInTheDocument()
+  await user.click(within(dialog).getByRole('button', { name: 'Exit fullscreen' }))
+  expect(browser.exit).toHaveBeenCalledOnce()
+  expect(document.fullscreenElement).toBeNull()
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+})
+
+test('restores the editor when the browser leaves native fullscreen', async () => {
+  const browser = mockBrowserFullscreen()
+  const user = userEvent.setup()
+  mount()
+  await user.click(await screen.findByRole('button', { name: 'Enter fullscreen' }))
+  await screen.findByRole('dialog', { name: 'Zone map' })
+  await browser.exit()
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  expect(screen.getByRole('button', { name: 'Enter fullscreen' })).toBeVisible()
+})
+
+test('reports denied native fullscreen while keeping window mode usable', async () => {
+  const browser = mockBrowserFullscreen()
+  browser.request.mockRejectedValueOnce(new Error('Permission denied'))
+  const user = userEvent.setup()
+  mount()
+  await user.click(await screen.findByRole('button', { name: 'Enter fullscreen' }))
+  const dialog = await screen.findByRole('dialog', { name: 'Zone map' })
+  expect(await within(dialog).findByRole('alert')).toHaveTextContent('Browser fullscreen is unavailable. The map is expanded within this window.')
+  await user.click(within(dialog).getByRole('button', { name: 'Exit fullscreen' }))
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  expect(browser.exit).not.toHaveBeenCalled()
+})
+
+test('reports failed fullscreen exit and lets the user retry', async () => {
+  const browser = mockBrowserFullscreen()
+  browser.exit.mockRejectedValueOnce(new Error('Exit denied'))
+  const user = userEvent.setup()
+  mount()
+  await user.click(await screen.findByRole('button', { name: 'Enter fullscreen' }))
+  const dialog = within(await screen.findByRole('dialog', { name: 'Zone map' }))
+  await user.click(dialog.getByRole('button', { name: 'Exit fullscreen' }))
+  expect(await dialog.findByRole('alert')).toHaveTextContent('Could not exit browser fullscreen. Try again or press Escape.')
+  expect(document.fullscreenElement).not.toBeNull()
+  await user.click(dialog.getByRole('button', { name: 'Exit fullscreen' }))
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  expect(document.fullscreenElement).toBeNull()
+})
 
 test('places assigned numbered tables and fixtures, saves and previews selection without moving tables', async () => {
   const user = userEvent.setup()
@@ -96,17 +179,21 @@ test('enters and exits fullscreen while preserving map zoom, scroll and geometry
   await user.click(await screen.findByRole('button', { name: 'Place table 1' }))
   await user.click(screen.getByRole('button', { name: 'Zoom in' }))
   const viewport = screen.getByRole('region', { name: 'Zone map canvas' })
+  expect(viewport.parentElement).toContainElement(screen.getByRole('button', { name: 'Enter fullscreen' }))
   viewport.scrollLeft = 320
   viewport.scrollTop = 240
   await user.click(screen.getByRole('button', { name: 'Enter fullscreen' }))
   const fullscreen = within(await screen.findByRole('dialog', { name: 'Zone map' }))
+  expect(fullscreen.getByRole('alert')).toHaveTextContent('Browser fullscreen is unavailable. The map is expanded within this window.')
   const expandedViewport = fullscreen.getByRole('region', { name: 'Zone map canvas' })
   expect(expandedViewport.scrollLeft).toBe(320)
   expect(expandedViewport.scrollTop).toBe(240)
-  expect(fullscreen.getByText('125%')).toBeVisible()
+  expect(fullscreen.queryByRole('group', { name: 'Map zoom' })).not.toBeInTheDocument()
+  expect(expandedViewport.parentElement).toContainElement(fullscreen.getByRole('button', { name: 'Exit fullscreen' }))
   expect(fullscreen.getByRole('button', { name: 'Table 1, 4 seats' })).toBeVisible()
   fireEvent.wheel(expandedViewport, { ctrlKey: true, deltaY: -Math.log(1.2) / 0.005 })
-  await waitFor(() => expect(fullscreen.getByText('150%')).toBeVisible())
+  await waitFor(() => expect(expandedViewport.querySelector('[style*="scale(1.5)"]')).not.toBeNull())
+  await waitFor(() => expect(fullscreen.getByRole('button', { name: 'Exit fullscreen' })).toBeEnabled())
   await user.click(fullscreen.getByRole('button', { name: 'Exit fullscreen' }))
   await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
   expect(screen.getByText('150%')).toBeVisible()

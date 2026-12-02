@@ -40,11 +40,11 @@ function useMapCamera(size: MapSize, editing: boolean, disabled: boolean) {
     setViewportElement(element)
   }, [])
 
-  function rememberScroll() {
+  const rememberScroll = useCallback(() => {
     if (viewport.current) scroll.current = {
       left: viewport.current.scrollLeft, top: viewport.current.scrollTop,
     }
-  }
+  }, [])
 
   const registerEdit = useCallback((cancel?: () => void) => { cancelEdit.current = cancel }, [])
   const isPinching = useCallback(() => pinching.current, [])
@@ -371,18 +371,62 @@ export function ZoneMapCanvas({ items, tables, selected, editing = false, disabl
 }) {
   const { t } = useLingui()
   const [fullscreen, setFullscreen] = useState(false)
+  const [fullscreenPending, setFullscreenPending] = useState(false)
+  const [fullscreenError, setFullscreenError] = useState<string>()
+  const fullscreenHost = useRef<HTMLDivElement>(null)
+  const ownsFullscreen = useRef(false)
   const fullscreenButton = useRef<HTMLButtonElement>(null)
   const size = useMemo(() => ({ width, height }), [width, height])
   const { zoom, changeZoom, cameraBusy, attachViewport, rememberScroll, frame, surface, handlers, isPinching, registerEdit } = useMapCamera(size, editing, disabled)
   const zoomDisabled = disabled || cameraBusy
-  function changeFullscreen(next: boolean) {
-    if (cameraBusy) return
+  useEffect(() => {
+    function syncFullscreen() {
+      if (!ownsFullscreen.current || document.fullscreenElement === fullscreenHost.current) return
+      ownsFullscreen.current = false
+      rememberScroll()
+      setFullscreen(false)
+      setFullscreenError(undefined)
+    }
+    document.addEventListener('fullscreenchange', syncFullscreen)
+    return () => document.removeEventListener('fullscreenchange', syncFullscreen)
+  }, [rememberScroll])
+
+  async function changeFullscreen(next: boolean) {
+    if (cameraBusy || fullscreenPending) return
     rememberScroll()
-    setFullscreen(next)
+    setFullscreenError(undefined)
+    if (next) {
+      setFullscreen(true)
+      const host = fullscreenHost.current
+      if (!host?.requestFullscreen) {
+        setFullscreenError(t`Browser fullscreen is unavailable. The map is expanded within this window.`)
+        return
+      }
+      setFullscreenPending(true)
+      ownsFullscreen.current = true
+      try {
+        await host.requestFullscreen()
+      } catch {
+        ownsFullscreen.current = false
+        setFullscreenError(t`Browser fullscreen is unavailable. The map is expanded within this window.`)
+      } finally {
+        setFullscreenPending(false)
+      }
+    } else if (ownsFullscreen.current && document.fullscreenElement === fullscreenHost.current) {
+      setFullscreenPending(true)
+      try {
+        await document.exitFullscreen()
+      } catch {
+        setFullscreenError(t`Could not exit browser fullscreen. Try again or press Escape.`)
+      } finally {
+        setFullscreenPending(false)
+      }
+    } else {
+      setFullscreen(false)
+    }
   }
   const content = <>
-      <div className="flex shrink-0 items-center justify-between gap-2">
-      <div role="group" aria-label={t`Map zoom`} className="flex flex-wrap items-center gap-2">
+      {!fullscreen && <div role="group" aria-label={t`Map zoom`} className="flex flex-wrap items-center gap-2">
         <Button className="min-h-11 min-w-11" variant="outline" aria-label={t`Zoom out`}
           disabled={zoomDisabled || zoom <= 0.75} onClick={() => changeZoom(zoom - 0.25)}><ZoomOut aria-hidden="true" /></Button>
         <span className="min-w-12 text-center text-sm tabular-nums" aria-live="polite">{Math.round(zoom * 100)}%</span>
@@ -390,21 +434,15 @@ export function ZoneMapCanvas({ items, tables, selected, editing = false, disabl
           disabled={zoomDisabled || zoom >= 1.5} onClick={() => changeZoom(zoom + 0.25)}><ZoomIn aria-hidden="true" /></Button>
         <Button className="min-h-11" variant="outline" disabled={zoomDisabled || zoom === 1}
           onClick={() => changeZoom(1)}>{t`Reset zoom`}</Button>
-      </div>
-      <Button ref={fullscreenButton} className="min-h-11 min-w-11 shrink-0" variant="outline"
-        aria-label={fullscreen ? t`Exit fullscreen` : t`Enter fullscreen`}
-        title={fullscreen ? t`Exit fullscreen` : t`Enter fullscreen`}
-        aria-expanded={fullscreen} disabled={cameraBusy} onClick={() => changeFullscreen(!fullscreen)}>
-        {fullscreen ? <Minimize aria-hidden="true" /> : <Maximize aria-hidden="true" />}
-      </Button>
-      </div>
+      </div>}
+      <div className={cn("relative min-w-0", fullscreen && "min-h-0 flex-1")}>
       <div ref={attachViewport} role="region" aria-label={t`Zone map canvas`} tabIndex={0}
         onPointerDownCapture={handlers.onPointerDownCapture} onPointerMoveCapture={handlers.onPointerMoveCapture}
         onPointerUpCapture={handlers.onPointerUpCapture} onPointerCancelCapture={handlers.onPointerCancelCapture}
         onLostPointerCapture={handlers.onLostPointerCapture} onClickCapture={handlers.onClickCapture}
         style={{ touchAction: 'none' }}
         className={cn("max-w-full overflow-auto overscroll-contain rounded-xl border bg-background outline-none focus-visible:bg-muted/30",
-          fullscreen ? "min-h-0 flex-1" : "h-[min(70dvh,700px)]")}>
+          fullscreen ? "h-full rounded-none border-0" : "h-[min(70dvh,700px)]")}>
       <div ref={frame} className="overflow-hidden" style={{
         width: width * zoom + VIEW_PADDING * 2, height: height * zoom + VIEW_PADDING * 2, padding: VIEW_PADDING,
       }}>
@@ -420,17 +458,31 @@ export function ZoneMapCanvas({ items, tables, selected, editing = false, disabl
       </div>
       </div>
       </div>
+      <Button ref={fullscreenButton}
+        className="absolute top-[max(0.75rem,env(safe-area-inset-top))] right-[max(0.75rem,env(safe-area-inset-right))] z-10 min-h-11 min-w-11 bg-background shadow-sm"
+        variant="outline" aria-label={fullscreen ? t`Exit fullscreen` : t`Enter fullscreen`}
+        title={fullscreen ? t`Exit fullscreen` : t`Enter fullscreen`}
+        aria-expanded={fullscreen} disabled={cameraBusy || fullscreenPending} onClick={() => void changeFullscreen(!fullscreen)}>
+        {fullscreen ? <Minimize aria-hidden="true" /> : <Maximize aria-hidden="true" />}
+      </Button>
+      {fullscreen && fullscreenError && <p role="alert"
+        className="absolute right-3 bottom-3 left-3 z-10 rounded-md border bg-background p-3 text-sm text-destructive">
+        {fullscreenError}
+      </p>}
+      </div>
     </>
   return (
-    <Dialog.Root open={fullscreen} onOpenChange={changeFullscreen}>
+    <div ref={fullscreenHost} className="min-w-0 bg-background">
+    <Dialog.Root open={fullscreen} onOpenChange={(open) => void changeFullscreen(open)}>
       {!fullscreen && <div className="min-w-0 space-y-3">{content}</div>}
-      <Dialog.Portal>
+      <Dialog.Portal container={fullscreenHost}>
         <Dialog.Popup initialFocus={fullscreenButton} finalFocus={fullscreenButton}
-          className="fixed inset-0 z-50 flex h-dvh flex-col gap-3 bg-background p-4 text-foreground outline-none [padding-top:max(1rem,env(safe-area-inset-top))] [padding-right:max(1rem,env(safe-area-inset-right))] [padding-bottom:max(1rem,env(safe-area-inset-bottom))] [padding-left:max(1rem,env(safe-area-inset-left))]">
+          className="fixed inset-0 z-50 flex h-dvh flex-col bg-background text-foreground outline-none">
           <Dialog.Title className="sr-only">{t`Zone map`}</Dialog.Title>
           {fullscreen && content}
         </Dialog.Popup>
       </Dialog.Portal>
     </Dialog.Root>
+    </div>
   )
 }
