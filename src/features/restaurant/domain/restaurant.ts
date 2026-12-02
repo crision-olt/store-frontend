@@ -25,7 +25,7 @@ export type MapItem = {
   height: number
 } & ({ kind: 'table'; tableNumber: number } | { kind: 'wall' | 'bar' })
 
-export type ZoneMap = { version: number; items: MapItem[] }
+export type ZoneMap = { version: number; items: MapItem[]; width?: number; height?: number }
 
 export interface RestaurantRepository {
   listTables(signal: AbortSignal): Promise<RestaurantTable[]>

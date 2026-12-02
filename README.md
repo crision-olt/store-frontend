@@ -597,10 +597,13 @@ Width and Height fields accept a complete value before applying it on blur or
 Enter. Invalid sizes show an error and preserve the previous dimensions.
 
 Table numbers, capacity, outdoor status (Sun), and accessibility (Accessibility)
-remain visible. Tables cannot overlap each other. The 2000 x 1400 workspace
-provides four times the original area without shrinking existing tables.
-It supports all 50 configured tables alongside room features.
-Existing saved positions are unchanged; no new database migration is needed.
+remain visible. Tables cannot overlap each other. Each zone has its own **Map
+width** and **Map height** settings (320–10000 units), saved with its layout.
+The default remains 2000 x 1400 and supports all 50 configured tables alongside
+room features. A smaller size is rejected if it would clip an existing item;
+changing the workspace size never scales or moves items.
+Reapply the service's `sql/zone-maps.sql` migration before using these settings.
+It adds dimension columns while preserving existing layouts and versions.
 
 Use the zoom controls (75%–150%) and scroll or swipe to explore the map.
 Zoom changes only the view, not saved coordinates. Tables remain at least
@@ -610,9 +613,13 @@ with a small viewport margin keeping them reachable at the map edges.
 The map viewport is capped at 70dvh/700px rather than stretching the mobile page.
 Selection and keyboard focus use background highlights, not an outer focus ring.
 **Preview table selection** lets you test tapping tables without moving them.
-In preview, swiping over tables pans the map; tapping selects. Native browser
-pinch-to-zoom remains available. In the editor, swipe empty space to pan and
-drag an item to move it.
+In preview, swiping over tables pans the map; tapping selects. Pinching inside
+the map and trackpad pinch/Ctrl+wheel zoom only the map, centered on the gesture.
+Page zoom remains available outside the map; the viewport meta does not disable it.
+In the editor, swipe empty space to pan and drag an item to move it. Adding a
+second finger cancels an unfinished item move/resize and starts map pinch zoom.
+Gesture tracking updates the DOM directly, committing React camera state on
+release rather than rendering every pointer move.
 The reusable canvas can also serve the future Table management screen.
 
 Save explicitly, or discard changes before switching zones. Removing a table

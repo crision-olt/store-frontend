@@ -559,9 +559,9 @@ msgstr "Descargar Excel"
 msgid "Drag handles to reorder columns. Or focus a handle, press Space, then use the arrow keys."
 msgstr "Arrastra los controles para reordenar las columnas. O enfoca un control, pulsa Espacio y usa las flechas."
 
-#: src/pages/zone-map.tsx:154
-msgid "Drag to move. Use arrow keys for 10-unit steps, Shift + arrow for 1. Scroll to explore the map."
-msgstr "Arrastra para mover. Usa las flechas para avanzar 10 unidades y Mayús + flecha para avanzar 1. Desplázate para explorar el plano."
+#: src/pages/zone-map.tsx:171
+msgid "Drag to move. Use arrow keys for 10-unit steps, Shift + arrow for 1. Swipe empty space to pan; pinch to zoom the map."
+msgstr "Arrastra para mover. Usa las flechas para avanzar 10 unidades y Mayús + flecha para avanzar 1. Desliza sobre un espacio vacío para desplazarte y pellizca para ampliar el mapa."
 
 #: src/components/access/permission-list.tsx:41
 #: src/components/access/role-list.tsx:47
@@ -782,17 +782,31 @@ msgstr "Cargando zonas…"
 msgid "Manage categories"
 msgstr "Gestionar categorías"
 
+#: src/pages/zone-map.tsx:137
+msgid "Map height"
+msgstr "Alto del mapa"
+
 #: src/pages/zone-map.tsx:90
 msgid "Map saved."
 msgstr "Plano guardado."
 
-#: src/pages/zone-map.tsx:173
-msgid "Map size: 2000 × 1400. Zoom and swipe to explore; tables stay touch-friendly."
-msgstr "Tamaño del plano: 2000 × 1400. Usa el zoom y desliza para explorar; las mesas mantienen un tamaño adecuado para seleccionarlas con el dedo."
+#: src/pages/zone-map.tsx:136
+msgid "Map size"
+msgstr "Tamaño del mapa"
+
+#. placeholder {0}: size.width
+#. placeholder {1}: size.height
+#: src/pages/zone-map.tsx:183
+msgid "Map size: {0} × {1}. Zoom and swipe to explore; tables stay touch-friendly."
+msgstr "Tamaño del mapa: {0} × {1}. Amplía y desliza para explorar; las mesas mantienen un tamaño adecuado para la interacción táctil."
 
 #: src/pages/zone-map.tsx:100
 msgid "Map tools"
 msgstr "Herramientas del plano"
+
+#: src/pages/zone-map.tsx:137
+msgid "Map width"
+msgstr "Ancho del mapa"
 
 #: src/components/restaurant/zone-map-canvas.tsx:201
 msgid "Map zoom"
@@ -1288,9 +1302,9 @@ msgstr "Nombre de subcategoría (inglés)"
 msgid "Subcategory name (Spanish)"
 msgstr "Nombre de subcategoría (español)"
 
-#: src/pages/zone-map.tsx:160
-msgid "Swipe to explore, tap a table to select it, or pinch to magnify the page."
-msgstr "Desliza para explorar, toca una mesa para seleccionarla o usa dos dedos para ampliar la página."
+#: src/pages/zone-map.tsx:170
+msgid "Swipe to explore, tap a table to select it, or pinch to zoom the map."
+msgstr "Desliza para explorar, toca una mesa para seleccionarla o pellizca para ampliar el mapa."
 
 #: src/pages/zone-map.tsx:125
 #. placeholder {0}: table.number

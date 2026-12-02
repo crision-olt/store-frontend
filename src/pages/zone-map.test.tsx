@@ -272,3 +272,96 @@ test('zooms without changing saved geometry and keeps drag and resize coordinate
   await user.click(screen.getByRole('button', { name: 'Reset zoom' }))
   expect(screen.getByText('100%')).toBeVisible()
 })
+
+test('configures zone map size, preserves positions, rejects clipping and saves dimensions', async () => {
+  const user = userEvent.setup()
+  vi.mocked(loadZoneMap).mockResolvedValueOnce({
+    version: 1, width: 2400, height: 1800,
+    items: [{ id: 'table-1', kind: 'table', tableNumber: 1, x: 2100, y: 1500, width: 104, height: 88 }],
+  })
+
+  mount()
+  const width = await screen.findByLabelText('Map width')
+  expect(width).toHaveValue(2400)
+  await user.clear(width)
+  await user.type(width, '2000')
+  await user.tab()
+  expect(screen.getByRole('alert')).toHaveTextContent('2204')
+  expect(screen.getByLabelText('Map width')).toHaveValue(2400)
+  await user.clear(screen.getByLabelText('Map width'))
+  await user.type(screen.getByLabelText('Map width'), '3000')
+  await user.tab()
+  await user.clear(screen.getByLabelText('Map height'))
+  await user.type(screen.getByLabelText('Map height'), '2000')
+  await user.tab()
+  screen.getByRole('button', { name: 'Table 1, 4 seats' }).setPointerCapture = vi.fn()
+  await user.click(screen.getByRole('button', { name: 'Table 1, 4 seats' }))
+  expect(screen.getByLabelText('X position')).toHaveValue(2100)
+  await user.keyboard('{ArrowRight}')
+  expect(screen.getByLabelText('X position')).toHaveValue(2110)
+  await user.keyboard('{ArrowLeft}')
+  await user.click(screen.getByRole('button', { name: 'Save map' }))
+  await screen.findByText('Map saved.')
+  expect(saveZoneMap).toHaveBeenCalledWith(1, {
+    version: 1, width: 3000, height: 2000,
+    items: [expect.objectContaining({ x: 2100, y: 1500, width: 104, height: 88 })],
+  })
+  await user.selectOptions(screen.getByLabelText('Zone'), '2')
+  expect(await screen.findByLabelText('Map width')).toHaveValue(2000)
+})
+
+test('pinches only the map, cancels an in-progress edit and commits camera state only on release', async () => {
+  vi.mocked(loadZoneMap).mockResolvedValue({
+    version: 1, items: [{ id: 't1', kind: 'table', tableNumber: 1, x: 20, y: 20, width: 104, height: 88 }],
+  })
+  mount()
+  const table = await screen.findByRole('button', { name: 'Table 1, 4 seats' })
+  const canvas = screen.getByRole('region', { name: 'Zone map canvas' })
+  table.setPointerCapture = vi.fn()
+  canvas.setPointerCapture = vi.fn()
+  const first = { pointerType: 'touch', pointerId: 1, isPrimary: true, button: 0 }
+  const second = { pointerType: 'touch', pointerId: 2, isPrimary: false, button: 0 }
+  fireEvent.pointerDown(table, { ...first, clientX: 40, clientY: 40 })
+  fireEvent.pointerMove(table, { ...first, clientX: 100, clientY: 80 })
+  expect(table.parentElement?.style.transform).toBe('translate(60px, 40px)')
+  fireEvent.pointerDown(canvas, { ...second, clientX: 140, clientY: 80 })
+  expect(table.parentElement?.style.transform).toBe('')
+  fireEvent.pointerMove(canvas, { ...second, clientX: 180, clientY: 80 })
+  expect(canvas.firstElementChild?.firstElementChild).toHaveStyle({ transform: 'scale(1.5)' })
+  expect(screen.getByText('100%')).toBeVisible()
+  fireEvent.pointerUp(canvas, second)
+  fireEvent.pointerUp(table, first)
+  expect(screen.getByText('150%')).toBeVisible()
+  expect(screen.getByLabelText('X position')).toHaveValue(20)
+  expect(screen.getByRole('button', { name: 'Save map' })).toBeDisabled()
+})
+
+test('pans over preview tables without selecting and confines trackpad zoom to the map', async () => {
+  const user = userEvent.setup()
+  vi.mocked(loadZoneMap).mockResolvedValue({
+    version: 1, items: [{ id: 't1', kind: 'table', tableNumber: 1, x: 20, y: 20, width: 104, height: 88 }],
+  })
+  mount()
+  await user.click(await screen.findByRole('checkbox', { name: 'Preview table selection' }))
+  const canvas = screen.getByRole('region', { name: 'Zone map canvas' })
+  canvas.setPointerCapture = vi.fn()
+  const table = within(canvas).getByRole('button', { name: 'Table 1, 4 seats' })
+  const pointer = { pointerType: 'touch', pointerId: 1, isPrimary: true, button: 0 }
+  fireEvent.pointerDown(table, { ...pointer, clientX: 200, clientY: 200 })
+  fireEvent.pointerMove(table, { ...pointer, clientX: 120, clientY: 160 })
+  expect(canvas.scrollLeft).toBe(80)
+  expect(canvas.scrollTop).toBe(40)
+  fireEvent.pointerUp(table, pointer)
+  fireEvent.click(table)
+  expect(table).toHaveAttribute('aria-pressed', 'false')
+  await user.click(table)
+  expect(table).toHaveAttribute('aria-pressed', 'true')
+  const wheel = new WheelEvent('wheel', { bubbles: true, cancelable: true, ctrlKey: true, deltaY: -120 })
+  canvas.dispatchEvent(wheel)
+  expect(wheel.defaultPrevented).toBe(true)
+  await screen.findByText('150%')
+  expect(screen.getByRole('button', { name: 'Save map' })).toBeDisabled()
+  const outside = new WheelEvent('wheel', { bubbles: true, cancelable: true, ctrlKey: true, deltaY: -120 })
+  document.body.dispatchEvent(outside)
+  expect(outside.defaultPrevented).toBe(false)
+})

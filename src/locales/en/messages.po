@@ -559,9 +559,9 @@ msgstr "Download Excel"
 msgid "Drag handles to reorder columns. Or focus a handle, press Space, then use the arrow keys."
 msgstr "Drag handles to reorder columns. Or focus a handle, press Space, then use the arrow keys."
 
-#: src/pages/zone-map.tsx:154
-msgid "Drag to move. Use arrow keys for 10-unit steps, Shift + arrow for 1. Scroll to explore the map."
-msgstr "Drag to move. Use arrow keys for 10-unit steps, Shift + arrow for 1. Scroll to explore the map."
+#: src/pages/zone-map.tsx:171
+msgid "Drag to move. Use arrow keys for 10-unit steps, Shift + arrow for 1. Swipe empty space to pan; pinch to zoom the map."
+msgstr "Drag to move. Use arrow keys for 10-unit steps, Shift + arrow for 1. Swipe empty space to pan; pinch to zoom the map."
 
 #: src/components/access/permission-list.tsx:41
 #: src/components/access/role-list.tsx:47
@@ -782,17 +782,31 @@ msgstr "Loading zones…"
 msgid "Manage categories"
 msgstr "Manage categories"
 
+#: src/pages/zone-map.tsx:137
+msgid "Map height"
+msgstr "Map height"
+
 #: src/pages/zone-map.tsx:90
 msgid "Map saved."
 msgstr "Map saved."
 
-#: src/pages/zone-map.tsx:173
-msgid "Map size: 2000 × 1400. Zoom and swipe to explore; tables stay touch-friendly."
-msgstr "Map size: 2000 × 1400. Zoom and swipe to explore; tables stay touch-friendly."
+#: src/pages/zone-map.tsx:136
+msgid "Map size"
+msgstr "Map size"
+
+#. placeholder {0}: size.width
+#. placeholder {1}: size.height
+#: src/pages/zone-map.tsx:183
+msgid "Map size: {0} × {1}. Zoom and swipe to explore; tables stay touch-friendly."
+msgstr "Map size: {0} × {1}. Zoom and swipe to explore; tables stay touch-friendly."
 
 #: src/pages/zone-map.tsx:100
 msgid "Map tools"
 msgstr "Map tools"
+
+#: src/pages/zone-map.tsx:137
+msgid "Map width"
+msgstr "Map width"
 
 #: src/components/restaurant/zone-map-canvas.tsx:201
 msgid "Map zoom"
@@ -1288,9 +1302,9 @@ msgstr "Subcategory name (English)"
 msgid "Subcategory name (Spanish)"
 msgstr "Subcategory name (Spanish)"
 
-#: src/pages/zone-map.tsx:160
-msgid "Swipe to explore, tap a table to select it, or pinch to magnify the page."
-msgstr "Swipe to explore, tap a table to select it, or pinch to magnify the page."
+#: src/pages/zone-map.tsx:170
+msgid "Swipe to explore, tap a table to select it, or pinch to zoom the map."
+msgstr "Swipe to explore, tap a table to select it, or pinch to zoom the map."
 
 #: src/pages/zone-map.tsx:125
 #. placeholder {0}: table.number

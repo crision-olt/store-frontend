@@ -8,7 +8,7 @@ import { ZoneMapCanvas } from '@/components/restaurant/zone-map-canvas'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import type { MapItem, RestaurantTable, Zone, ZoneMap } from '@/features/restaurant/domain/restaurant'
-import { constrainItem, findSpace, MAP_HEIGHT, MAP_WIDTH, overlaps } from '@/features/restaurant/domain/zone-map'
+import { constrainItem, findSpace, getMapSize, MAX_MAP_SIZE, MIN_MAP_SIZE, overlaps } from '@/features/restaurant/domain/zone-map'
 import { useSaveZoneMap, useTables, useZoneMap, useZones } from '@/features/restaurant/hooks'
 import { hasHttpStatus } from '@/features/restaurant/application/http-error'
 import { buildLinkWithRedirect } from '@/lib/redirect'
@@ -62,6 +62,7 @@ function MapEditor({ zone, tables, saved, busy, savingError, onSave, onDirty }: 
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   const map = draft ?? saved
+  const size = useMemo(() => getMapSize({ width: map.width, height: map.height }), [map.width, map.height])
   const eligible = useMemo(() => tables.filter((table) => zone.tableNumbers.includes(table.number)), [tables, zone.tableNumbers])
   const items = useMemo(() => map.items.filter((item) => item.kind !== 'table' ||
     eligible.some((table) => table.number === item.tableNumber)), [map.items, eligible])
@@ -77,7 +78,7 @@ function MapEditor({ zone, tables, saved, busy, savingError, onSave, onDirty }: 
   }, [dirty, onDirty])
 
   const change = useCallback((next: MapItem) => {
-    const candidate = constrainItem(next)
+    const candidate = constrainItem(next, size)
     if (candidate.kind === 'table' && items.some((item) =>
       item.kind === 'table' && item.id !== candidate.id && overlaps(item, candidate))) {
       setError(t`Tables must not overlap.`)
@@ -86,14 +87,14 @@ function MapEditor({ zone, tables, saved, busy, savingError, onSave, onDirty }: 
     setError('')
     setMessage('')
     setDraft({ ...map, items: items.map((item) => item.id === candidate.id ? candidate : item) })
-  }, [items, map, t])
+  }, [items, map, size, t])
 
   function add(kind: MapItem['kind'], tableNumber?: number) {
     const id = crypto.randomUUID()
     const geometry = { id, x: 0, y: 0, width: kind === 'wall' ? 240 : kind === 'bar' ? 180 : 104, height: kind === 'wall' ? 16 : 88 }
     const item: MapItem = kind === 'table' && tableNumber !== undefined
       ? { ...geometry, kind, tableNumber } : { ...geometry, kind: kind === 'wall' ? 'wall' : 'bar' }
-    const placed = findSpace(item, items)
+    const placed = findSpace(item, items, size)
     if (items.length >= 150 || !placed) {
       setError(t`No free space. Move or remove an item before adding another.`)
       return
@@ -132,6 +133,15 @@ function MapEditor({ zone, tables, saved, busy, savingError, onSave, onDirty }: 
       <div className="grid min-w-0 items-start gap-4 lg:grid-cols-[220px_minmax(0,1fr)]">
         {!preview && <aside aria-label={t`Map tools`} className="space-y-5 rounded-xl border bg-card p-4 lg:col-start-1 lg:row-start-1">
           <section className="space-y-2">
+            <h2 className="font-semibold">{t`Map size`}</h2>
+            {([['width', t`Map width`], ['height', t`Map height`]] as const).map(([field, label]) =>
+              <DimensionInput key={`${field}-${size[field]}`} label={label} value={size[field]}
+                minimum={Math.max(MIN_MAP_SIZE, ...items.map((item) => field === 'width' ? item.x + item.width : item.y + item.height))}
+                maximum={MAX_MAP_SIZE} busy={busy} onCommit={(value) => {
+                  setDraft({ ...map, ...size, [field]: value, items }); setError(''); setMessage('')
+                }} />)}
+          </section>
+          <section className="space-y-2">
             <h2 className="font-semibold">{t`Unplaced tables`}</h2>
             <p className="text-sm text-muted-foreground">{t`Only tables assigned to this zone are available.`}</p>
             {eligible.length === 0 && <p className="text-sm">{t`Assign tables on the Zones page first.`}</p>}
@@ -157,12 +167,12 @@ function MapEditor({ zone, tables, saved, busy, savingError, onSave, onDirty }: 
         </aside>}
         <div key="canvas" className={preview ? 'min-w-0 lg:col-span-2' : 'min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1'}>
           <p className="mb-3 text-sm text-muted-foreground">{preview
-            ? t`Swipe to explore, tap a table to select it, or pinch to magnify the page.`
-            : t`Drag to move. Use arrow keys for 10-unit steps, Shift + arrow for 1. Scroll to explore the map.`}</p>
+            ? t`Swipe to explore, tap a table to select it, or pinch to zoom the map.`
+            : t`Drag to move. Use arrow keys for 10-unit steps, Shift + arrow for 1. Swipe empty space to pan; pinch to zoom the map.`}</p>
           {!preview && <p className="mb-3 text-sm text-muted-foreground">
             {t`Select an item and drag its bottom-right handle to resize. Arrow keys on the handle change its size.`}
           </p>}
-          <ZoneMapCanvas items={items} tables={eligible} selected={selected} editing={!preview}
+          <ZoneMapCanvas items={items} tables={eligible} selected={selected} editing={!preview} width={size.width} height={size.height}
             disabled={busy} onSelect={setSelected} onChange={change} />
           {items.length === 0 && <p className="mt-3 text-sm">{t`Your map is empty. Place a table or add a room feature to begin.`}</p>}
           {preview && selectedTable !== undefined && <p role="status" className="mt-3 font-medium">{t`Selected table ${selectedTable}`}</p>}
@@ -170,7 +180,7 @@ function MapEditor({ zone, tables, saved, busy, savingError, onSave, onDirty }: 
             <span className="inline-flex items-center gap-1"><Users className="size-4" />{t`Seats`}</span>
             <span className="inline-flex items-center gap-1"><Sun className="size-4" />{t`Outdoor`}</span>
             <span className="inline-flex items-center gap-1"><Accessibility className="size-4" />{t`Accessible`}</span>
-            <span>{t`Map size: 2000 × 1400. Zoom and swipe to explore; tables stay touch-friendly.`}</span>
+            <span>{t`Map size: ${size.width} × ${size.height}. Zoom and swipe to explore; tables stay touch-friendly.`}</span>
           </div>
         </div>
         {!preview && current && <section className="space-y-3 rounded-xl border bg-card p-4 lg:col-start-1 lg:row-start-2">
@@ -182,7 +192,7 @@ function MapEditor({ zone, tables, saved, busy, savingError, onSave, onDirty }: 
                 field === 'width' || field === 'height' ? (
                   <DimensionInput key={`${current.id}-${field}-${current[field]}`} label={label}
                     value={current[field]} minimum={current.kind === 'wall' ? 12 : 72}
-                    maximum={field === 'width' ? MAP_WIDTH - current.x : MAP_HEIGHT - current.y} busy={busy}
+                    maximum={field === 'width' ? size.width - current.x : size.height - current.y} busy={busy}
                     onCommit={(value) => change({ ...current, [field]: value })} />
                 ) : <label key={field} className="space-y-1 text-sm">
                   <span>{label}</span>
