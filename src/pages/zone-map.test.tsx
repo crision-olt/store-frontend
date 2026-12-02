@@ -41,6 +41,8 @@ test('places assigned numbered tables and fixtures, saves and previews selection
   const user = userEvent.setup()
   mount()
   await user.click(await screen.findByRole('button', { name: 'Place table 2' }))
+  expect(screen.getByRole('combobox', { name: 'Zone' })).toHaveTextContent('Dining room')
+  expect(screen.getByRole('combobox', { name: 'Zone' })).toBeDisabled()
   expect(screen.queryByRole('button', { name: 'Place table 3' })).not.toBeInTheDocument()
   const map = within(screen.getByRole('region', { name: 'Zone map canvas' }))
   const table = map.getByRole('button', { name: 'Table 2, 4 seats, Outdoor, Accessible' })
@@ -66,9 +68,26 @@ test('places assigned numbered tables and fixtures, saves and previews selection
   expect(screen.getByText('Selected table 2')).toBeVisible()
   expect(screen.queryByRole('button', { name: 'Remove from map' })).not.toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Save map' })).toBeDisabled()
-  await user.selectOptions(screen.getByLabelText('Zone'), '2')
+  screen.getByRole('combobox', { name: 'Zone' }).focus()
+  await user.keyboard('{ArrowDown}')
+  await user.click(await screen.findByRole('option', { name: 'Terrace' }))
   await screen.findByRole('button', { name: 'Place table 3' })
   expect(loadZoneMap).toHaveBeenLastCalledWith(2, expect.any(AbortSignal))
+})
+
+test('switches zones with the shared selector keyboard controls', async () => {
+  const user = userEvent.setup()
+  mount()
+  const selector = await screen.findByRole('combobox', { name: 'Zone' })
+  selector.focus()
+  await user.keyboard('{ArrowDown}')
+  const terrace = await screen.findByRole('option', { name: 'Terrace' })
+  await user.keyboard('{End}')
+  await waitFor(() => expect(terrace).toHaveFocus())
+  await user.keyboard('{Enter}')
+  await screen.findByRole('button', { name: 'Place table 3' })
+  expect(selector).toHaveTextContent('Terrace')
+  expect(selector).toHaveAttribute('aria-expanded', 'false')
 })
 
 test('edits positions with keyboard and fields, rejects overlap, removes and discards changes', async () => {
@@ -306,7 +325,9 @@ test('configures zone map size, preserves positions, rejects clipping and saves 
     version: 1, width: 3000, height: 2000,
     items: [expect.objectContaining({ x: 2100, y: 1500, width: 104, height: 88 })],
   })
-  await user.selectOptions(screen.getByLabelText('Zone'), '2')
+  screen.getByRole('combobox', { name: 'Zone' }).focus()
+  await user.keyboard('{ArrowDown}')
+  await user.click(await screen.findByRole('option', { name: 'Terrace' }))
   expect(await screen.findByLabelText('Map width')).toHaveValue(2000)
 })
 

@@ -7,6 +7,8 @@ import { StoreLayout } from '@/components/store-layout'
 import { ZoneMapCanvas } from '@/components/restaurant/zone-map-canvas'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import type { MapItem, RestaurantTable, Zone, ZoneMap } from '@/features/restaurant/domain/restaurant'
 import { constrainItem, findSpace, getMapSize, MAX_MAP_SIZE, MIN_MAP_SIZE, overlaps } from '@/features/restaurant/domain/zone-map'
 import { useSaveZoneMap, useTables, useZoneMap, useZones } from '@/features/restaurant/hooks'
@@ -248,6 +250,10 @@ function ZoneMapContent() {
   const location = useLocation()
   const zones = useZones()
   const tables = useTables()
+  const selectorId = useId()
+  const zoneOptions = useMemo(() => zones.data?.map((zone) => ({
+    value: String(zone.id), label: zone.name,
+  })) ?? [], [zones.data])
   const [zoneId, setZoneId] = useState<number>()
   const [dirty, setDirty] = useState(false)
   const zone = zones.data?.find((candidate) => candidate.id === zoneId) ??
@@ -265,13 +271,18 @@ function ZoneMapContent() {
       <Button variant="outline" onClick={() => { void zones.refetch(); void tables.refetch() }}>{t`Try again`}</Button>
     </div> : !zones.data || !tables.data ? <p role="status">{t`Loading zones…`}</p> :
       !zone ? <p>{t`Create a zone before designing its map.`} <Link to="/zones" className="underline">{t`Zones`}</Link></p> : <>
-        <label className="flex max-w-sm flex-col gap-2 text-sm font-medium">
-          <span>{t`Zone`}</span>
-          <select className="h-11 rounded-md border bg-background px-3 text-base" value={zone.id} disabled={dirty}
-            onChange={(event) => setZoneId(Number(event.target.value))}>
-            {zones.data.map((candidate) => <option key={candidate.id} value={candidate.id}>{candidate.name}</option>)}
-          </select>
-        </label>
+        <div className="flex max-w-sm flex-col gap-2">
+          <Label id={`${selectorId}-label`} htmlFor={selectorId}>{t`Zone`}</Label>
+          <Select items={zoneOptions} value={String(zone.id)} disabled={dirty}
+            onValueChange={(value) => { if (value !== null) setZoneId(Number(value)) }}>
+            <SelectTrigger id={selectorId} aria-labelledby={`${selectorId}-label`} className="min-h-11 w-full">
+              <SelectValue className="min-w-0" />
+            </SelectTrigger>
+            <SelectContent alignItemWithTrigger={false}>
+              {zoneOptions.map((option) => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}
+            </SelectContent>
+          </Select>
+        </div>
         <ZoneEditor key={zone.id} zone={zone} tables={tables.data} onDirty={setDirty} />
       </>}
   </div>
