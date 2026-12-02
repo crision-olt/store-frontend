@@ -24,11 +24,14 @@ vi.mock('@/features/products/hooks', () => ({
     error: null, isError: false, refetch: vi.fn(),
   }),
   useCategories: () => ({
-    data: [{ id: 1, name: 'Drinks', nameEs: 'Bebidas' }, { id: 3, name: 'Food', nameEs: 'Comida' }],
+    data: [
+      { id: 1, name: 'Drinks', nameEs: 'Bebidas', imageUrl: 'https://images.example.test/drinks.webp' },
+      { id: 3, name: 'Food', nameEs: 'Comida' },
+    ],
     error: null, isError: false, refetch: vi.fn(),
   }),
   useSubcategories: () => ({
-    data: [{ id: 2, categoryId: 1, name: 'Sodas', nameEs: 'Refrescos' }],
+    data: [{ id: 2, categoryId: 1, name: 'Sodas', nameEs: 'Refrescos', imageUrl: 'https://images.example.test/sodas.webp' }],
     error: null, isError: false, refetch: vi.fn(),
   }),
 }))
@@ -83,6 +86,26 @@ async function selectStaff() {
 }
 
 afterEach(() => { vi.restoreAllMocks(); vi.useRealTimers() })
+
+test('uses category images as decorative backgrounds and keeps ordering usable if an image fails', async () => {
+  renderOrdering()
+  const user = await selectStaff()
+  await user.click(screen.getByRole('button', { name: /Table 1/ }))
+  const drinks = screen.getByRole('button', { name: 'Drinks' })
+  expect(within(drinks).getByAltText('')).toHaveAttribute('src', 'https://images.example.test/drinks.webp')
+  expect(screen.getByRole('button', { name: 'Food' }).querySelector('img')).toBeNull()
+  await user.click(drinks)
+  expect(drinks).toHaveAttribute('aria-pressed', 'true')
+  const sodas = screen.getByRole('button', { name: 'Sodas' })
+  const image = within(sodas).getByAltText('')
+  expect(image).toHaveAttribute('src', 'https://images.example.test/sodas.webp')
+  expect(image).toHaveAttribute('referrerpolicy', 'no-referrer')
+  fireEvent.error(image)
+  expect(sodas).toHaveAccessibleDescription('Image unavailable')
+  await user.click(sodas)
+  expect(sodas).toHaveAttribute('aria-pressed', 'true')
+  expect(screen.getByRole('button', { name: 'Add Fanta' })).toBeVisible()
+})
 
 test('requires a new staff selection on each visit and starts on the primary zone', async () => {
   const rendered = renderOrdering()

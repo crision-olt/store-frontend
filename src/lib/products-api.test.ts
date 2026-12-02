@@ -197,6 +197,31 @@ describe('products API', () => {
     ])
   })
 
+  it('preserves image URLs across category and subcategory writes and supports removing them', async () => {
+    const category = { id: 1, name: 'Drinks', nameEs: 'Bebidas', imageUrl: 'https://images.example.test/drinks.webp' }
+    const subcategory = { id: 2, name: 'Sodas', nameEs: 'Refrescos', categoryId: 1, imageUrl: 'https://images.example.test/sodas.webp' }
+    const fetch = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify(category), { status: 201 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify(subcategory), { status: 201 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ ...category, imageUrl: null })))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ ...subcategory, imageUrl: null })))
+    vi.stubGlobal('fetch', fetch)
+    const api = createProductsApi('https://api.example.com')
+    const categoryInput = { name: category.name, nameEs: category.nameEs, imageUrl: category.imageUrl }
+    const subcategoryInput = { name: subcategory.name, nameEs: subcategory.nameEs, categoryId: 1, imageUrl: subcategory.imageUrl }
+    await expect(api.createCategory(categoryInput)).resolves.toEqual(category)
+    await expect(api.createSubcategory(subcategoryInput)).resolves.toEqual(subcategory)
+    await expect(api.updateCategory(1, { ...categoryInput, imageUrl: null })).resolves.toEqual({ ...category, imageUrl: null })
+    await expect(api.updateSubcategory(2, { name: 'Sodas', nameEs: 'Refrescos', imageUrl: null }))
+      .resolves.toEqual({ ...subcategory, imageUrl: null })
+    expect(fetch).toHaveBeenNthCalledWith(1, 'https://api.example.com/products/categories', expect.objectContaining({
+      body: JSON.stringify(categoryInput),
+    }))
+    expect(fetch).toHaveBeenLastCalledWith('https://api.example.com/products/subcategories/2', expect.objectContaining({
+      body: JSON.stringify({ name: 'Sodas', nameEs: 'Refrescos', imageUrl: null }),
+    }))
+  })
+
   it('lists categories', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify([
       { id: 1, name: 'Kitchen', nameEs: 'Cocina' },

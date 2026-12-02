@@ -1,7 +1,8 @@
 import { z } from 'zod'
 import { resolveServiceUrl } from '@/lib/http'
 import type { Product, ProductInput } from '@/features/products/domain/product'
-import { SORTABLE_COLUMNS, type ProductsQuery } from '@/features/products/domain/catalog-types'
+import { SORTABLE_COLUMNS, type CategoryInput, type ProductsQuery } from '@/features/products/domain/catalog-types'
+import { isImageUrl } from '@/lib/image-url'
 
 export type { Product, ProductInput } from '@/features/products/domain/product'
 export type { Category, ProductsPage, ProductsQuery, SortableColumn, Subcategory } from '@/features/products/domain/catalog-types'
@@ -30,7 +31,12 @@ const productsPageSchema = z.object({
   pageSize: z.number(),
 })
 
-const categorySchema = z.object({ id: z.number().int().positive(), name: z.string(), nameEs: z.string().nullable() })
+const categorySchema = z.object({
+  id: z.number().int().positive(),
+  name: z.string(),
+  nameEs: z.string().nullable(),
+  imageUrl: z.string().refine(isImageUrl, 'Invalid image URL').nullable().optional(),
+})
 const subcategorySchema = categorySchema.extend({ categoryId: z.number().int().positive() })
 
 export { SORTABLE_COLUMNS }
@@ -108,16 +114,16 @@ export function createProductsApi(serviceUrl: string) {
       const suffix = category ? `?${new URLSearchParams({ category })}` : ''
       return z.array(subcategorySchema).parse(await get(`/products/subcategories${suffix}`))
     },
-    async createCategory(input: { name: string; nameEs: string }) {
+    async createCategory(input: CategoryInput) {
       return categorySchema.parse(await write('POST', '/products/categories', input))
     },
-    async updateCategory(id: number, input: { name: string; nameEs: string }) {
+    async updateCategory(id: number, input: CategoryInput) {
       return categorySchema.parse(await write('PUT', `/products/categories/${id}`, input))
     },
-    async createSubcategory(input: { name: string; nameEs: string; categoryId: number }) {
+    async createSubcategory(input: CategoryInput & { categoryId: number }) {
       return subcategorySchema.parse(await write('POST', '/products/subcategories', input))
     },
-    async updateSubcategory(id: number, input: { name: string; nameEs: string }) {
+    async updateSubcategory(id: number, input: CategoryInput) {
       return subcategorySchema.parse(await write('PUT', `/products/subcategories/${id}`, input))
     },
   }

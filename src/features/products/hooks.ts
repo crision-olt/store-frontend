@@ -20,7 +20,7 @@ type ProductListData = Awaited<ReturnType<typeof listAllProductsUseCase>>
 type CategoryInput = Parameters<typeof createCategoryUseCase>[0]
 type SubcategoryInput = Parameters<typeof createSubcategoryUseCase>[0]
 type UpdateCategoryInput = { id: number } & CategoryInput
-type UpdateSubcategoryInput = { id: number; name: string; nameEs: string }
+type UpdateSubcategoryInput = { id: number } & CategoryInput
 
 export function useProducts(
   query: Omit<ProductsQuery, 'page' | 'pageSize'>,

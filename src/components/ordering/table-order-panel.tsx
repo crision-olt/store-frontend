@@ -2,6 +2,7 @@ import { useLingui } from '@lingui/react/macro'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 import { OrderReceipt } from '@/components/ordering/order-receipt'
+import { CatalogGroupButton } from '@/components/ordering/catalog-group-button'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -83,22 +84,19 @@ export function TableOrderPanel({ number, staff, session, onClose, onClosed }: {
         <p role="alert">{t`Could not load product categories.`}</p>
         <Button variant="outline" onClick={() => { void categories.refetch(); void subcategories.refetch() }}>{t`Try again`}</Button>
       </div> : !categories.data || !subcategories.data ? <p>{t`Loading categories…`}</p> : <>
-        <div className="flex flex-wrap gap-2" role="group" aria-label={t`Categories`}>
-          {categories.data.map((category) => <Button key={category.id}
-            className="min-h-11 max-w-full whitespace-normal wrap-anywhere"
-            variant={categoryId === category.id ? 'default' : 'outline'} aria-pressed={categoryId === category.id}
-            onClick={() => { setCategoryId(category.id); setSubcategoryId(undefined); setSearch('') }}>
-            {localizedName(category.name, category.nameEs, i18n.locale)}
-          </Button>)}
+        <div className="grid grid-cols-2 gap-3" role="group" aria-label={t`Categories`}>
+          {categories.data.map((category) => <CatalogGroupButton key={category.id}
+            label={localizedName(category.name, category.nameEs, i18n.locale)}
+            imageUrl={category.imageUrl} selected={categoryId === category.id}
+            onClick={() => { setCategoryId(category.id); setSubcategoryId(undefined); setSearch('') }} />)}
         </div>
-        {categoryId !== undefined && groups.length > 0 && <div className="flex flex-wrap gap-2" role="group" aria-label={t`Subcategories`}>
-          <Button className="min-h-11" variant={subcategoryId === undefined ? 'secondary' : 'outline'}
-            aria-pressed={subcategoryId === undefined} onClick={() => setSubcategoryId(undefined)}>{t`Without subcategory`}</Button>
-          {groups.map((group) => <Button key={group.id} className="min-h-11 max-w-full whitespace-normal wrap-anywhere"
-            variant={subcategoryId === group.id ? 'secondary' : 'outline'} aria-pressed={subcategoryId === group.id}
-            onClick={() => setSubcategoryId(group.id)}>
-            {localizedName(group.name, group.nameEs, i18n.locale)}
-          </Button>)}
+        {categoryId !== undefined && groups.length > 0 && <div className="grid grid-cols-2 gap-3" role="group" aria-label={t`Subcategories`}>
+          <CatalogGroupButton label={t`Without subcategory`} selected={subcategoryId === undefined}
+            onClick={() => setSubcategoryId(undefined)} />
+          {groups.map((group) => <CatalogGroupButton key={group.id}
+            label={localizedName(group.name, group.nameEs, i18n.locale)}
+            imageUrl={group.imageUrl} selected={subcategoryId === group.id}
+            onClick={() => setSubcategoryId(group.id)} />)}
         </div>}
       </>}
       <Label htmlFor="order-product-search">{t`Search products`}</Label>

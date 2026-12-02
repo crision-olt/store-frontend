@@ -1,6 +1,7 @@
 import type { Product } from '@/features/products/domain/product'
 
-export type Category = { id: number; name: string; nameEs: string | null }
+export type Category = { id: number; name: string; nameEs: string | null; imageUrl?: string | null }
+export type CategoryInput = { name: string; nameEs: string; imageUrl?: string | null }
 export type Subcategory = Category & { categoryId: number }
 export type ProductsPage = { data: Product[]; total: number; page: number; pageSize: number }
 

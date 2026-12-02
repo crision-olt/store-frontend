@@ -1,6 +1,6 @@
 import type { Product, ProductInput } from '@/features/products/domain/product'
 import type { ProductCreationRepository } from '@/features/products/domain/product-creation-repository'
-import type { Category, ProductsQuery, Subcategory } from '@/features/products/domain/catalog-types'
+import type { Category, CategoryInput, ProductsQuery, Subcategory } from '@/features/products/domain/catalog-types'
 
 export interface ProductCatalogRepository extends ProductCreationRepository {
   listAllProducts(query?: Omit<ProductsQuery, 'page' | 'pageSize'>, signal?: AbortSignal): Promise<Product[]>
@@ -8,8 +8,8 @@ export interface ProductCatalogRepository extends ProductCreationRepository {
   listSubcategories(category?: string): Promise<Subcategory[]>
   updateProduct(id: number, input: ProductInput): Promise<Product>
   archiveProduct(id: number): Promise<void>
-  createCategory(input: { name: string; nameEs: string }): Promise<Category>
-  updateCategory(id: number, input: { name: string; nameEs: string }): Promise<Category>
-  createSubcategory(input: { name: string; nameEs: string; categoryId: number }): Promise<Subcategory>
-  updateSubcategory(id: number, input: { name: string; nameEs: string }): Promise<Subcategory>
+  createCategory(input: CategoryInput): Promise<Category>
+  updateCategory(id: number, input: CategoryInput): Promise<Category>
+  createSubcategory(input: CategoryInput & { categoryId: number }): Promise<Subcategory>
+  updateSubcategory(id: number, input: CategoryInput): Promise<Subcategory>
 }
