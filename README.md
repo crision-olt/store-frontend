@@ -97,8 +97,11 @@ asks which zone to use.
   underneath to distinguish people sharing a name.
   The page locks again after exactly 60 seconds without pointer, keyboard or
   scrolling activity, including time spent in a background tab. Choose a person
-  again to unlock it; pending confirmations are discarded. The staff button
-  immediately to the right of the zone selector allows switching at any time.
+  again to unlock it; pending confirmations are discarded. Staff bubbles beside
+  the zone selector switch the active person in one click, without opening a
+  picker. The selected bubble is highlighted and checked. On narrow screens the
+  bubbles move below the zone selector and scroll horizontally when needed;
+  the selected bubble stays in view when the available width changes.
   This is attribution, not another login; the backend records the authenticated
   account separately on each addition.
 - Select a table to open its product/order sidebar. Each product click adds one

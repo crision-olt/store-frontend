@@ -1,5 +1,6 @@
 import { useLingui } from '@lingui/react/macro'
 import { Dialog } from '@base-ui/react/dialog'
+import { Check } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import { RequireAuth } from '@/components/auth/require-auth'
@@ -21,12 +22,13 @@ import { getUserName } from '@/features/users/domain/user-profile'
 const ignoreMapChange = () => {}
 const selectClass = 'min-h-11 rounded-md border bg-background px-3 text-base'
 
-function OrderingMap({ zone, zones, staff, onZoneChange, onStaffChange }: {
+function OrderingMap({ zone, zones, staff, staffMembers, onZoneChange, onStaffChange }: {
   zone: Zone
   zones: Zone[]
   staff?: StaffMember
+  staffMembers: StaffMember[]
   onZoneChange: (id: number) => void
-  onStaffChange: () => void
+  onStaffChange: (member: StaffMember) => void
 }) {
   const { t } = useLingui()
   const location = useLocation()
@@ -35,7 +37,16 @@ function OrderingMap({ zone, zones, staff, onZoneChange, onStaffChange }: {
   const sessions = useTableSessions()
   const [selected, setSelected] = useState<string>()
   const [receipt, setReceipt] = useState<TableSession>()
-  const staffName = staff ? getUserName(staff) : t`Select a staff member`
+  const revealSelectedStaff = useCallback((button: HTMLButtonElement | null) => {
+    if (!button) return
+    const reveal = () => button.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
+    reveal()
+    const group = button.parentElement
+    if (!group) return
+    const observer = new ResizeObserver(reveal)
+    observer.observe(group)
+    return () => observer.disconnect()
+  }, [])
   const eligible = useMemo(() => tables.data?.filter((table) => zone.tableNumbers.includes(table.number)) ?? [], [tables.data, zone.tableNumbers])
   const items = useMemo(() => map.data?.items.filter((item) =>
     item.kind !== 'table' || eligible.some((table) => table.number === item.tableNumber)) ?? [], [map.data, eligible])
@@ -72,17 +83,29 @@ function OrderingMap({ zone, zones, staff, onZoneChange, onStaffChange }: {
       onSelect={selectTable} onChange={ignoreMapChange}
       toolbar={<>
         <Label htmlFor="ordering-zone" className="sr-only sm:not-sr-only">{t`Zone`}</Label>
-        <select id="ordering-zone" className={`${selectClass} min-w-0 max-w-full flex-1 sm:max-w-64`} value={zone.id} disabled={!staff}
+        <select id="ordering-zone" className={`${selectClass} w-full min-w-0 max-w-full sm:w-auto sm:max-w-64`} value={zone.id} disabled={!staff}
           onChange={(event) => {
             setSelected(undefined); setReceipt(undefined); onZoneChange(Number(event.target.value))
           }}>
           {zones.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
         </select>
-        <Button variant="outline" className="min-h-11 min-w-0 max-w-[45%] gap-2 sm:max-w-64" onClick={onStaffChange}
-          aria-label={staff ? t`Change staff member: ${staffName}` : t`Select a staff member`}>
-          {staff && <UserAvatar user={staff} className="size-6 text-xs" />}
-          <span className="truncate">{staffName}</span>
-        </Button>
+        <div role="group" aria-label={t`Staff members`}
+          className="flex w-full min-w-0 max-w-full items-center gap-2 overflow-x-auto p-1 sm:w-auto sm:flex-1">
+          {staffMembers.map((member) => <Button key={member.id} type="button" variant="ghost"
+            ref={staff?.id === member.id ? revealSelectedStaff : undefined}
+            className="h-auto min-h-20 w-24 shrink-0 flex-col gap-1.5 rounded-xl px-2 py-2 aria-pressed:bg-accent aria-pressed:text-accent-foreground"
+            aria-label={`${getUserName(member)} (${member.email})`} aria-pressed={staff?.id === member.id}
+            title={`${getUserName(member)} (${member.email})`} disabled={!staff}
+            onClick={() => onStaffChange(member)}>
+            <span className="relative">
+              <UserAvatar user={member} className="size-10 text-sm" />
+              {staff?.id === member.id && <span className="absolute -right-1 -bottom-1 rounded-full bg-primary p-0.5 text-primary-foreground">
+                <Check aria-hidden="true" className="size-3" />
+              </span>}
+            </span>
+            <span className="w-full truncate text-xs">{getUserName(member)}</span>
+          </Button>)}
+        </div>
       </>}
       sidebar={tableNumber === undefined || !staff ? undefined : <TableOrderPanel key={`${staff.id}-${tableNumber}`}
         number={tableNumber} staff={staff} session={session} onClose={() => setSelected(undefined)}
@@ -104,7 +127,7 @@ function OrderingContent() {
   const location = useLocation()
   const staffQuery = useOrderingStaff()
   const zonesQuery = useZones()
-  const { staff, selectStaff, lock } = useOrderingStaffSelection()
+  const { staff, selectStaff } = useOrderingStaffSelection()
   const [zoneId, setZoneId] = useState<number>()
   if ([staffQuery.error, zonesQuery.error].some((error) => hasHttpStatus(error, 401))) {
     return <Navigate to={buildLinkWithRedirect('/login', location.pathname + location.search)} replace />
@@ -150,8 +173,8 @@ function OrderingContent() {
           <option disabled value="">{t`Select a zone`}</option>
           {zonesQuery.data.map((candidate) => <option key={candidate.id} value={candidate.id}>{candidate.name}</option>)}
         </select>
-      </div> : <OrderingMap zone={zone} zones={zonesQuery.data} staff={staff} onZoneChange={setZoneId}
-        onStaffChange={() => { lock(); void staffQuery.refetch() }} />}
+      </div> : <OrderingMap zone={zone} zones={zonesQuery.data} staff={staff} staffMembers={staffQuery.data}
+        onZoneChange={setZoneId} onStaffChange={selectStaff} />}
   </div>
 }
 
