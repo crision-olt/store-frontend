@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro'
 import { Accessibility, BrickWall, Map, Sun, Users, Wine } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useId, useMemo, useState } from 'react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import { RequireAuth } from '@/components/auth/require-auth'
 import { StoreLayout } from '@/components/store-layout'
@@ -8,10 +8,43 @@ import { ZoneMapCanvas } from '@/components/restaurant/zone-map-canvas'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import type { MapItem, RestaurantTable, Zone, ZoneMap } from '@/features/restaurant/domain/restaurant'
-import { constrainItem, findSpace, overlaps } from '@/features/restaurant/domain/zone-map'
+import { constrainItem, findSpace, MAP_HEIGHT, MAP_WIDTH, overlaps } from '@/features/restaurant/domain/zone-map'
 import { useSaveZoneMap, useTables, useZoneMap, useZones } from '@/features/restaurant/hooks'
 import { hasHttpStatus } from '@/features/restaurant/application/http-error'
 import { buildLinkWithRedirect } from '@/lib/redirect'
+
+function DimensionInput({ label, value, minimum, maximum, busy, onCommit }: {
+  label: string
+  value: number
+  minimum: number
+  maximum: number
+  busy: boolean
+  onCommit: (value: number) => void
+}) {
+  const { t } = useLingui()
+  const id = useId()
+  const [text, setText] = useState(String(value))
+  const [invalid, setInvalid] = useState(false)
+  return <div className="space-y-1 text-sm">
+    <label htmlFor={id}>{label}</label>
+    <Input id={id} type="number" className="min-h-11 text-base" value={text} disabled={busy}
+      min={minimum} max={maximum} step="1" aria-invalid={invalid} aria-describedby={invalid ? `${id}-error` : undefined}
+      onChange={(event) => { setText(event.target.value); setInvalid(false) }}
+      onBlur={() => {
+        const number = Number(text)
+        const valid = text !== '' && Number.isInteger(number) && number >= minimum && number <= maximum
+        setInvalid(!valid)
+        setText(String(value))
+        if (valid && number !== value) onCommit(number)
+      }}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter') { event.preventDefault(); event.currentTarget.blur() }
+      }} />
+    {invalid && <p id={`${id}-error`} role="alert" className="text-destructive">
+      {t`Enter a whole-number size between ${minimum} and ${maximum}.`}
+    </p>}
+  </div>
+}
 
 function MapEditor({ zone, tables, saved, busy, savingError, onSave, onDirty }: {
   zone: Zone
@@ -122,10 +155,13 @@ function MapEditor({ zone, tables, saved, busy, savingError, onSave, onDirty }: 
             </div>
           </section>
         </aside>}
-        <div className={preview ? 'min-w-0 lg:col-span-2' : 'min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1'}>
+        <div key="canvas" className={preview ? 'min-w-0 lg:col-span-2' : 'min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1'}>
           <p className="mb-3 text-sm text-muted-foreground">{preview
-            ? t`Tap a table to select it. Scroll the map to see the rest of the zone.`
+            ? t`Swipe to explore, tap a table to select it, or pinch to magnify the page.`
             : t`Drag to move. Use arrow keys for 10-unit steps, Shift + arrow for 1. Scroll to explore the map.`}</p>
+          {!preview && <p className="mb-3 text-sm text-muted-foreground">
+            {t`Select an item and drag its bottom-right handle to resize. Arrow keys on the handle change its size.`}
+          </p>}
           <ZoneMapCanvas items={items} tables={eligible} selected={selected} editing={!preview}
             disabled={busy} onSelect={setSelected} onChange={change} />
           {items.length === 0 && <p className="mt-3 text-sm">{t`Your map is empty. Place a table or add a room feature to begin.`}</p>}
@@ -134,7 +170,7 @@ function MapEditor({ zone, tables, saved, busy, savingError, onSave, onDirty }: 
             <span className="inline-flex items-center gap-1"><Users className="size-4" />{t`Seats`}</span>
             <span className="inline-flex items-center gap-1"><Sun className="size-4" />{t`Outdoor`}</span>
             <span className="inline-flex items-center gap-1"><Accessibility className="size-4" />{t`Accessible`}</span>
-            <span>{t`Map size: 1000 × 700. Tables stay large enough to tap.`}</span>
+            <span>{t`Map size: 2000 × 1400. Zoom and swipe to explore; tables stay touch-friendly.`}</span>
           </div>
         </div>
         {!preview && current && <section className="space-y-3 rounded-xl border bg-card p-4 lg:col-start-1 lg:row-start-2">
@@ -143,10 +179,15 @@ function MapEditor({ zone, tables, saved, busy, savingError, onSave, onDirty }: 
               {([
                 ['x', t`X position`], ['y', t`Y position`], ['width', t`Width`], ['height', t`Height`],
               ] as const).map(([field, label]) => (
-                <label key={field} className="space-y-1 text-sm">
+                field === 'width' || field === 'height' ? (
+                  <DimensionInput key={`${current.id}-${field}-${current[field]}`} label={label}
+                    value={current[field]} minimum={current.kind === 'wall' ? 12 : 72}
+                    maximum={field === 'width' ? MAP_WIDTH - current.x : MAP_HEIGHT - current.y} busy={busy}
+                    onCommit={(value) => change({ ...current, [field]: value })} />
+                ) : <label key={field} className="space-y-1 text-sm">
                   <span>{label}</span>
                   <Input type="number" className="min-h-11 text-base" value={current[field]} disabled={busy}
-                    min={field === 'width' || field === 'height' ? current.kind === 'wall' ? 12 : 72 : 0}
+                    min={0}
                     step="1" onChange={(event) => {
                       if (event.target.value !== '' && Number.isFinite(event.target.valueAsNumber)) {
                         change({ ...current, [field]: event.target.valueAsNumber })

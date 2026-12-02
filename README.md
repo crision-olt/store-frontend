@@ -590,11 +590,29 @@ Open **Zone maps** (`/zone-maps`) and select an existing zone. Place its assigne
 tables, then add bars and wall segments. Drag items with a mouse or finger, or
 edit their position and size in the tools panel. Arrow keys move the focused item
 by 10 units; Shift + arrow moves it by 1. Rotate swaps width and height.
+Select an item to reveal its bottom-right resize handle. Drag the handle to
+change width and height without moving the item's top-left corner. Arrow keys
+on the handle change its size with the same 10-unit/1-unit steps.
+Width and Height fields accept a complete value before applying it on blur or
+Enter. Invalid sizes show an error and preserve the previous dimensions.
 
 Table numbers, capacity, outdoor status (Sun), and accessibility (Accessibility)
-remain visible. Tables cannot overlap each other. The 1000 x 700 canvas scrolls
-instead of shrinking touch targets; tables are at least 72 x 72 units.
+remain visible. Tables cannot overlap each other. The 2000 x 1400 workspace
+provides four times the original area without shrinking existing tables.
+It supports all 50 configured tables alongside room features.
+Existing saved positions are unchanged; no new database migration is needed.
+
+Use the zoom controls (75%–150%) and scroll or swipe to explore the map.
+Zoom changes only the view, not saved coordinates. Tables remain at least
+54 x 54 CSS pixels even at the smallest zoom; resize handles remain at least
+44 x 44. Handles sit over the corners rather than covering the table's center,
+with a small viewport margin keeping them reachable at the map edges.
+The map viewport is capped at 70dvh/700px rather than stretching the mobile page.
+Selection and keyboard focus use background highlights, not an outer focus ring.
 **Preview table selection** lets you test tapping tables without moving them.
+In preview, swiping over tables pans the map; tapping selects. Native browser
+pinch-to-zoom remains available. In the editor, swipe empty space to pan and
+drag an item to move it.
 The reusable canvas can also serve the future Table management screen.
 
 Save explicitly, or discard changes before switching zones. Removing a table

@@ -651,6 +651,10 @@ msgstr "Enter a valid price range: the minimum cannot exceed the maximum."
 msgid "Enter a whole number between 1 and the number of eligible products."
 msgstr "Enter a whole number between 1 and the number of eligible products."
 
+#: src/pages/zone-map.tsx:44
+msgid "Enter a whole-number size between {minimum} and {maximum}."
+msgstr "Enter a whole-number size between {minimum} and {maximum}."
+
 #: src/pages/register.tsx:45
 msgid "Enter your details to get started"
 msgstr "Enter your details to get started"
@@ -782,13 +786,17 @@ msgstr "Manage categories"
 msgid "Map saved."
 msgstr "Map saved."
 
-#: src/pages/zone-map.tsx:163
-msgid "Map size: 1000 × 700. Tables stay large enough to tap."
-msgstr "Map size: 1000 × 700. Tables stay large enough to tap."
+#: src/pages/zone-map.tsx:173
+msgid "Map size: 2000 × 1400. Zoom and swipe to explore; tables stay touch-friendly."
+msgstr "Map size: 2000 × 1400. Zoom and swipe to explore; tables stay touch-friendly."
 
 #: src/pages/zone-map.tsx:100
 msgid "Map tools"
 msgstr "Map tools"
+
+#: src/components/restaurant/zone-map-canvas.tsx:201
+msgid "Map zoom"
+msgstr "Map zoom"
 
 #: src/components/products/products-table-columns.tsx:216
 #: src/components/products/products-table-filters.config.ts:52
@@ -1084,6 +1092,14 @@ msgstr "Reorder {label}"
 msgid "Required"
 msgstr "Required"
 
+#: src/components/restaurant/zone-map-canvas.tsx:208
+msgid "Reset zoom"
+msgstr "Reset zoom"
+
+#: src/components/restaurant/zone-map-canvas.tsx:141
+msgid "Resize {label}"
+msgstr "Resize {label}"
+
 #: src/components/users/user-form.tsx:48
 #: src/components/users/users-table.tsx:28
 msgid "Role"
@@ -1183,6 +1199,10 @@ msgstr "Select a role"
 msgid "Select allergens"
 msgstr "Select allergens"
 
+#: src/pages/zone-map.tsx:163
+msgid "Select an item and drag its bottom-right handle to resize. Arrow keys on the handle change its size."
+msgstr "Select an item and drag its bottom-right handle to resize. Arrow keys on the handle change its size."
+
 #: src/pages/discounts.tsx:112
 msgid "Select at least one role."
 msgstr "Select at least one role."
@@ -1268,6 +1288,10 @@ msgstr "Subcategory name (English)"
 msgid "Subcategory name (Spanish)"
 msgstr "Subcategory name (Spanish)"
 
+#: src/pages/zone-map.tsx:160
+msgid "Swipe to explore, tap a table to select it, or pinch to magnify the page."
+msgstr "Swipe to explore, tap a table to select it, or pinch to magnify the page."
+
 #: src/pages/zone-map.tsx:125
 #. placeholder {0}: table.number
 #: src/pages/tables.tsx:31
@@ -1309,10 +1333,6 @@ msgstr "Tables in another zone are not shown. Turning off the outdoor area clear
 #: src/pages/zone-map.tsx:50
 msgid "Tables must not overlap."
 msgstr "Tables must not overlap."
-
-#: src/pages/zone-map.tsx:153
-msgid "Tap a table to select it. Scroll the map to see the rest of the zone."
-msgstr "Tap a table to select it. Scroll the map to see the rest of the zone."
 
 #: src/pages/allergens.tsx:22
 msgid "The 14 food allergen categories listed by the European Union."
@@ -1472,3 +1492,11 @@ msgstr "Zone name"
 #: src/pages/zones.tsx:162
 msgid "Zones"
 msgstr "Zones"
+
+#: src/components/restaurant/zone-map-canvas.tsx:205
+msgid "Zoom in"
+msgstr "Zoom in"
+
+#: src/components/restaurant/zone-map-canvas.tsx:202
+msgid "Zoom out"
+msgstr "Zoom out"

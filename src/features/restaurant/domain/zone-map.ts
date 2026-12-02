@@ -1,7 +1,7 @@
 import type { MapItem } from '@/features/restaurant/domain/restaurant'
 
-export const MAP_WIDTH = 1000
-export const MAP_HEIGHT = 700
+export const MAP_WIDTH = 2000
+export const MAP_HEIGHT = 1400
 
 export function overlaps(a: MapItem, b: MapItem) {
   return a.x < b.x + b.width && a.x + a.width > b.x &&
