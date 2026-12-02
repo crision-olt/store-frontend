@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import type { RestaurantTable, TableInput } from '@/features/restaurant/domain/restaurant'
 import { useResizeTables, useSaveTable, useTables } from '@/features/restaurant/hooks'
 import { hasHttpStatus } from '@/features/restaurant/application/http-error'
@@ -31,14 +32,18 @@ function TableForm({ table, busy, onSave }: {
       <p className="w-full font-medium">{t`Table ${table.number}`}</p>
       <div className="flex flex-col gap-2">
         <Label htmlFor={`capacity-${table.number}`}>{t`Capacity for table ${table.number}`}</Label>
-        <select id={`capacity-${table.number}`} value={capacity} disabled={busy}
-          className="h-9 rounded-md border bg-background px-3 text-sm"
-          onChange={(event) => {
-            const value = Number(event.target.value)
+        <Select value={String(capacity)} disabled={busy}
+          onValueChange={(selected) => {
+            const value = Number(selected)
             if (value === 2 || value === 4 || value === 6 || value === 8) setCapacity(value)
           }}>
-          {[2, 4, 6, 8].map((value) => <option key={value} value={value}>{value}</option>)}
-        </select>
+          <SelectTrigger id={`capacity-${table.number}`} className="min-h-11 w-full">
+            <SelectValue>{capacity}</SelectValue>
+          </SelectTrigger>
+          <SelectContent alignItemWithTrigger={false}>
+            {[2, 4, 6, 8].map((value) => <SelectItem key={value} value={String(value)}>{value}</SelectItem>)}
+          </SelectContent>
+        </Select>
       </div>
       <label className="flex min-h-9 items-center gap-2 text-sm">
         <input type="checkbox" checked={isOutside} disabled={busy}

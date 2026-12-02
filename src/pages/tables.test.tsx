@@ -49,7 +49,10 @@ test('edits the capacity and accessibility of an individual table', async () => 
   render(<AppWrapper><QueryClientProvider client={new QueryClient()}><MemoryRouter>
     <TablesPage />
   </MemoryRouter></QueryClientProvider></AppWrapper>)
-  await user.selectOptions(await screen.findByLabelText('Capacity for table 1'), '4')
+  const capacity = await screen.findByRole('combobox', { name: 'Capacity for table 1' })
+  capacity.focus()
+  await user.keyboard('{ArrowDown}')
+  await user.click(await screen.findByRole('option', { name: '4' }))
   await user.click(screen.getByLabelText('Outside for table 1'))
   await user.click(screen.getByLabelText('Accessible for table 1'))
   await user.click(screen.getByRole('button', { name: 'Save table 1' }))
