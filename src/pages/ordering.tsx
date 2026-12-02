@@ -83,19 +83,21 @@ function OrderingMap({ zone, zones, staff, staffMembers, onZoneChange, onStaffCh
       width={map.data?.width} height={map.data?.height} disabled={!staff || !map.data || map.isError}
       onSelect={selectTable} onChange={ignoreMapChange}
       toolbar={<>
-        <Label htmlFor="ordering-zone" className="sr-only sm:not-sr-only">{t`Zone`}</Label>
-        <Select items={zoneOptions} value={String(zone.id)} disabled={!staff}
-          onValueChange={(value) => {
-            if (value === null) return
-            setSelected(undefined); setReceipt(undefined); onZoneChange(Number(value))
-          }}>
-          <SelectTrigger id="ordering-zone" className="w-full min-w-0 max-w-full sm:w-auto sm:max-w-64">
-            <SelectValue className="min-w-0" />
-          </SelectTrigger>
-          <SelectContent alignItemWithTrigger={false}>
-            {zoneOptions.map((option) => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}
-          </SelectContent>
-        </Select>
+        {zones.length > 1 && <>
+          <Label htmlFor="ordering-zone" className="sr-only sm:not-sr-only">{t`Zone`}</Label>
+          <Select items={zoneOptions} value={String(zone.id)} disabled={!staff}
+            onValueChange={(value) => {
+              if (value === null) return
+              setSelected(undefined); setReceipt(undefined); onZoneChange(Number(value))
+            }}>
+            <SelectTrigger id="ordering-zone" className="w-full min-w-0 max-w-full sm:w-auto sm:max-w-64">
+              <SelectValue className="min-w-0" />
+            </SelectTrigger>
+            <SelectContent alignItemWithTrigger={false}>
+              {zoneOptions.map((option) => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}
+            </SelectContent>
+          </Select>
+        </>}
         <div role="group" aria-label={t`Staff members`}
           className="flex w-full min-w-0 max-w-full items-center gap-2 overflow-x-auto p-1 sm:w-auto sm:flex-1">
           {staffMembers.map((member) => <Button key={member.id} type="button" variant="ghost"
@@ -142,6 +144,7 @@ function OrderingContent() {
   }
   const zone = zonesQuery.data?.find((candidate) => candidate.id === zoneId)
     ?? zonesQuery.data?.find((candidate) => candidate.isBase)
+    ?? (zonesQuery.data?.length === 1 ? zonesQuery.data[0] : undefined)
   return <div className="h-full min-w-0">
     <h1 className="sr-only">{t`Table ordering`}</h1>
     <Dialog.Root open={!staff} disablePointerDismissal onOpenChange={(_, details) => details.cancel()}>

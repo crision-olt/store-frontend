@@ -145,6 +145,16 @@ test('uses the shared select to choose a zone when no primary zone is configured
   expect(screen.getByRole('button', { name: /Table 2/ })).toBeVisible()
 })
 
+test('hides the zone select and uses the only configured zone', async () => {
+  const rendered = renderOrdering()
+  act(() => rendered.client.setQueryData(queryKeys.zones, [
+    { id: 2, name: 'Main room', isBase: false, hasOutside: false, tableNumbers: [1] },
+  ]))
+  await selectStaff()
+  expect(screen.queryByRole('combobox', { name: 'Zone' })).not.toBeInTheDocument()
+  expect(screen.getByRole('button', { name: /Table 1/ })).toBeVisible()
+})
+
 test('adds products with selected staff, session version and preserves attribution in the sidebar', async () => {
   const add = vi.spyOn(orderingUseCases, 'addItem').mockResolvedValue(session)
   vi.spyOn(orderingUseCases, 'listSessions').mockResolvedValue([session])
