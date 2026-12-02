@@ -4,6 +4,11 @@ A React and Vite application for managing a store's catalog, offers, discounts,
 restaurant layout, and users. English and Spanish are supported for both the
 interface and catalog names.
 
+The **Table ordering** page opens the primary zone, requires staff selection on
+every visit, and lets staff select a table to add products and record payments.
+The **Invoices** page displays closed-table snapshots, including order attribution
+and opening/payment/closing times.
+
 This guide explains how the implementation works, where its responsibilities live,
 and the tradeoffs of its design decisions. It describes current behavior, not a
 roadmap: storing discount definitions is not the same as applying them to invoices,
@@ -68,6 +73,39 @@ requires rebuilding the frontend. Requests require an absolute HTTP(S) service U
 falling back to another destination.
 
 ## Architecture and dependency direction
+
+### Taking table orders
+
+Before using `/ordering`, apply the companion service's repeatable
+`sql/ordering.sql` migration and configure a zone with placed tables in Zone maps.
+Set a primary zone in Zones to make it the initial view; otherwise the screen
+asks which zone to use.
+
+- Select the staff member taking orders on every visit. This is attribution,
+  not another login. The backend records the authenticated account separately.
+- Select a table to open its product/order sidebar. Each product click adds one
+  unit as a separate audited addition with the current catalog name and price.
+- Switch zones inside the canvas or expand it. The zone selector and order
+  sidebar remain available in the expanded view. Empty, open and partially paid
+  tables have distinct colors and text labels; statuses refresh every five seconds.
+- Review a payment, select cash/card/other, then confirm the amount actually
+  received. Payments may settle the full remaining balance, one equal share,
+  or selected item quantities. This records payments; it does not charge cards.
+- Equal shares distribute remainder cents across the first shares. Do not mix
+  equal and itemized splits; either can finish with the full remaining balance.
+  New additions after partial payment retain previous payments and reset any
+  equal-share plan.
+
+Fully paid tables close automatically, become available again, and appear in
+`/invoices`. Receipts preserve table/product/staff names and prices independently
+of live records. Invoice history shows 50 receipts at a time with an older-page
+button. Amounts use the existing EUR convention and timestamps display in the
+browser's timezone.
+
+Stale mutations are rejected without overwriting newer orders. Review refreshed
+data before retrying. After a network failure, reload before retrying to determine
+whether the change was recorded. Offers, invoice-wide discounts, refunds, kitchen
+workflow, reservations and payment-provider integrations are not part of this flow.
 
 ### Separate business rules from framework and transport details
 

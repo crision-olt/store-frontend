@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro'
 import { useQueryClient } from '@tanstack/react-query'
-import { Boxes, FolderTree, Layers, LogOut, Map, Menu, Percent, ShieldCheck, Store, Table, Tags, Users, Wheat, X } from 'lucide-react'
+import { Boxes, ClipboardList, FolderTree, Layers, LogOut, Map, Menu, Percent, Receipt, ShieldCheck, Store, Table, Tags, Users, Wheat, X } from 'lucide-react'
 import { useState } from 'react'
 import { Dialog } from '@base-ui/react/dialog'
 import type { ReactNode } from 'react'
@@ -25,6 +25,8 @@ export function StoreLayout({ children }: { children: ReactNode }) {
   })
 
   const links = [
+    { to: '/ordering', label: t`Table ordering`, icon: ClipboardList },
+    { to: '/invoices', label: t`Invoices`, icon: Receipt },
     { to: '/products', label: t`Products`, icon: Boxes },
     { to: '/categories', label: t`Categories`, icon: FolderTree },
     { to: '/allergens', label: t`Allergens`, icon: Wheat },

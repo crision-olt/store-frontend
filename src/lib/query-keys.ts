@@ -14,6 +14,7 @@ export const Service = {
   Zones: 'zones',
   Auth: 'auth',
   Exports: 'exports',
+  Ordering: 'ordering',
 } as const
 
 export type Service = typeof Service[keyof typeof Service]
@@ -45,6 +46,10 @@ export const queryKeys = {
   zones: [Service.Zones, HttpMethod.GET],
   zoneMap: (id: number) => [Service.Zones, HttpMethod.GET, id, 'map'] as const,
   currentUser: [Service.Auth, HttpMethod.GET, 'me'],
+  orderingStaff: [Service.Ordering, HttpMethod.GET, 'staff'],
+  tableSessions: [Service.Ordering, HttpMethod.GET, 'sessions'],
+  invoices: [Service.Ordering, HttpMethod.GET, 'invoices'],
+  invoiceList: (before?: number) => [Service.Ordering, HttpMethod.GET, 'invoices', { before }] as const,
 } as const
 
 export const mutationKeys = {
@@ -78,4 +83,6 @@ export const mutationKeys = {
   register: [Service.Auth, HttpMethod.POST, 'register'],
   logout: [Service.Auth, HttpMethod.POST, 'logout'],
   downloadExcel: [Service.Exports, HttpMethod.POST, 'xlsx'],
+  addOrderItem: [Service.Ordering, HttpMethod.POST, 'items'],
+  recordTablePayment: [Service.Ordering, HttpMethod.POST, 'payments'],
 } as const

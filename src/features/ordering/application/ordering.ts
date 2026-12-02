@@ -1,0 +1,11 @@
+import type { OrderingRepository } from '@/features/ordering/domain/ordering'
+
+export function createOrderingUseCases(repository: OrderingRepository) {
+  return {
+    listStaff: (signal: AbortSignal) => repository.listStaff(signal),
+    listSessions: (signal: AbortSignal) => repository.listSessions(signal),
+    listInvoices: (before: number | undefined, signal: AbortSignal) => repository.listInvoices(before, signal),
+    addItem: repository.addItem,
+    recordPayment: repository.recordPayment,
+  }
+}

@@ -1,9 +1,10 @@
 import { useLingui } from '@lingui/react/macro'
 import { Dialog } from '@base-ui/react/dialog'
 import { Accessibility, Maximize, Minimize, MoveDiagonal2, Sun, Users } from 'lucide-react'
-import { memo, useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type PointerEvent } from 'react'
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import type { MapItem, RestaurantTable } from '@/features/restaurant/domain/restaurant'
+import type { TableState } from '@/features/ordering/domain/ordering'
 import { constrainItem, MAP_HEIGHT, MAP_WIDTH, type MapSize } from '@/features/restaurant/domain/zone-map'
 import { cn } from '@/lib/utils'
 
@@ -179,6 +180,7 @@ function useMapCamera(size: MapSize, editing: boolean, disabled: boolean) {
 type ObjectProps = {
   item: MapItem
   table?: RestaurantTable
+  state?: TableState
   selected: boolean
   editing: boolean
   disabled: boolean
@@ -196,8 +198,9 @@ function resizeHandlePosition(zoom: number) {
   return { right: -size / 2, bottom: -size / 2, width: size, height: size }
 }
 
-const MapObject = memo(function MapObject({ item, table, selected, editing, disabled, zoom, size, isPinching, registerEdit, onSelect, onChange }: ObjectProps) {
+const MapObject = memo(function MapObject({ item, table, state, selected, editing, disabled, zoom, size, isPinching, registerEdit, onSelect, onChange }: ObjectProps) {
   const { t } = useLingui()
+  const statusLabel = state === 'empty' ? t`Empty` : state === 'open' ? t`Open` : t`Partially paid`
   const container = useRef<HTMLDivElement>(null)
   const gesture = useRef<{ pointerId: number; x: number; y: number; zoom: number; resizing: boolean; item: MapItem; next: MapItem } | undefined>(undefined)
   const suppressClick = useRef(false)
@@ -271,14 +274,17 @@ const MapObject = memo(function MapObject({ item, table, selected, editing, disa
       selected ? 'z-30' : item.kind === 'table' ? 'z-20' : item.kind === 'bar' ? 'z-10' : 'z-0')}>
     {item.kind === 'wall' && <span aria-hidden="true" className={cn('pointer-events-none absolute inset-0 rounded-sm',
       selected ? 'bg-primary' : 'bg-foreground/70')} />}
-    <button type="button" aria-label={label} aria-pressed={selected} disabled={disabled}
+    <button type="button" aria-label={state ? `${label}, ${statusLabel}` : label} data-state={state} aria-pressed={selected} disabled={disabled}
       style={{ minWidth: Math.ceil(TOUCH_TARGET_SIZE / zoom), minHeight: Math.ceil(TOUCH_TARGET_SIZE / zoom) }}
       className={cn(
         'size-full select-none rounded-xl border-2 text-sm outline-none',
         item.kind === 'table' ? 'border-primary/50 bg-background text-foreground shadow-sm focus-visible:bg-accent' :
           item.kind === 'bar' ? 'border-amber-700 bg-amber-100 text-amber-950 focus-visible:bg-amber-200' :
             'rounded-sm border-transparent bg-transparent focus-visible:bg-primary/20',
-        selected && item.kind === 'table' && 'bg-accent',
+        state === 'empty' && 'border-emerald-600 bg-emerald-100 text-emerald-950 dark:bg-emerald-950 dark:text-emerald-100',
+        state === 'open' && 'border-amber-600 bg-amber-100 text-amber-950 dark:bg-amber-950 dark:text-amber-100',
+        state === 'partially_paid' && 'border-sky-600 bg-sky-100 text-sky-950 dark:bg-sky-950 dark:text-sky-100',
+        selected && item.kind === 'table' && (state ? 'ring-2 ring-primary ring-offset-2' : 'bg-accent'),
         selected && item.kind === 'bar' && 'bg-amber-200',
         editing ? 'cursor-grab active:cursor-grabbing' : 'active:bg-accent',
         disabled && 'opacity-60',
@@ -310,6 +316,7 @@ const MapObject = memo(function MapObject({ item, table, selected, editing, disa
             {table.isOutside && <span title={t`Outdoor`}><Sun className="size-4 text-amber-700 dark:text-amber-400" /></span>}
             {table.isAccessible && <span title={t`Accessible`}><Accessibility className="size-4 text-sky-700 dark:text-sky-400" /></span>}
           </span>
+          {state && <span className="text-[11px] leading-tight">{statusLabel}</span>}
         </span>
       ) : item.kind === 'bar' ? label : null}
     </button>
@@ -339,7 +346,7 @@ const MapObject = memo(function MapObject({ item, table, selected, editing, disa
 })
 
 /** Zoom is view-only; map coordinates and touch-safe minimum sizes stay unchanged. */
-export function ZoneMapCanvas({ items, tables, selected, editing = false, disabled = false, width = MAP_WIDTH, height = MAP_HEIGHT, onSelect, onChange }: {
+export function ZoneMapCanvas({ items, tables, selected, editing = false, disabled = false, width = MAP_WIDTH, height = MAP_HEIGHT, toolbar, sidebar, tableStates, onSelect, onChange }: {
   items: MapItem[]
   tables: RestaurantTable[]
   selected?: string
@@ -347,6 +354,9 @@ export function ZoneMapCanvas({ items, tables, selected, editing = false, disabl
   disabled?: boolean
   width?: number
   height?: number
+  toolbar?: ReactNode
+  sidebar?: ReactNode
+  tableStates?: Readonly<Record<number, TableState>>
   onSelect: (id: string) => void
   onChange: (item: MapItem) => void
 }) {
@@ -405,15 +415,18 @@ export function ZoneMapCanvas({ items, tables, selected, editing = false, disabl
       setFullscreen(false)
     }
   }
-  const content = <>
-      <div className={cn("relative min-w-0", fullscreen && "min-h-0 flex-1")}>
+  const content = <div className={cn("@container min-w-0", fullscreen && "flex min-h-0 flex-1 flex-col")}>
+    <div className={cn("grid min-w-0", sidebar && "gap-3 @3xl:grid-cols-[minmax(0,1fr)_24rem]", fullscreen && "min-h-0 flex-1 overflow-auto")}>
+      <div className={cn("relative flex min-w-0 flex-col", fullscreen && "min-h-0")}>
+      {toolbar && <div className="flex min-h-17 flex-wrap items-center gap-3 rounded-t-xl border border-b-0 bg-card p-3 pr-17">{toolbar}</div>}
       <div ref={attachViewport} role="region" aria-label={t`Zone map canvas`} tabIndex={0}
         onPointerDownCapture={handlers.onPointerDownCapture} onPointerMoveCapture={handlers.onPointerMoveCapture}
         onPointerUpCapture={handlers.onPointerUpCapture} onPointerCancelCapture={handlers.onPointerCancelCapture}
         onLostPointerCapture={handlers.onLostPointerCapture} onClickCapture={handlers.onClickCapture}
         style={{ touchAction: 'none' }}
         className={cn("max-w-full overflow-auto overscroll-contain rounded-xl border bg-background outline-none focus-visible:bg-muted/30",
-          fullscreen ? "h-full rounded-none border-0" : "h-[min(70dvh,700px)]")}>
+          toolbar && "rounded-t-none",
+          fullscreen ? "min-h-60 flex-1 rounded-none border-0" : "h-[min(70dvh,700px)]")}>
       <div ref={frame} className="overflow-hidden" style={{
         width: width * zoom + VIEW_PADDING * 2, height: height * zoom + VIEW_PADDING * 2, padding: VIEW_PADDING,
       }}>
@@ -423,6 +436,7 @@ export function ZoneMapCanvas({ items, tables, selected, editing = false, disabl
           const table = item.kind === 'table' ? tables.find((candidate) => candidate.number === item.tableNumber) : undefined
           if (item.kind === 'table' && !table) return null
           return <MapObject key={item.id} item={item} table={table} selected={selected === item.id}
+            state={table ? tableStates?.[table.number] : undefined}
             editing={editing} disabled={disabled} zoom={zoom} size={size} isPinching={isPinching} registerEdit={registerEdit}
             onSelect={onSelect} onChange={onChange} />
         })}
@@ -441,7 +455,12 @@ export function ZoneMapCanvas({ items, tables, selected, editing = false, disabl
         {fullscreenError}
       </p>}
       </div>
-    </>
+      {sidebar && <aside aria-label={t`Table order`}
+        className="min-w-0 space-y-4 rounded-xl border bg-card p-4 @3xl:max-h-[calc(70dvh+4.25rem)] @3xl:overflow-auto">
+        {sidebar}
+      </aside>}
+    </div>
+  </div>
   return (
     <div ref={fullscreenHost} className="min-w-0 bg-background">
     <Dialog.Root open={fullscreen} onOpenChange={(open) => void changeFullscreen(open)}>

@@ -7,27 +7,32 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: es\n"
 
-#: src/components/products/create-product-dialog.tsx:138
+#. placeholder {0}: session.equalPartsRemaining
+#: src/components/ordering/table-order-panel.tsx:148
+msgid "{0} equal shares remaining."
+msgstr "Quedan {0} partes iguales por pagar."
+
+#: src/components/products/create-product-dialog.tsx:142
 msgid "A product with this SKU already exists."
 msgstr "Ya existe un producto con este SKU."
 
-#: src/components/users/user-form.tsx:61
+#: src/components/users/user-form.tsx:63
 msgid "A user with this email already exists."
 msgstr "Ya existe un usuario con este correo."
 
-#: src/components/restaurant/zone-map-canvas.tsx:24
-#: src/components/restaurant/zone-map-canvas.tsx:95
-#: src/pages/zone-map.tsx:162
+#: src/components/restaurant/zone-map-canvas.tsx:209
+#: src/components/restaurant/zone-map-canvas.tsx:317
+#: src/pages/zone-map.tsx:187
 #: src/pages/zones.tsx:21
 msgid "Accessible"
 msgstr "Accesible"
 
 #. placeholder {0}: table.number
-#: src/pages/tables.tsx:51
+#: src/pages/tables.tsx:56
 msgid "Accessible for table {0}"
 msgstr "Mesa {0} adaptada"
 
-#: src/components/users/users-table.tsx:31
+#: src/components/users/users-table.tsx:32
 msgid "Active"
 msgstr "Activo"
 
@@ -35,125 +40,143 @@ msgstr "Activo"
 msgid "Active filters"
 msgstr "Filtros activos"
 
+#: src/components/ordering/table-order-panel.tsx:104
+msgid "Add {name}"
+msgstr "Añadir {name}"
+
 #: src/components/products/create-product-dialog.tsx:199
 msgid "Add a new product to your catalog."
 msgstr "Añade un nuevo producto a tu catálogo."
 
-#: src/pages/zone-map.tsx:120
+#: src/pages/zone-map.tsx:168
 msgid "Add bar"
 msgstr "Añadir barra"
 
-#: src/pages/zone-map.tsx:121
+#: src/pages/zone-map.tsx:169
 msgid "Add wall"
 msgstr "Añadir pared"
 
-#: src/components/products/products-table-columns.tsx:109
-#: src/components/products/products-table-columns.tsx:166
+#. placeholder {0}: item.staffName
+#: src/components/ordering/order-receipt.tsx:35
+msgid "Added by {0}"
+msgstr "Añadido por {0}"
+
+#: src/components/products/products-table-columns.tsx:110
+#: src/components/products/products-table-columns.tsx:167
 msgid "All"
 msgstr "Todos"
 
-#: src/components/users/users-table.tsx:33
+#: src/components/users/users-table.tsx:34
 msgid "All roles"
 msgstr "Todos los roles"
 
-#: src/components/users/users-table.tsx:34
+#: src/components/users/users-table.tsx:35
 msgid "All statuses"
 msgstr "Todos los estados"
 
-#: src/pages/zone-map.tsx:105
+#: src/pages/zone-map.tsx:153
 msgid "All tables placed."
 msgstr "Todas las mesas están colocadas."
 
-#: src/pages/users.tsx:56
+#: src/pages/users.tsx:54
 msgid "All users"
 msgstr "Todos los usuarios"
 
-#: src/components/store-layout.tsx:28
+#: src/components/store-layout.tsx:32
 #: src/pages/allergens.tsx:21
 msgid "Allergens"
 msgstr "Alérgenos"
 
-#: src/components/products/create-product-dialog.tsx:115
+#: src/components/products/create-product-dialog.tsx:119
 msgid "Allergens (optional)"
 msgstr "Alérgenos (opcional)"
 
-#: src/pages/discounts.tsx:197
+#: src/pages/discounts.tsx:191
 msgid "Allowed roles"
 msgstr "Roles permitidos"
 
-#: src/pages/register.tsx:46
+#: src/pages/register.tsx:45
 msgid "Already have an account?"
 msgstr "¿Ya tienes una cuenta?"
 
+#: src/components/ordering/order-receipt.tsx:41
+msgid "Already paid"
+msgstr "Ya pagado"
+
 #. placeholder {0}: offer.minimumDistinctProducts
-#: src/pages/offers.tsx:239
+#: src/pages/offers.tsx:235
 msgid "Any {0} different eligible products"
 msgstr "Cualquier combinación de {0} productos elegibles distintos"
 
-#: src/components/products/archive-product-dialog.tsx:48
-#: src/components/products/products-table-columns.tsx:250
+#: src/components/products/archive-product-dialog.tsx:46
+#: src/components/products/products-table-columns.tsx:251
 msgid "Archive"
 msgstr "Archivar"
 
 #. placeholder {0}: localizedName(product.name, product.nameEs, i18n.locale)
-#: src/components/products/archive-product-dialog.tsx:35
+#: src/components/products/archive-product-dialog.tsx:33
 msgid "Archive {0}? It will be hidden from the catalog, but its data will be kept."
 msgstr "¿Archivar {0}? Se ocultará del catálogo, pero se conservarán sus datos."
 
-#: src/components/products/archive-product-dialog.tsx:33
+#: src/components/products/archive-product-dialog.tsx:31
 msgid "Archive product"
 msgstr "Archivar producto"
 
 #. placeholder {0}: localizedName(row.original.name, row.original.nameEs, i18n.locale)
-#: src/components/products/products-table-columns.tsx:248
+#: src/components/products/products-table-columns.tsx:249
 msgid "Archive product {0}"
 msgstr "Archivar producto {0}"
 
-#: src/components/products/archive-product-dialog.tsx:48
+#: src/components/products/archive-product-dialog.tsx:46
 msgid "Archiving…"
 msgstr "Archivando…"
 
-#: src/pages/zone-map.tsx:210
+#: src/pages/zone-map.tsx:269
 msgid "Arrange existing tables, the bar, and walls to make your restaurant easy to understand."
 msgstr "Distribuye las mesas existentes, la barra y las paredes para mostrar claramente la organización del restaurante."
 
-#: src/pages/zone-map.tsx:104
+#: src/pages/zone-map.tsx:152
 msgid "Assign tables on the Zones page first."
 msgstr "Primero asigna mesas en la página Zonas."
 
-#: src/components/restaurant/zone-map-canvas.tsx:25
-#: src/pages/zone-map.tsx:125
+#: src/components/restaurant/zone-map-canvas.tsx:210
+#: src/pages/zone-map.tsx:191
 msgid "Bar"
 msgstr "Barra"
 
 #: src/pages/zones.tsx:79
-#: src/pages/zones.tsx:192
+#: src/pages/zones.tsx:173
 msgid "Base zone"
 msgstr "Zona base"
 
-#: src/components/users/user-actions.tsx:56
+#: src/components/users/user-actions.tsx:53
 msgid "Block"
 msgstr "Bloquear"
 
 #. placeholder {0}: user.email
-#: src/components/users/user-actions.tsx:26
+#: src/components/users/user-actions.tsx:23
 msgid "Block {0}? Their session will be closed immediately and they will not be able to sign in."
 msgstr "¿Bloquear a {0}? Su sesión se cerrará de inmediato y no podrá iniciar sesión."
 
 #. placeholder {0}: user.email
-#: src/components/users/user-actions.tsx:54
+#: src/components/users/user-actions.tsx:51
 msgid "Block user {0}"
 msgstr "Bloquear usuario {0}"
 
-#: src/components/users/users-table.tsx:32
+#: src/components/users/users-table.tsx:33
 msgid "Blocked"
 msgstr "Bloqueado"
 
-#: src/pages/products.tsx:81
+#: src/pages/products.tsx:66
 msgid "Browse and filter the product catalog."
 msgstr "Explora y filtra el catálogo de productos."
 
-#: src/pages/offers.tsx:211
+#: src/components/restaurant/zone-map-canvas.tsx:392
+#: src/components/restaurant/zone-map-canvas.tsx:401
+msgid "Browser fullscreen is unavailable. The map is expanded within this window."
+msgstr "La pantalla completa del navegador no está disponible. El plano se muestra ampliado dentro de esta ventana."
+
+#: src/pages/offers.tsx:207
 msgid "Bundle products with a fixed menu price or a percentage discount."
 msgstr "Agrupa productos con un precio fijo de menú o un descuento porcentual."
 
@@ -161,56 +184,75 @@ msgstr "Agrupa productos con un precio fijo de menú o un descuento porcentual."
 msgid "Bundle total"
 msgstr "Total del paquete"
 
-#: src/components/access/permission-list.tsx:55
-#: src/components/access/role-list.tsx:73
-#: src/components/products/archive-product-dialog.tsx:45
-#: src/components/products/create-product-dialog.tsx:146
+#: src/components/access/permission-list.tsx:46
+#: src/components/access/role-list.tsx:67
+#: src/components/ordering/table-order-panel.tsx:179
+#: src/components/products/archive-product-dialog.tsx:43
+#: src/components/products/create-product-dialog.tsx:150
 #: src/components/products/create-product-dialog.tsx:210
-#: src/components/users/user-form.tsx:69
-#: src/pages/categories.tsx:191
-#: src/pages/categories.tsx:218
-#: src/pages/discounts.tsx:118
+#: src/components/users/user-form.tsx:71
+#: src/pages/categories.tsx:185
+#: src/pages/categories.tsx:212
+#: src/pages/discounts.tsx:117
 #: src/pages/offers.tsx:167
-#: src/pages/tables.tsx:123
+#: src/pages/tables.tsx:116
 #: src/pages/zones.tsx:109
 msgid "Cancel"
 msgstr "Cancelar"
 
 #. placeholder {0}: table.number
-#: src/pages/tables.tsx:33
+#: src/pages/tables.tsx:34
 msgid "Capacity for table {0}"
 msgstr "Capacidad de la mesa {0}"
 
-#: src/components/store-layout.tsx:27
-#: src/pages/categories.tsx:163
+#: src/components/ordering/order-receipt.tsx:47
+#: src/components/ordering/table-order-panel.tsx:169
+msgid "Card"
+msgstr "Tarjeta"
+
+#: src/components/ordering/order-receipt.tsx:47
+#: src/components/ordering/table-order-panel.tsx:169
+msgid "Cash"
+msgstr "Efectivo"
+
+#: src/components/store-layout.tsx:31
+#: src/pages/categories.tsx:157
 msgid "Categories"
 msgstr "Categorías"
 
-#: src/components/products/create-product-dialog.tsx:72
+#: src/components/products/create-product-dialog.tsx:76
 #: src/components/products/products-table-columns.config.ts:9
-#: src/components/products/products-table-columns.tsx:90
+#: src/components/products/products-table-columns.tsx:91
 #: src/components/products/products-table-filters.config.ts:28
-#: src/pages/categories.tsx:136
+#: src/pages/categories.tsx:130
 msgid "Category"
 msgstr "Categoría"
 
-#: src/pages/categories.tsx:120
-#: src/pages/categories.tsx:182
+#: src/pages/categories.tsx:114
+#: src/pages/categories.tsx:176
 msgid "Category name (English)"
 msgstr "Nombre de categoría (inglés)"
 
-#: src/pages/categories.tsx:122
-#: src/pages/categories.tsx:185
+#: src/pages/categories.tsx:116
+#: src/pages/categories.tsx:179
 msgid "Category name (Spanish)"
 msgstr "Nombre de categoría (español)"
 
-#: src/components/users/user-form.tsx:63
+#: src/pages/ordering.tsx:101
+msgid "Change staff member"
+msgstr "Cambiar empleado"
+
+#: src/components/users/user-form.tsx:65
 msgid "Check the email, the password (8 to 72 characters) and the role."
 msgstr "Revisa el correo, la contraseña (de 8 a 72 caracteres) y el rol."
 
-#: src/components/products/create-product-dialog.tsx:140
+#: src/components/products/create-product-dialog.tsx:144
 msgid "Check the product details, category, and allergens, then try again."
 msgstr "Revisa los datos del producto, la categoría y los alérgenos e inténtalo de nuevo."
+
+#: src/components/ordering/table-order-panel.tsx:150
+msgid "Choose quantities to pay"
+msgstr "Elige las cantidades que se van a pagar"
 
 #: src/components/table/components/table-filters.tsx:101
 msgid "Clear filters"
@@ -229,57 +271,82 @@ msgstr "Cerrar configuración de columnas"
 msgid "Close filter"
 msgstr "Cerrar filtro"
 
+#: src/components/store-layout.tsx:70
+msgid "Close navigation"
+msgstr "Cerrar navegación"
+
+#: src/components/ordering/table-order-panel.tsx:79
+msgid "Close sidebar"
+msgstr "Cerrar panel lateral"
+
+#: src/components/ordering/order-receipt.tsx:25
+msgid "Closed"
+msgstr "Cerrada"
+
 #: src/components/table/components/table-column-visibility.tsx:134
 msgid "Columns"
 msgstr "Columnas"
 
-#: src/pages/tables.tsx:98
+#: src/pages/tables.tsx:91
 msgid "Configure the number and settings of your restaurant tables."
 msgstr "Configura el número y las características de las mesas del restaurante."
 
-#: src/pages/register.tsx:54
+#: src/pages/register.tsx:53
 msgid "Confirm password"
 msgstr "Confirmar contraseña"
+
+#. placeholder {0}: format.money(confirmation.amount)
+#: src/components/ordering/table-order-panel.tsx:177
+msgid "Confirm payment {0}"
+msgstr "Confirmar pago de {0}"
+
+#: src/components/ordering/table-order-panel.tsx:174
+msgid "Confirm the received payment before recording it."
+msgstr "Confirma el pago recibido antes de registrarlo."
 
 #: src/lib/auth-schemas.ts:17
 msgid "Confirm your password"
 msgstr "Confirma tu contraseña"
 
-#: src/components/products/archive-product-dialog.tsx:41
+#: src/components/products/archive-product-dialog.tsx:39
 msgid "Could not archive the product. Please try again."
 msgstr "No se pudo archivar el producto. Inténtalo de nuevo."
 
-#: src/components/users/user-actions.tsx:63
+#: src/components/users/user-actions.tsx:60
 msgid "Could not change the user status. Please try again."
 msgstr "No se pudo cambiar el estado del usuario. Inténtalo de nuevo."
 
-#: src/pages/categories.tsx:126
+#: src/pages/categories.tsx:120
 msgid "Could not create category. Please try again."
 msgstr "No se pudo crear la categoría. Inténtalo de nuevo."
 
-#: src/pages/access.tsx:73
+#: src/pages/access.tsx:68
 msgid "Could not create permission. Please try again."
 msgstr "No se pudo crear el permiso. Inténtalo de nuevo."
 
-#: src/pages/access.tsx:95
+#: src/pages/access.tsx:90
 msgid "Could not create role. Please try again."
 msgstr "No se pudo crear el rol. Inténtalo de nuevo."
 
-#: src/pages/categories.tsx:155
+#: src/pages/categories.tsx:149
 msgid "Could not create subcategory. Please try again."
 msgstr "No se pudo crear la subcategoría. Inténtalo de nuevo."
 
-#: src/pages/register.tsx:55
+#: src/pages/register.tsx:54
 msgid "Could not create the account"
 msgstr "No se pudo crear la cuenta"
 
-#: src/components/products/create-product-dialog.tsx:143
+#: src/components/products/create-product-dialog.tsx:147
 msgid "Could not create the product. Please try again."
 msgstr "No se pudo crear el producto. Inténtalo de nuevo."
 
-#: src/components/products/download-products-button.tsx:51
+#: src/components/products/download-products-button.tsx:52
 msgid "Could not download Excel. Please try again."
 msgstr "No se pudo descargar el archivo de Excel. Inténtalo de nuevo."
+
+#: src/components/restaurant/zone-map-canvas.tsx:410
+msgid "Could not exit browser fullscreen. Try again or press Escape."
+msgstr "No se pudo salir de la pantalla completa del navegador. Inténtalo de nuevo o pulsa Escape."
 
 #: src/components/products/create-product-dialog.tsx:203
 #: src/pages/allergens.tsx:29
@@ -287,74 +354,94 @@ msgid "Could not load allergens."
 msgstr "No se pudieron cargar los alérgenos."
 
 #: src/components/products/create-product-dialog.tsx:204
-#: src/pages/categories.tsx:113
-#: src/pages/products.tsx:87
+#: src/pages/categories.tsx:107
+#: src/pages/products.tsx:72
 msgid "Could not load categories. Please try again."
 msgstr "No se pudieron cargar las categorías. Inténtalo de nuevo."
 
-#: src/pages/discounts.tsx:172
+#: src/pages/discounts.tsx:166
 msgid "Could not load discounts or roles."
 msgstr "No se pudieron cargar los descuentos ni los roles."
 
-#: src/pages/offers.tsx:215
+#: src/pages/invoices.tsx:25
+msgid "Could not load invoices."
+msgstr "No se pudieron cargar las facturas."
+
+#: src/pages/offers.tsx:211
 msgid "Could not load offers or products."
 msgstr "No se pudieron cargar las ofertas o los productos."
 
-#: src/pages/access.tsx:88
+#: src/pages/access.tsx:83
 msgid "Could not load permissions. Please try again."
 msgstr "No se pudieron cargar los permisos. Inténtalo de nuevo."
 
-#: src/pages/products.tsx:98
+#: src/components/ordering/table-order-panel.tsx:95
+msgid "Could not load products."
+msgstr "No se pudieron cargar los productos."
+
+#: src/pages/products.tsx:83
 msgid "Could not load products. Please try again."
 msgstr "No se pudieron cargar los productos. Inténtalo de nuevo."
 
-#: src/pages/access.tsx:118
-#: src/pages/users.tsx:45
+#: src/pages/access.tsx:113
+#: src/pages/users.tsx:43
 msgid "Could not load roles. Please try again."
 msgstr "No se pudieron cargar los roles. Inténtalo de nuevo."
 
-#: src/pages/tables.tsx:102
+#: src/pages/ordering.tsx:104
+msgid "Could not load staff members or zones."
+msgstr "No se pudieron cargar los empleados o las zonas."
+
+#: src/pages/tables.tsx:95
 msgid "Could not load tables."
 msgstr "No se pudieron cargar las mesas."
 
-#: src/pages/zone-map.tsx:188
+#: src/pages/zone-map.tsx:243
 msgid "Could not load the map. Try reloading."
 msgstr "No se pudo cargar el plano. Intenta recargarlo."
 
-#: src/pages/users.tsx:60
+#: src/pages/ordering.tsx:49
+msgid "Could not load the ordering map. Orders are disabled until it can be refreshed."
+msgstr "No se pudo cargar el mapa de pedidos. Los pedidos están deshabilitados hasta que se pueda actualizar."
+
+#: src/pages/users.tsx:58
 msgid "Could not load users. Please try again."
 msgstr "No se pudieron cargar los usuarios. Inténtalo de nuevo."
 
-#: src/pages/zone-map.tsx:213
-#: src/pages/zones.tsx:169
+#: src/pages/zone-map.tsx:272
+#: src/pages/zones.tsx:150
 msgid "Could not load zones or tables."
 msgstr "No se pudieron cargar las zonas o las mesas."
 
-#: src/pages/tables.tsx:145
+#: src/pages/tables.tsx:138
 msgid "Could not save table settings."
 msgstr "No se pudieron guardar las características de la mesa."
 
-#: src/pages/zone-map.tsx:97
+#: src/pages/zone-map.tsx:136
 msgid "Could not save the map. Your changes are kept. Save again, or discard and reload if the map or table assignments changed."
 msgstr "No se pudo guardar el plano. Se conservan tus cambios. Vuelve a guardar o descarta los cambios y recarga si han cambiado el plano o las mesas asignadas."
 
-#: src/components/products/create-product-dialog.tsx:143
+#: src/components/products/create-product-dialog.tsx:147
 msgid "Could not save the product. Please try again."
 msgstr "No se pudo guardar el producto. Inténtalo de nuevo."
 
-#: src/components/users/user-form.tsx:64
+#: src/components/users/user-form.tsx:66
 msgid "Could not save the user. Please try again."
 msgstr "No se pudo guardar el usuario. Inténtalo de nuevo."
 
-#: src/pages/zones.tsx:177
+#: src/pages/zones.tsx:158
 msgid "Could not save the zone. Please try again."
 msgstr "No se pudo guardar la zona. Inténtalo de nuevo."
 
-#: src/pages/zones.tsx:176
+#: src/pages/zones.tsx:157
 msgid "Could not save the zone. Review the current table options and try again."
 msgstr "No se pudo guardar la zona. Revisa las mesas disponibles e inténtalo de nuevo."
 
-#: src/pages/discounts.tsx:116
+#: src/components/ordering/table-order-panel.tsx:88
+msgid "Could not save this change. Reload the order before retrying to check whether it was saved."
+msgstr "No se pudo guardar este cambio. Recarga el pedido antes de volver a intentarlo para comprobar si se guardó."
+
+#: src/pages/discounts.tsx:115
 msgid "Could not save this discount. Check the amount and selected roles, then try again."
 msgstr "No se pudo guardar este descuento. Revisa el importe y los roles seleccionados e inténtalo de nuevo."
 
@@ -366,69 +453,74 @@ msgstr "No se pudo guardar la oferta. Revisa el precio y los productos seleccion
 msgid "Could not sign in. Please try again."
 msgstr "No se pudo iniciar sesión. Inténtalo de nuevo."
 
-#: src/components/store-layout.tsx:77
+#: src/components/store-layout.tsx:97
+#: src/components/store-layout.tsx:136
 msgid "Could not sign out. Please try again."
 msgstr "No se pudo cerrar la sesión. Inténtalo de nuevo."
 
-#: src/pages/categories.tsx:188
+#: src/pages/categories.tsx:182
 msgid "Could not update category. Please try again."
 msgstr "No se pudo actualizar la categoría. Inténtalo de nuevo."
 
-#: src/components/access/permission-list.tsx:62
+#: src/components/access/permission-list.tsx:53
 msgid "Could not update permission. Please try again."
 msgstr "No se pudo actualizar el permiso. Inténtalo de nuevo."
 
-#: src/components/access/role-list.tsx:81
+#: src/components/access/role-list.tsx:75
 msgid "Could not update role. Please try again."
 msgstr "No se pudo actualizar el rol. Inténtalo de nuevo."
 
-#: src/pages/categories.tsx:215
+#: src/pages/categories.tsx:209
 msgid "Could not update subcategory. Please try again."
 msgstr "No se pudo actualizar la subcategoría. Inténtalo de nuevo."
 
-#: src/pages/tables.tsx:128
+#: src/pages/tables.tsx:121
 msgid "Could not update the table count. Reload the tables and try again."
 msgstr "No se pudo actualizar el número de mesas. Recarga las mesas e inténtalo de nuevo."
 
-#: src/components/auth/require-auth.tsx:27
+#: src/components/auth/require-auth.tsx:22
 msgid "Could not verify your session."
 msgstr "No se pudo verificar tu sesión."
 
-#: src/components/products/create-product-dialog.tsx:135
+#: src/components/products/create-product-dialog.tsx:139
 msgid "Create a category on the Categories page before adding products."
 msgstr "Crea una categoría en la página Categorías antes de añadir productos."
 
-#: src/pages/discounts.tsx:98
+#: src/pages/discounts.tsx:97
 msgid "Create a role"
 msgstr "Crear un rol"
 
-#: src/pages/zone-map.tsx:216
+#: src/pages/ordering.tsx:122
+msgid "Create a zone and place its tables before taking orders."
+msgstr "Crea una zona y coloca sus mesas antes de tomar pedidos."
+
+#: src/pages/zone-map.tsx:275
 msgid "Create a zone before designing its map."
 msgstr "Crea una zona antes de diseñar su plano."
 
-#: src/pages/register.tsx:57
+#: src/pages/register.tsx:56
 msgid "Create account"
 msgstr "Crear cuenta"
 
-#: src/pages/register.tsx:44
+#: src/pages/register.tsx:43
 msgid "Create an account"
 msgstr "Crea una cuenta"
 
-#: src/pages/categories.tsx:110
+#: src/pages/categories.tsx:104
 msgid "Create categories and assign subcategories to them."
 msgstr "Crea categorías y asígnales subcategorías."
 
-#: src/pages/categories.tsx:117
-#: src/pages/categories.tsx:128
+#: src/pages/categories.tsx:111
+#: src/pages/categories.tsx:122
 msgid "Create category"
 msgstr "Crear categoría"
 
-#: src/pages/discounts.tsx:59
-#: src/pages/discounts.tsx:120
+#: src/pages/discounts.tsx:58
+#: src/pages/discounts.tsx:119
 msgid "Create discount"
 msgstr "Crear descuento"
 
-#: src/pages/discounts.tsx:165
+#: src/pages/discounts.tsx:159
 msgid "Create invoice-wide discounts and choose which roles can use them."
 msgstr "Crea descuentos para toda la factura y elige qué roles pueden usarlos."
 
@@ -437,113 +529,117 @@ msgstr "Crea descuentos para toda la factura y elige qué roles pueden usarlos."
 msgid "Create offer"
 msgstr "Crear oferta"
 
-#: src/pages/access.tsx:66
-#: src/pages/access.tsx:75
+#: src/pages/access.tsx:61
+#: src/pages/access.tsx:70
 msgid "Create permission"
 msgstr "Crear permiso"
 
-#: src/components/products/create-product-dialog.tsx:148
+#: src/components/products/create-product-dialog.tsx:152
 #: src/components/products/create-product-dialog.tsx:193
 #: src/components/products/create-product-dialog.tsx:198
 msgid "Create product"
 msgstr "Crear producto"
 
-#: src/pages/access.tsx:80
-#: src/pages/access.tsx:97
+#: src/pages/access.tsx:75
+#: src/pages/access.tsx:92
 msgid "Create role"
 msgstr "Crear rol"
 
-#: src/pages/categories.tsx:133
-#: src/pages/categories.tsx:157
+#: src/pages/categories.tsx:127
+#: src/pages/categories.tsx:151
 msgid "Create subcategory"
 msgstr "Crear subcategoría"
 
-#: src/pages/users.tsx:41
-#: src/pages/users.tsx:50
+#: src/pages/users.tsx:39
+#: src/pages/users.tsx:48
 msgid "Create user"
 msgstr "Crear usuario"
 
-#: src/pages/users.tsx:37
+#: src/pages/users.tsx:35
 msgid "Create users, change their email or password, and assign roles."
 msgstr "Crea usuarios, cambia su correo o contraseña y asígnales roles."
 
 #: src/pages/zones.tsx:52
-#: src/pages/zones.tsx:165
+#: src/pages/zones.tsx:146
 msgid "Create zone"
 msgstr "Crear zona"
 
-#: src/pages/access.tsx:62
+#: src/pages/access.tsx:57
 msgid "Create, edit and delete roles and permissions."
 msgstr "Crea, edita y elimina roles y permisos."
 
 #: src/components/products/products-table-columns.config.ts:12
-#: src/components/products/products-table-columns.tsx:227
-#: src/components/users/users-table.tsx:30
+#: src/components/products/products-table-columns.tsx:228
+#: src/components/users/users-table.tsx:31
 msgid "Created"
 msgstr "Creado"
 
-#: src/pages/register.tsx:57
+#: src/pages/register.tsx:56
 msgid "Creating account…"
 msgstr "Creando cuenta…"
 
-#: src/components/products/create-product-dialog.tsx:148
+#: src/components/products/create-product-dialog.tsx:152
 #: src/components/products/create-product-dialog.tsx:193
-#: src/components/products/products-table-columns.tsx:64
+#: src/components/products/products-table-columns.tsx:65
 msgid "Creating product…"
 msgstr "Creando producto…"
 
-#: src/components/access/permission-list.tsx:46
-#: src/components/access/role-list.tsx:52
+#: src/components/ordering/table-order-panel.tsx:117
+msgid "Current order"
+msgstr "Pedido actual"
+
+#: src/components/access/permission-list.tsx:37
+#: src/components/access/role-list.tsx:46
 msgid "Delete"
 msgstr "Eliminar"
 
 #. placeholder {0}: permission.name
-#: src/components/access/permission-list.tsx:43
+#: src/components/access/permission-list.tsx:34
 msgid "Delete permission {0}"
 msgstr "Eliminar permiso {0}"
 
 #. placeholder {0}: permission.name
-#: src/components/access/permission-list.tsx:45
+#: src/components/access/permission-list.tsx:36
 msgid "Delete permission {0}?"
 msgstr "¿Eliminar el permiso {0}?"
 
 #. placeholder {0}: role.name
-#: src/components/access/role-list.tsx:49
+#: src/components/access/role-list.tsx:43
 msgid "Delete role {0}"
 msgstr "Eliminar rol {0}"
 
 #. placeholder {0}: role.name
-#: src/components/access/role-list.tsx:51
+#: src/components/access/role-list.tsx:45
 msgid "Delete role {0}?"
 msgstr "¿Eliminar el rol {0}?"
 
-#: src/components/products/create-product-dialog.tsx:66
+#: src/components/products/create-product-dialog.tsx:70
 msgid "Description (optional)"
 msgstr "Descripción (opcional)"
 
-#: src/pages/zone-map.tsx:88
+#: src/pages/zone-map.tsx:127
 msgid "Discard changes"
 msgstr "Descartar cambios"
 
-#: src/pages/discounts.tsx:89
+#: src/pages/discounts.tsx:88
 #: src/pages/offers.tsx:108
 msgid "Discount (%)"
 msgstr "Descuento (%)"
 
-#: src/pages/discounts.tsx:89
+#: src/pages/discounts.tsx:88
 msgid "Discount amount (€)"
 msgstr "Importe del descuento (€)"
 
-#: src/pages/discounts.tsx:72
+#: src/pages/discounts.tsx:71
 msgid "Discount type"
 msgstr "Tipo de descuento"
 
-#: src/components/store-layout.tsx:30
-#: src/pages/discounts.tsx:164
+#: src/components/store-layout.tsx:34
+#: src/pages/discounts.tsx:158
 msgid "Discounts"
 msgstr "Descuentos"
 
-#: src/pages/discounts.tsx:168
+#: src/pages/discounts.tsx:162
 msgid "Discounts can be configured here, but applying them to invoices is not available yet."
 msgstr "Aquí puedes configurar descuentos, pero todavía no se pueden aplicar a las facturas."
 
@@ -551,7 +647,7 @@ msgstr "Aquí puedes configurar descuentos, pero todavía no se pueden aplicar a
 msgid "Don't have an account?"
 msgstr "¿No tienes una cuenta?"
 
-#: src/components/products/download-products-button.tsx:48
+#: src/components/products/download-products-button.tsx:49
 msgid "Download Excel"
 msgstr "Descargar Excel"
 
@@ -559,35 +655,35 @@ msgstr "Descargar Excel"
 msgid "Drag handles to reorder columns. Or focus a handle, press Space, then use the arrow keys."
 msgstr "Arrastra los controles para reordenar las columnas. O enfoca un control, pulsa Espacio y usa las flechas."
 
-#: src/pages/zone-map.tsx:171
+#: src/pages/zone-map.tsx:176
 msgid "Drag to move. Use arrow keys for 10-unit steps, Shift + arrow for 1. Swipe empty space to pan."
 msgstr "Arrastra para mover. Usa las flechas para avanzar 10 unidades y Mayús + flecha para avanzar 1. Desliza sobre un espacio vacío para desplazarte."
 
-#: src/components/access/permission-list.tsx:41
-#: src/components/access/role-list.tsx:47
-#: src/components/products/products-table-columns.tsx:245
-#: src/components/users/user-actions.tsx:41
-#: src/pages/categories.tsx:178
-#: src/pages/categories.tsx:205
-#: src/pages/discounts.tsx:204
-#: src/pages/offers.tsx:244
-#: src/pages/zones.tsx:197
+#: src/components/access/permission-list.tsx:32
+#: src/components/access/role-list.tsx:41
+#: src/components/products/products-table-columns.tsx:246
+#: src/components/users/user-actions.tsx:38
+#: src/pages/categories.tsx:172
+#: src/pages/categories.tsx:199
+#: src/pages/discounts.tsx:198
+#: src/pages/offers.tsx:240
+#: src/pages/zones.tsx:178
 msgid "Edit"
 msgstr "Editar"
 
 #. placeholder {0}: localizedName(offer.name, offer.nameEs, i18n.locale)
 #. placeholder {0}: zone.name
-#: src/pages/offers.tsx:243
-#: src/pages/zones.tsx:196
+#: src/pages/offers.tsx:239
+#: src/pages/zones.tsx:177
 msgid "Edit {0}"
 msgstr "Editar {0}"
 
 #. placeholder {0}: localizedName(discount.name, discount.nameEs, i18n.locale)
-#: src/pages/discounts.tsx:203
+#: src/pages/discounts.tsx:197
 msgid "Edit {0} discount"
 msgstr "Editar el descuento {0}"
 
-#: src/pages/discounts.tsx:59
+#: src/pages/discounts.tsx:58
 msgid "Edit discount"
 msgstr "Editar descuento"
 
@@ -596,7 +692,7 @@ msgid "Edit offer"
 msgstr "Editar oferta"
 
 #. placeholder {0}: permission.name
-#: src/components/access/permission-list.tsx:39
+#: src/components/access/permission-list.tsx:30
 msgid "Edit permission {0}"
 msgstr "Editar permiso {0}"
 
@@ -605,21 +701,21 @@ msgid "Edit product"
 msgstr "Editar producto"
 
 #. placeholder {0}: localizedName(row.original.name, row.original.nameEs, i18n.locale)
-#: src/components/products/products-table-columns.tsx:243
+#: src/components/products/products-table-columns.tsx:244
 msgid "Edit product {0}"
 msgstr "Editar producto {0}"
 
 #. placeholder {0}: role.name
-#: src/components/access/role-list.tsx:41
+#: src/components/access/role-list.tsx:35
 msgid "Edit role {0}"
 msgstr "Editar rol {0}"
 
-#: src/components/users/user-actions.tsx:46
+#: src/components/users/user-actions.tsx:43
 msgid "Edit user"
 msgstr "Editar usuario"
 
 #. placeholder {0}: user.email
-#: src/components/users/user-actions.tsx:40
+#: src/components/users/user-actions.tsx:37
 msgid "Edit user {0}"
 msgstr "Editar usuario {0}"
 
@@ -631,19 +727,24 @@ msgstr "Editar zona"
 msgid "Eligible products"
 msgstr "Productos elegibles"
 
-#: src/components/users/user-form.tsx:37
-#: src/components/users/users-table.tsx:27
+#: src/components/users/user-form.tsx:39
+#: src/components/users/users-table.tsx:28
 #: src/pages/login.tsx:55
-#: src/pages/register.tsx:52
+#: src/pages/register.tsx:51
 msgid "Email"
 msgstr "Correo electrónico"
+
+#: src/components/restaurant/zone-map-canvas.tsx:203
+#: src/pages/ordering.tsx:76
+msgid "Empty"
+msgstr "Vacía"
 
 #: src/lib/auth-schemas.ts:8
 #: src/lib/auth-schemas.ts:15
 msgid "Enter a valid email"
 msgstr "Introduce un correo electrónico válido"
 
-#: src/pages/products.tsx:92
+#: src/pages/products.tsx:77
 msgid "Enter a valid price range: the minimum cannot exceed the maximum."
 msgstr "Introduce un rango de precios válido: el mínimo no puede superar al máximo."
 
@@ -651,29 +752,21 @@ msgstr "Introduce un rango de precios válido: el mínimo no puede superar al m�
 msgid "Enter a whole number between 1 and the number of eligible products."
 msgstr "Introduce un número entero entre 1 y la cantidad de productos elegibles."
 
-#: src/pages/zone-map.tsx:44
+#: src/pages/zone-map.tsx:49
 msgid "Enter a whole-number size between {minimum} and {maximum}."
 msgstr "Introduce un tamaño entero entre {minimum} y {maximum}."
 
-#: src/components/restaurant/zone-map-canvas.tsx:395
-#: src/components/restaurant/zone-map-canvas.tsx:396
+#: src/components/restaurant/zone-map-canvas.tsx:448
+#: src/components/restaurant/zone-map-canvas.tsx:449
 msgid "Enter fullscreen"
 msgstr "Entrar en pantalla completa"
 
-#: src/components/restaurant/zone-map-canvas.tsx
-msgid "Browser fullscreen is unavailable. The map is expanded within this window."
-msgstr "La pantalla completa del navegador no está disponible. El plano se muestra ampliado dentro de esta ventana."
-
-#: src/components/restaurant/zone-map-canvas.tsx
-msgid "Could not exit browser fullscreen. Try again or press Escape."
-msgstr "No se pudo salir de la pantalla completa del navegador. Inténtalo de nuevo o pulsa Escape."
-
-#: src/pages/register.tsx:45
+#: src/pages/register.tsx:44
 msgid "Enter your details to get started"
 msgstr "Introduce tus datos para empezar"
 
-#: src/components/restaurant/zone-map-canvas.tsx:395
-#: src/components/restaurant/zone-map-canvas.tsx:396
+#: src/components/restaurant/zone-map-canvas.tsx:448
+#: src/components/restaurant/zone-map-canvas.tsx:449
 msgid "Exit fullscreen"
 msgstr "Salir de pantalla completa"
 
@@ -682,23 +775,23 @@ msgstr "Salir de pantalla completa"
 msgid "Filter"
 msgstr "Filtrar"
 
-#: src/components/products/products-table-columns.tsx:106
+#: src/components/products/products-table-columns.tsx:107
 msgid "Filter by category"
 msgstr "Filtrar por categoría"
 
-#: src/components/users/users-table.tsx:35
+#: src/components/users/users-table.tsx:36
 msgid "Filter by email"
 msgstr "Filtrar por correo electrónico"
 
-#: src/components/users/users-table.tsx:36
+#: src/components/users/users-table.tsx:37
 msgid "Filter by role"
 msgstr "Filtrar por rol"
 
-#: src/components/users/users-table.tsx:37
+#: src/components/users/users-table.tsx:38
 msgid "Filter by status"
 msgstr "Filtrar por estado"
 
-#: src/components/products/products-table-columns.tsx:163
+#: src/components/products/products-table-columns.tsx:164
 msgid "Filter by subcategory"
 msgstr "Filtrar por subcategoría"
 
@@ -711,8 +804,8 @@ msgstr "Filtros"
 msgid "Find products"
 msgstr "Buscar productos"
 
-#: src/pages/discounts.tsx:80
-#: src/pages/discounts.tsx:84
+#: src/pages/discounts.tsx:79
+#: src/pages/discounts.tsx:83
 msgid "Fixed amount"
 msgstr "Importe fijo"
 
@@ -720,20 +813,28 @@ msgstr "Importe fijo"
 msgid "Fixed price (€)"
 msgstr "Precio fijo (€)"
 
-#: src/pages/zones.tsx:163
+#: src/components/ordering/table-order-panel.tsx:140
+msgid "Full remaining balance"
+msgstr "Todo el saldo pendiente"
+
+#: src/pages/zones.tsx:144
 msgid "Group your restaurant tables into zones."
 msgstr "Agrupa las mesas de tu restaurante en zonas."
 
 #: src/pages/zones.tsx:72
-#: src/pages/zones.tsx:194
+#: src/pages/zones.tsx:175
 msgid "Has an outdoor area"
 msgstr "Tiene una zona al aire libre"
 
-#: src/pages/zone-map.tsx:128
+#: src/pages/zone-map.tsx:194
 msgid "Height"
 msgstr "Alto"
 
-#: src/pages/zones.tsx:194
+#: src/pages/invoices.tsx:23
+msgid "Historical table receipts keep the original items, prices and staff attribution, even after catalog changes."
+msgstr "Las facturas históricas conservan los artículos, precios y empleados originales, incluso después de modificar el catálogo."
+
+#: src/pages/zones.tsx:175
 msgid "Indoor only"
 msgstr "Solo interior"
 
@@ -741,9 +842,23 @@ msgstr "Solo interior"
 msgid "Invalid email or password"
 msgstr "Correo electrónico o contraseña incorrectos"
 
+#. placeholder {0}: invoice.id
+#: src/pages/invoices.tsx:32
+msgid "Invoice #{0}"
+msgstr "Factura n.º {0}"
+
+#: src/components/store-layout.tsx:29
+#: src/pages/invoices.tsx:22
+msgid "Invoices"
+msgstr "Facturas"
+
 #: src/components/language-switcher.tsx:19
 msgid "Language"
 msgstr "Idioma"
+
+#: src/pages/invoices.tsx:40
+msgid "Latest invoices"
+msgstr "Facturas más recientes"
 
 #: src/pages/offers.tsx:149
 msgid "Leave blank to require every selected product. Extra units of the same product do not count toward the minimum."
@@ -757,24 +872,32 @@ msgstr "Cargando"
 msgid "Loading allergens…"
 msgstr "Cargando alérgenos…"
 
-#: src/pages/categories.tsx:165
+#: src/pages/categories.tsx:159
 msgid "Loading categories…"
 msgstr "Cargando categorías…"
 
-#: src/pages/discounts.tsx:179
+#: src/pages/discounts.tsx:173
 msgid "Loading discounts and roles…"
 msgstr "Cargando descuentos y roles…"
 
-#: src/pages/zone-map.tsx:189
+#: src/pages/invoices.tsx:27
+msgid "Loading invoices…"
+msgstr "Cargando facturas…"
+
+#: src/pages/zone-map.tsx:244
 msgid "Loading map…"
 msgstr "Cargando plano…"
 
-#: src/pages/offers.tsx:222
+#: src/pages/offers.tsx:218
 msgid "Loading offers and products…"
 msgstr "Cargando ofertas y productos…"
 
-#: src/pages/access.tsx:87
-#: src/pages/access.tsx:106
+#: src/pages/ordering.tsx:54
+msgid "Loading ordering map…"
+msgstr "Cargando mapa de pedidos…"
+
+#: src/pages/access.tsx:82
+#: src/pages/access.tsx:101
 msgid "Loading permissions…"
 msgstr "Cargando permisos…"
 
@@ -782,75 +905,73 @@ msgstr "Cargando permisos…"
 msgid "Loading product options…"
 msgstr "Cargando opciones del producto…"
 
-#: src/pages/access.tsx:116
-#: src/pages/users.tsx:43
+#: src/components/ordering/table-order-panel.tsx:97
+msgid "Loading products…"
+msgstr "Cargando productos…"
+
+#: src/pages/access.tsx:111
+#: src/pages/users.tsx:41
 msgid "Loading roles…"
 msgstr "Cargando roles…"
 
-#: src/pages/tables.tsx:105
+#: src/pages/tables.tsx:98
 msgid "Loading tables…"
 msgstr "Cargando mesas…"
 
-#: src/pages/zone-map.tsx:215
-#: src/pages/zones.tsx:172
+#: src/pages/zone-map.tsx:274
+#: src/pages/zones.tsx:153
 msgid "Loading zones…"
 msgstr "Cargando zonas…"
 
-#: src/pages/categories.tsx:109
+#: src/pages/ordering.tsx:106
+msgid "Loading…"
+msgstr "Cargando…"
+
+#: src/pages/categories.tsx:103
 msgid "Manage categories"
 msgstr "Gestionar categorías"
 
-#: src/pages/zone-map.tsx:137
+#: src/pages/zone-map.tsx:142
 msgid "Map height"
 msgstr "Alto del mapa"
 
-#: src/pages/zone-map.tsx:90
+#: src/pages/zone-map.tsx:129
 msgid "Map saved."
 msgstr "Plano guardado."
 
-#: src/pages/zone-map.tsx:136
+#: src/pages/zone-map.tsx:141
 msgid "Map size"
 msgstr "Tamaño del mapa"
 
-#. placeholder {0}: size.width
-#. placeholder {1}: size.height
-#: src/pages/zone-map.tsx:183
-msgid "Map size: {0} × {1}. Zoom and swipe to explore; tables stay touch-friendly."
-msgstr "Tamaño del mapa: {0} × {1}. Amplía y desliza para explorar; las mesas mantienen un tamaño adecuado para la interacción táctil."
-
-#: src/pages/zone-map.tsx:100
+#: src/pages/zone-map.tsx:139
 msgid "Map tools"
 msgstr "Herramientas del plano"
 
-#: src/pages/zone-map.tsx:137
+#: src/pages/zone-map.tsx:142
 msgid "Map width"
 msgstr "Ancho del mapa"
 
-#: src/components/restaurant/zone-map-canvas.tsx:201
-msgid "Map zoom"
-msgstr "Zoom del plano"
-
-#: src/components/products/products-table-columns.tsx:216
+#: src/components/products/products-table-columns.tsx:217
 #: src/components/products/products-table-filters.config.ts:52
 msgid "Max"
 msgstr "Máx."
 
-#: src/components/products/products-table-columns.tsx:217
+#: src/components/products/products-table-columns.tsx:218
 msgid "Maximum price"
 msgstr "Precio máximo"
 
 #: src/pages/offers.tsx:99
 #: src/pages/offers.tsx:102
-#: src/pages/offers.tsx:235
+#: src/pages/offers.tsx:231
 msgid "Menu"
 msgstr "Menú"
 
-#: src/components/store-layout.tsx:29
-#: src/pages/offers.tsx:210
+#: src/components/store-layout.tsx:33
+#: src/pages/offers.tsx:206
 msgid "Menus and promotions"
 msgstr "Menús y promociones"
 
-#: src/components/products/products-table-columns.tsx:206
+#: src/components/products/products-table-columns.tsx:207
 #: src/components/products/products-table-filters.config.ts:51
 msgid "Min"
 msgstr "Mín."
@@ -859,44 +980,48 @@ msgstr "Mín."
 msgid "Minimum different products (optional)"
 msgstr "Mínimo de productos distintos (opcional)"
 
-#: src/components/products/products-table-columns.tsx:207
+#: src/components/products/products-table-columns.tsx:208
 msgid "Minimum price"
 msgstr "Precio mínimo"
 
 #: src/components/products/products-table-columns.config.ts:7
-#: src/components/products/products-table-columns.tsx:59
+#: src/components/products/products-table-columns.tsx:60
 msgid "Name"
 msgstr "Nombre"
 
-#: src/components/products/create-product-dialog.tsx:54
-#: src/pages/discounts.tsx:64
+#: src/components/products/create-product-dialog.tsx:58
+#: src/pages/discounts.tsx:63
 #: src/pages/offers.tsx:81
 msgid "Name (English)"
 msgstr "Nombre (inglés)"
 
-#: src/components/products/create-product-dialog.tsx:58
-#: src/pages/discounts.tsx:68
+#: src/components/products/create-product-dialog.tsx:62
+#: src/pages/discounts.tsx:67
 #: src/pages/offers.tsx:85
 msgid "Name (Spanish)"
 msgstr "Nombre (español)"
 
-#: src/components/products/products-table-columns.tsx:76
+#: src/components/products/products-table-columns.tsx:77
 msgid "Name, SKU or description"
 msgstr "Nombre, SKU o descripción"
 
-#: src/components/users/user-form.tsx:42
+#: src/components/users/user-form.tsx:44
 msgid "New password (optional)"
 msgstr "Nueva contraseña (opcional)"
+
+#: src/pages/ordering.tsx:119
+msgid "No active staff members are available."
+msgstr "No hay empleados activos disponibles."
 
 #: src/pages/allergens.tsx:42
 msgid "No allergens found."
 msgstr "No se encontraron alérgenos."
 
-#: src/pages/categories.tsx:166
+#: src/pages/categories.tsx:160
 msgid "No categories yet."
 msgstr "Todavía no hay categorías."
 
-#: src/pages/discounts.tsx:185
+#: src/pages/discounts.tsx:179
 msgid "No discounts yet."
 msgstr "Aún no hay descuentos."
 
@@ -904,69 +1029,90 @@ msgstr "Aún no hay descuentos."
 msgid "No eligible tables available."
 msgstr "No hay mesas disponibles para esta zona."
 
-#: src/pages/zone-map.tsx:65
+#: src/pages/zone-map.tsx:104
 msgid "No free space. Move or remove an item before adding another."
 msgstr "No hay espacio libre. Mueve o retira un elemento antes de añadir otro."
+
+#: src/pages/invoices.tsx:28
+msgid "No invoices found."
+msgstr "No se encontraron facturas."
 
 #: src/pages/offers.tsx:129
 msgid "No matching products."
 msgstr "No se encontraron productos."
 
-#: src/pages/offers.tsx:228
+#: src/pages/offers.tsx:224
 msgid "No offers yet."
 msgstr "Aún no hay ofertas."
 
-#: src/components/access/role-list.tsx:58
+#: src/components/ordering/table-order-panel.tsx:118
+msgid "No orders yet. Adding the first product opens this table."
+msgstr "Todavía no hay pedidos. Añadir el primer producto abre esta mesa."
+
+#: src/components/access/role-list.tsx:52
 msgid "No permissions assigned."
 msgstr "Sin permisos asignados."
 
-#: src/pages/access.tsx:90
-#: src/pages/access.tsx:107
+#: src/pages/access.tsx:85
+#: src/pages/access.tsx:102
 msgid "No permissions yet."
 msgstr "Todavía no hay permisos."
 
-#: src/components/products/products-table.tsx:103
+#: src/pages/ordering.tsx:124
+msgid "No primary zone is configured. Choose a zone to start."
+msgstr "No hay una zona principal configurada. Elige una zona para empezar."
+
+#: src/components/ordering/table-order-panel.tsx:97
+#: src/components/products/products-table.tsx:105
 msgid "No products found."
 msgstr "No se encontraron productos."
 
-#: src/pages/discounts.tsx:98
+#: src/pages/discounts.tsx:97
 msgid "No roles exist yet."
 msgstr "Aún no hay roles."
 
-#: src/pages/access.tsx:122
+#: src/pages/access.tsx:117
 msgid "No roles yet."
 msgstr "Todavía no hay roles."
 
-#: src/pages/categories.tsx:224
+#: src/pages/categories.tsx:218
 msgid "No subcategories yet."
 msgstr "Todavía no hay subcategorías."
 
-#: src/pages/zones.tsx:200
+#: src/pages/zones.tsx:181
 msgid "No tables assigned."
 msgstr "No hay mesas asignadas."
 
-#: src/pages/tables.tsx:141
+#: src/pages/tables.tsx:134
 msgid "No tables configured yet."
 msgstr "Todavía no hay mesas configuradas."
 
-#: src/components/users/users-table.tsx:139
+#: src/pages/ordering.tsx:74
+msgid "No tables placed in this zone. Configure its zone map first."
+msgstr "No hay mesas colocadas en esta zona. Configura primero su mapa."
+
+#: src/components/users/users-table.tsx:140
 msgid "No users found."
 msgstr "No se encontraron usuarios."
 
-#: src/components/users/users-table.tsx:139
+#: src/components/users/users-table.tsx:140
 msgid "No users yet."
 msgstr "Todavía no hay usuarios."
 
-#: src/pages/zones.tsx:185
+#: src/pages/zones.tsx:166
 msgid "No zones configured yet."
 msgstr "Todavía no hay zonas configuradas."
 
-#: src/components/products/create-product-dialog.tsx:97
-#: src/components/products/create-product-dialog.tsx:100
+#: src/components/products/create-product-dialog.tsx:101
+#: src/components/products/create-product-dialog.tsx:104
 msgid "None"
 msgstr "Ninguna"
 
-#: src/pages/tables.tsx:112
+#: src/components/ordering/table-order-panel.tsx:145
+msgid "Number of people"
+msgstr "Número de personas"
+
+#: src/pages/tables.tsx:105
 msgid "Number of tables"
 msgstr "Número de mesas"
 
@@ -974,25 +1120,56 @@ msgstr "Número de mesas"
 msgid "Offer type"
 msgstr "Tipo de oferta"
 
-#: src/pages/zone-map.tsx:103
+#: src/pages/invoices.tsx:42
+msgid "Older invoices"
+msgstr "Facturas anteriores"
+
+#: src/pages/zone-map.tsx:151
 msgid "Only tables assigned to this zone are available."
 msgstr "Solo están disponibles las mesas asignadas a esta zona."
 
-#: src/components/restaurant/zone-map-canvas.tsx:24
-#: src/components/restaurant/zone-map-canvas.tsx:94
-#: src/pages/zone-map.tsx:161
+#: src/components/restaurant/zone-map-canvas.tsx:203
+#: src/pages/ordering.tsx:77
+msgid "Open"
+msgstr "Abierta"
+
+#: src/components/store-layout.tsx:55
+msgid "Open navigation"
+msgstr "Abrir navegación"
+
+#: src/components/ordering/order-receipt.tsx:23
+msgid "Opened"
+msgstr "Apertura"
+
+#: src/components/ordering/order-receipt.tsx:47
+#: src/components/ordering/table-order-panel.tsx:169
+msgid "Other"
+msgstr "Otro"
+
+#: src/components/restaurant/zone-map-canvas.tsx:209
+#: src/components/restaurant/zone-map-canvas.tsx:316
+#: src/pages/zone-map.tsx:186
 #: src/pages/zones.tsx:20
 msgid "Outdoor"
 msgstr "Exterior"
 
 #. placeholder {0}: table.number
-#: src/pages/tables.tsx:46
+#: src/pages/tables.tsx:51
 msgid "Outside for table {0}"
 msgstr "Mesa {0} en el exterior"
 
-#: src/components/users/user-form.tsx:42
+#: src/components/ordering/order-receipt.tsx:24
+msgid "Paid"
+msgstr "Pago"
+
+#: src/components/restaurant/zone-map-canvas.tsx:203
+#: src/pages/ordering.tsx:78
+msgid "Partially paid"
+msgstr "Pagada parcialmente"
+
+#: src/components/users/user-form.tsx:44
 #: src/pages/login.tsx:56
-#: src/pages/register.tsx:53
+#: src/pages/register.tsx:52
 msgid "Password"
 msgstr "Contraseña"
 
@@ -1008,20 +1185,40 @@ msgstr "La contraseña debe tener al menos 8 caracteres"
 msgid "Passwords do not match"
 msgstr "Las contraseñas no coinciden"
 
-#: src/pages/discounts.tsx:80
-#: src/pages/discounts.tsx:83
+#: src/components/ordering/table-order-panel.tsx:133
+msgid "Payment"
+msgstr "Pago"
+
+#: src/components/ordering/table-order-panel.tsx:171
+msgid "Payment amount"
+msgstr "Importe del pago"
+
+#: src/components/ordering/table-order-panel.tsx:164
+msgid "Payment method"
+msgstr "Método de pago"
+
+#: src/components/ordering/table-order-panel.tsx:44
+msgid "Payment recorded."
+msgstr "Pago registrado."
+
+#: src/components/ordering/order-receipt.tsx:45
+msgid "Payments"
+msgstr "Pagos"
+
+#: src/pages/discounts.tsx:79
+#: src/pages/discounts.tsx:82
 msgid "Percentage"
 msgstr "Porcentaje"
 
-#: src/components/access/permission-list.tsx:52
-#: src/pages/access.tsx:69
+#: src/components/access/permission-list.tsx:43
+#: src/pages/access.tsx:64
 msgid "Permission name"
 msgstr "Nombre del permiso"
 
 #: src/components/access/permission-multiselect.tsx:22
-#: src/components/access/role-list.tsx:67
-#: src/pages/access.tsx:86
-#: src/pages/access.tsx:104
+#: src/components/access/role-list.tsx:61
+#: src/pages/access.tsx:81
+#: src/pages/access.tsx:99
 msgid "Permissions"
 msgstr "Permisos"
 
@@ -1034,31 +1231,36 @@ msgid "Pinned columns cannot be hidden or moved."
 msgstr "Las columnas fijadas no se pueden ocultar ni mover."
 
 #. placeholder {0}: table.number
-#: src/pages/zone-map.tsx:108
+#: src/pages/zone-map.tsx:156
 msgid "Place table {0}"
 msgstr "Colocar mesa {0}"
 
-#: src/components/products/download-products-button.tsx:48
+#: src/components/products/download-products-button.tsx:49
 msgid "Preparing Excel…"
 msgstr "Preparando Excel…"
 
-#: src/pages/zone-map.tsx:83
+#: src/pages/zone-map.tsx:122
 msgid "Preview table selection"
 msgstr "Vista previa de selección de mesas"
 
-#: src/components/products/create-product-dialog.tsx:110
+#: src/components/products/create-product-dialog.tsx:114
 #: src/components/products/products-table-columns.config.ts:11
-#: src/components/products/products-table-columns.tsx:187
+#: src/components/products/products-table-columns.tsx:188
 #: src/components/products/products-table-filters.config.ts:49
 msgid "Price"
 msgstr "Precio"
 
-#: src/components/products/products-table.tsx:109
+#: src/components/ordering/table-order-panel.tsx:38
+msgid "Product added."
+msgstr "Producto añadido."
+
+#: src/components/products/products-table.tsx:111
 msgid "Product filters"
 msgstr "Filtros de productos"
 
-#: src/components/store-layout.tsx:26
-#: src/pages/products.tsx:80
+#: src/components/ordering/table-order-panel.tsx:91
+#: src/components/store-layout.tsx:30
+#: src/pages/products.tsx:65
 msgid "Products"
 msgstr "Productos"
 
@@ -1072,7 +1274,7 @@ msgstr "Subtotal de productos"
 
 #: src/pages/offers.tsx:99
 #: src/pages/offers.tsx:103
-#: src/pages/offers.tsx:236
+#: src/pages/offers.tsx:232
 msgid "Promotion"
 msgstr "Promoción"
 
@@ -1080,27 +1282,35 @@ msgstr "Promoción"
 msgid "Qualifies with any {threshold} different products from the selected list."
 msgstr "Válida con cualquier combinación de {threshold} productos distintos de la lista seleccionada."
 
-#: src/pages/zone-map.tsx:186
+#: src/components/ordering/table-order-panel.tsx:134
+msgid "Record a completed payment. This does not charge a card."
+msgstr "Registra un pago ya realizado. Esto no efectúa un cargo en una tarjeta."
+
+#: src/pages/zone-map.tsx:241
 msgid "Reload map"
 msgstr "Recargar plano"
 
-#: src/pages/tables.tsx:133
+#: src/pages/tables.tsx:126
 msgid "Reload tables"
 msgstr "Recargar mesas"
+
+#: src/components/ordering/order-receipt.tsx:42
+msgid "Remaining"
+msgstr "Pendiente"
 
 #: src/components/table/components/table-filters.tsx:91
 msgid "Remove filter: {label}"
 msgstr "Quitar filtro: {label}"
 
-#: src/pages/zone-map.tsx:147
+#: src/pages/zone-map.tsx:218
 msgid "Remove from map"
 msgstr "Retirar del plano"
 
-#: src/pages/tables.tsx:122
+#: src/pages/tables.tsx:115
 msgid "Remove tables"
 msgstr "Eliminar mesas"
 
-#: src/pages/tables.tsx:144
+#: src/pages/tables.tsx:137
 msgid "Remove this table from its zone or enable the zone’s outdoor area before marking the table as outdoor."
 msgstr "Retira esta mesa de su zona o activa el área al aire libre de la zona antes de marcar la mesa como exterior."
 
@@ -1112,7 +1322,7 @@ msgstr "Quitar productos no disponibles"
 msgid "Remove unavailable products before saving."
 msgstr "Quita los productos no disponibles antes de guardar."
 
-#: src/pages/zone-map.tsx:148
+#: src/pages/zone-map.tsx:219
 msgid "Removing a table here does not delete it or change its zone."
 msgstr "Retirar una mesa del plano no la elimina ni cambia su zona."
 
@@ -1124,62 +1334,62 @@ msgstr "Reordenar {label}"
 msgid "Required"
 msgstr "Obligatoria"
 
-#: src/components/restaurant/zone-map-canvas.tsx:208
-msgid "Reset zoom"
-msgstr "Restablecer zoom"
-
-#: src/components/restaurant/zone-map-canvas.tsx:141
+#: src/components/restaurant/zone-map-canvas.tsx:323
 msgid "Resize {label}"
 msgstr "Cambiar tamaño de {label}"
 
-#: src/components/users/user-form.tsx:48
-#: src/components/users/users-table.tsx:28
+#: src/components/ordering/table-order-panel.tsx:172
+msgid "Review payment"
+msgstr "Revisar pago"
+
+#: src/components/users/user-form.tsx:50
+#: src/components/users/users-table.tsx:29
 msgid "Role"
 msgstr "Rol"
 
-#: src/components/access/role-list.tsx:64
-#: src/pages/access.tsx:83
+#: src/components/access/role-list.tsx:58
+#: src/pages/access.tsx:78
 msgid "Role name"
 msgstr "Nombre del rol"
 
-#: src/pages/access.tsx:114
+#: src/pages/access.tsx:109
 msgid "Roles"
 msgstr "Roles"
 
-#: src/pages/discounts.tsx:95
+#: src/pages/discounts.tsx:94
 msgid "Roles allowed to use this discount"
 msgstr "Roles que pueden usar este descuento"
 
-#: src/components/store-layout.tsx:34
-#: src/pages/access.tsx:61
+#: src/components/store-layout.tsx:39
+#: src/pages/access.tsx:56
 msgid "Roles and permissions"
 msgstr "Roles y permisos"
 
-#: src/pages/zone-map.tsx:118
+#: src/pages/zone-map.tsx:166
 msgid "Room features"
 msgstr "Elementos del local"
 
-#: src/pages/zone-map.tsx:143
+#: src/pages/zone-map.tsx:214
 msgid "Rotate"
 msgstr "Girar"
 
-#: src/components/access/permission-list.tsx:54
-#: src/components/access/role-list.tsx:72
-#: src/components/products/create-product-dialog.tsx:148
-#: src/components/users/user-actions.tsx:48
-#: src/pages/categories.tsx:190
-#: src/pages/categories.tsx:217
-#: src/pages/discounts.tsx:120
+#: src/components/access/permission-list.tsx:45
+#: src/components/access/role-list.tsx:66
+#: src/components/products/create-product-dialog.tsx:152
+#: src/components/users/user-actions.tsx:45
+#: src/pages/categories.tsx:184
+#: src/pages/categories.tsx:211
+#: src/pages/discounts.tsx:119
 #: src/pages/offers.tsx:168
 msgid "Save"
 msgstr "Guardar"
 
-#: src/pages/zone-map.tsx:91
+#: src/pages/zone-map.tsx:130
 msgid "Save map"
 msgstr "Guardar plano"
 
 #. placeholder {0}: table.number
-#: src/pages/tables.tsx:53
+#: src/pages/tables.tsx:58
 msgid "Save table {0}"
 msgstr "Guardar mesa {0}"
 
@@ -1187,11 +1397,11 @@ msgstr "Guardar mesa {0}"
 msgid "Save zone"
 msgstr "Guardar zona"
 
-#: src/pages/discounts.tsx:183
+#: src/pages/discounts.tsx:177
 msgid "Saved discounts"
 msgstr "Descuentos guardados"
 
-#: src/pages/offers.tsx:226
+#: src/pages/offers.tsx:222
 msgid "Saved offers"
 msgstr "Ofertas guardadas"
 
@@ -1199,10 +1409,10 @@ msgstr "Ofertas guardadas"
 msgid "Saving this zone as the base will replace {currentBaseName}."
 msgstr "Al guardar esta zona como base, sustituirá a {currentBaseName}."
 
-#: src/pages/zone-map.tsx:91
-#: src/components/products/create-product-dialog.tsx:148
-#: src/pages/discounts.tsx:120
+#: src/components/products/create-product-dialog.tsx:152
+#: src/pages/discounts.tsx:119
 #: src/pages/offers.tsx:168
+#: src/pages/zone-map.tsx:130
 msgid "Saving…"
 msgstr "Guardando…"
 
@@ -1210,32 +1420,45 @@ msgstr "Guardando…"
 msgid "Search"
 msgstr "Buscar"
 
-#: src/components/products/products-table-columns.tsx:77
+#: src/components/ordering/table-order-panel.tsx:92
+#: src/components/products/products-table-columns.tsx:78
 msgid "Search products"
 msgstr "Buscar productos"
 
-#: src/pages/zone-map.tsx:160
+#: src/pages/zone-map.tsx:185
 msgid "Seats"
 msgstr "Plazas"
 
-#: src/components/products/create-product-dialog.tsx:81
-#: src/pages/categories.tsx:141
+#: src/components/products/create-product-dialog.tsx:85
+#: src/pages/categories.tsx:135
 msgid "Select a category"
 msgstr "Selecciona una categoría"
 
-#: src/components/users/user-form.tsx:51
+#: src/components/users/user-form.tsx:53
 msgid "Select a role"
 msgstr "Selecciona un rol"
 
-#: src/components/products/create-product-dialog.tsx:119
+#: src/pages/ordering.tsx:116
+msgid "Select a staff member"
+msgstr "Selecciona un empleado"
+
+#: src/pages/ordering.tsx:100
+msgid "Select a table, take orders and record payments."
+msgstr "Selecciona una mesa, toma pedidos y registra pagos."
+
+#: src/pages/ordering.tsx:127
+msgid "Select a zone"
+msgstr "Selecciona una zona"
+
+#: src/components/products/create-product-dialog.tsx:123
 msgid "Select allergens"
 msgstr "Seleccionar alérgenos"
 
-#: src/pages/zone-map.tsx:163
+#: src/pages/zone-map.tsx:178
 msgid "Select an item and drag its bottom-right handle to resize. Arrow keys on the handle change its size."
 msgstr "Selecciona un elemento y arrastra el control de la esquina inferior derecha para cambiar su tamaño. Las flechas sobre el control también cambian el tamaño."
 
-#: src/pages/discounts.tsx:112
+#: src/pages/discounts.tsx:111
 msgid "Select at least one role."
 msgstr "Selecciona al menos un rol."
 
@@ -1247,17 +1470,25 @@ msgstr "Selecciona permisos"
 msgid "Select tables"
 msgstr "Seleccionar mesas"
 
+#: src/pages/ordering.tsx:113
+msgid "Select yourself each time you enter this page. Each product addition records this staff member; your login does not change."
+msgstr "Selecciona tu usuario cada vez que entres en esta página. Cada producto añadido registra este empleado; tu sesión no cambia."
+
+#: src/components/ordering/table-order-panel.tsx:142
+msgid "Selected items"
+msgstr "Artículos seleccionados"
+
 #. placeholder {0}: selected.size
 #: src/pages/offers.tsx:131
 msgid "Selected products: {0} of 100"
 msgstr "Productos seleccionados: {0} de 100"
 
-#: src/pages/zone-map.tsx:158
+#: src/pages/zone-map.tsx:183
 msgid "Selected table {selectedTable}"
 msgstr "Mesa seleccionada: {selectedTable}"
 
 #: src/pages/login.tsx:70
-#: src/pages/register.tsx:48
+#: src/pages/register.tsx:47
 msgid "Sign in"
 msgstr "Iniciar sesión"
 
@@ -1265,7 +1496,8 @@ msgstr "Iniciar sesión"
 msgid "Sign in to your account"
 msgstr "Inicia sesión en tu cuenta"
 
-#: src/components/store-layout.tsx:73
+#: src/components/store-layout.tsx:93
+#: src/components/store-layout.tsx:132
 msgid "Sign out"
 msgstr "Cerrar sesión"
 
@@ -1277,9 +1509,9 @@ msgstr "Regístrate"
 msgid "Signing in…"
 msgstr "Iniciando sesión…"
 
-#: src/components/products/create-product-dialog.tsx:62
+#: src/components/products/create-product-dialog.tsx:66
 #: src/components/products/products-table-columns.config.ts:8
-#: src/components/products/products-table-columns.tsx:85
+#: src/components/products/products-table-columns.tsx:86
 msgid "SKU"
 msgstr "SKU"
 
@@ -1291,70 +1523,113 @@ msgstr "Ordenar ascendente"
 msgid "Sort descending"
 msgstr "Ordenar descendente"
 
-#: src/components/users/users-table.tsx:29
+#: src/components/ordering/table-order-panel.tsx:141
+msgid "Split equally"
+msgstr "Dividir en partes iguales"
+
+#: src/components/ordering/table-order-panel.tsx:135
+msgid "Split payment"
+msgstr "Dividir pago"
+
+#: src/pages/ordering.tsx:114
+msgid "Staff member"
+msgstr "Empleado"
+
+#: src/pages/ordering.tsx:120
+msgid "Start service"
+msgstr "Empezar servicio"
+
+#: src/components/users/users-table.tsx:30
 msgid "Status"
 msgstr "Estado"
 
-#: src/components/store-layout.tsx:44
-#: src/components/store-layout.tsx:46
+#: src/components/store-layout.tsx:50
+#: src/components/store-layout.tsx:67
+#: src/components/store-layout.tsx:74
+#: src/components/store-layout.tsx:105
 msgid "Store"
 msgstr "Tienda"
 
 #: src/components/products/products-table-columns.config.ts:10
-#: src/components/products/products-table-columns.tsx:133
+#: src/components/products/products-table-columns.tsx:134
 #: src/components/products/products-table-filters.config.ts:36
 msgid "Subcategory"
 msgstr "Subcategoría"
 
-#: src/components/products/create-product-dialog.tsx:91
+#: src/components/products/create-product-dialog.tsx:95
 msgid "Subcategory (optional)"
 msgstr "Subcategoría (opcional)"
 
-#: src/pages/categories.tsx:149
-#: src/pages/categories.tsx:209
+#: src/pages/categories.tsx:143
+#: src/pages/categories.tsx:203
 msgid "Subcategory name (English)"
 msgstr "Nombre de subcategoría (inglés)"
 
-#: src/pages/categories.tsx:151
-#: src/pages/categories.tsx:212
+#: src/pages/categories.tsx:145
+#: src/pages/categories.tsx:206
 msgid "Subcategory name (Spanish)"
 msgstr "Nombre de subcategoría (español)"
 
-#: src/pages/zone-map.tsx:170
+#: src/pages/zone-map.tsx:175
 msgid "Swipe to explore or tap a table to select it."
 msgstr "Desliza para explorar o toca una mesa para seleccionarla."
 
-#: src/pages/zone-map.tsx:125
+#. placeholder {0}: current.tableNumber
 #. placeholder {0}: table.number
-#: src/pages/tables.tsx:31
+#: src/pages/tables.tsx:32
+#: src/pages/zone-map.tsx:191
 msgid "Table {0}"
 msgstr "Mesa {0}"
 
+#. placeholder {0}: receipt.tableNumber
+#. placeholder {1}: receipt.id
+#: src/pages/ordering.tsx:60
+msgid "Table {0} paid and closed. Invoice #{1} saved."
+msgstr "Mesa {0} pagada y cerrada. Factura n.º {1} guardada."
+
 #. placeholder {0}: table.number
 #. placeholder {1}: table.capacity
-#: src/components/restaurant/zone-map-canvas.tsx:22
+#: src/components/restaurant/zone-map-canvas.tsx:207
 msgid "Table {0}, {1} seats"
 msgstr "Mesa {0}, {1} plazas"
 
+#: src/components/ordering/table-order-panel.tsx:78
 #: src/pages/zones.tsx:19
 msgid "Table {number}"
 msgstr "Mesa {number}"
 
-#: src/pages/tables.tsx:108
+#: src/pages/tables.tsx:101
 msgid "Table count"
 msgstr "Número de mesas"
 
-#: src/pages/tables.tsx:139
+#: src/components/restaurant/zone-map-canvas.tsx:458
+msgid "Table order"
+msgstr "Pedido de la mesa"
+
+#: src/components/store-layout.tsx:28
+#: src/pages/ordering.tsx:99
+msgid "Table ordering"
+msgstr "Pedidos por mesa"
+
+#: src/pages/tables.tsx:132
 msgid "Table settings"
 msgstr "Características de las mesas"
 
-#: src/components/store-layout.tsx:31
-#: src/pages/tables.tsx:97
+#: src/pages/ordering.tsx:75
+msgid "Table states"
+msgstr "Estados de las mesas"
+
+#: src/pages/ordering.tsx:80
+msgid "Table states refresh every 5 seconds. Fully paid tables close automatically."
+msgstr "Los estados se actualizan cada 5 segundos. Las mesas completamente pagadas se cierran automáticamente."
+
+#: src/components/store-layout.tsx:35
+#: src/pages/tables.tsx:90
 #: src/pages/zones.tsx:86
 msgid "Tables"
 msgstr "Mesas"
 
-#: src/pages/tables.tsx:121
+#: src/pages/tables.tsx:114
 msgid "Tables above the new count will be permanently removed."
 msgstr "Las mesas por encima del nuevo número se eliminarán permanentemente."
 
@@ -1362,9 +1637,14 @@ msgstr "Las mesas por encima del nuevo número se eliminarán permanentemente."
 msgid "Tables in another zone are not shown. Turning off the outdoor area clears outdoor selections."
 msgstr "No se muestran las mesas de otras zonas. Al desactivar el área al aire libre, se desmarcan las mesas exteriores."
 
-#: src/pages/zone-map.tsx:50
+#: src/pages/zone-map.tsx:89
 msgid "Tables must not overlap."
 msgstr "Las mesas no pueden superponerse."
+
+#. placeholder {0}: staff.email
+#: src/components/ordering/table-order-panel.tsx:81
+msgid "Taking orders as {0}"
+msgstr "Tomando pedidos como {0}"
 
 #: src/pages/allergens.tsx:22
 msgid "The 14 food allergen categories listed by the European Union."
@@ -1374,28 +1654,32 @@ msgstr "Las 14 categorías de alérgenos alimentarios enumeradas por la Unión E
 msgid "The bundle includes one of each selected product."
 msgstr "El paquete incluye una unidad de cada producto seleccionado."
 
+#: src/components/ordering/table-order-panel.tsx:85
+msgid "The table changed. Review the refreshed order before trying again."
+msgstr "La mesa ha cambiado. Revisa el pedido actualizado antes de volver a intentarlo."
+
 #: src/pages/login.tsx:65
 msgid "This account is blocked. Contact an administrator."
 msgstr "Esta cuenta está bloqueada. Contacta con un administrador."
 
-#: src/pages/categories.tsx:126
+#: src/pages/categories.tsx:120
 msgid "This category already exists."
 msgstr "Esta categoría ya existe."
 
-#: src/pages/discounts.tsx:115
+#: src/pages/discounts.tsx:114
 msgid "This discount applies to the invoice total, regardless of purchased products."
 msgstr "Este descuento se aplica al total de la factura, independientemente de los productos comprados."
 
-#: src/pages/access.tsx:73
+#: src/pages/access.tsx:68
 msgid "This permission already exists."
 msgstr "Este permiso ya existe."
 
-#: src/components/access/permission-list.tsx:61
+#: src/components/access/permission-list.tsx:52
 msgid "This permission is protected, already exists, or is still assigned to a role."
 msgstr "Este permiso está protegido, ya existe o sigue asignado a un rol."
 
-#: src/components/products/archive-product-dialog.tsx:40
-#: src/components/products/create-product-dialog.tsx:142
+#: src/components/products/archive-product-dialog.tsx:38
+#: src/components/products/create-product-dialog.tsx:146
 msgid "This product no longer exists."
 msgstr "Este producto ya no existe."
 
@@ -1403,52 +1687,72 @@ msgstr "Este producto ya no existe."
 msgid "This reference does not indicate which allergens a product contains."
 msgstr "Esta referencia no indica qué alérgenos contiene un producto."
 
-#: src/pages/access.tsx:95
+#: src/pages/access.tsx:90
 msgid "This role already exists."
 msgstr "Este rol ya existe."
 
-#: src/components/access/role-list.tsx:80
+#: src/components/access/role-list.tsx:74
 msgid "This role is protected, already exists, or is assigned to users."
 msgstr "Este rol está protegido, ya existe o está asignado a usuarios."
 
-#: src/pages/categories.tsx:155
+#: src/components/ordering/table-order-panel.tsx:87
+msgid "This selection is no longer valid. Check the staff member, split method and quantities."
+msgstr "Esta selección ya no es válida. Comprueba el empleado, el tipo de división y las cantidades."
+
+#: src/pages/categories.tsx:149
 msgid "This subcategory already exists in the selected category."
 msgstr "Esta subcategoría ya existe en la categoría seleccionada."
 
-#: src/pages/zone-map.tsx:214
-#: src/components/auth/require-auth.tsx:29
+#: src/components/ordering/order-receipt.tsx:40
+msgid "Total"
+msgstr "Total"
+
+#: src/components/auth/require-auth.tsx:24
+#: src/components/ordering/table-order-panel.tsx:96
 #: src/components/products/create-product-dialog.tsx:209
-#: src/pages/access.tsx:89
-#: src/pages/access.tsx:119
+#: src/pages/access.tsx:84
+#: src/pages/access.tsx:114
 #: src/pages/allergens.tsx:30
-#: src/pages/discounts.tsx:176
-#: src/pages/offers.tsx:219
-#: src/pages/products.tsx:100
-#: src/pages/tables.tsx:103
-#: src/pages/users.tsx:46
-#: src/pages/users.tsx:61
-#: src/pages/zones.tsx:170
+#: src/pages/discounts.tsx:170
+#: src/pages/invoices.tsx:26
+#: src/pages/offers.tsx:215
+#: src/pages/ordering.tsx:52
+#: src/pages/ordering.tsx:105
+#: src/pages/products.tsx:85
+#: src/pages/tables.tsx:96
+#: src/pages/users.tsx:44
+#: src/pages/users.tsx:59
+#: src/pages/zone-map.tsx:273
+#: src/pages/zones.tsx:151
 msgid "Try again"
 msgstr "Reintentar"
 
-#: src/components/users/user-actions.tsx:56
+#: src/components/users/user-actions.tsx:53
 msgid "Unblock"
 msgstr "Desbloquear"
 
 #. placeholder {0}: user.email
-#: src/components/users/user-actions.tsx:54
+#: src/components/users/user-actions.tsx:51
 msgid "Unblock user {0}"
 msgstr "Desbloquear usuario {0}"
 
-#: src/pages/zone-map.tsx:102
+#: src/components/ordering/order-receipt.tsx:33
+msgid "Unit price"
+msgstr "Precio unitario"
+
+#: src/components/ordering/table-order-panel.tsx:154
+msgid "Unpaid"
+msgstr "Sin pagar"
+
+#: src/pages/zone-map.tsx:150
 msgid "Unplaced tables"
 msgstr "Mesas sin colocar"
 
-#: src/pages/zone-map.tsx:94
+#: src/pages/zone-map.tsx:133
 msgid "Unsaved changes. Save or discard before switching zones."
 msgstr "Hay cambios sin guardar. Guarda o descarta los cambios antes de cambiar de zona."
 
-#: src/pages/tables.tsx:117
+#: src/pages/tables.tsx:110
 msgid "Update table count"
 msgstr "Actualizar número de mesas"
 
@@ -1456,21 +1760,25 @@ msgstr "Actualizar número de mesas"
 msgid "Update the product details."
 msgstr "Actualiza los datos del producto."
 
-#: src/components/users/users-table.tsx:132
+#: src/components/users/users-table.tsx:133
 msgid "User filters"
 msgstr "Filtros de usuarios"
 
-#: src/components/store-layout.tsx:33
-#: src/pages/users.tsx:36
+#: src/components/store-layout.tsx:38
+#: src/pages/users.tsx:34
 msgid "Users"
 msgstr "Usuarios"
+
+#: src/pages/ordering.tsx:60
+msgid "View invoices"
+msgstr "Ver facturas"
 
 #: src/components/table/components/table-column-visibility.tsx:141
 msgid "Visible columns"
 msgstr "Columnas visibles"
 
-#: src/components/restaurant/zone-map-canvas.tsx:25
-#: src/pages/zone-map.tsx:125
+#: src/components/restaurant/zone-map-canvas.tsx:210
+#: src/pages/zone-map.tsx:191
 msgid "Wall"
 msgstr "Pared"
 
@@ -1478,19 +1786,23 @@ msgstr "Pared"
 msgid "Welcome back"
 msgstr "Te damos la bienvenida de nuevo"
 
-#: src/pages/zone-map.tsx:128
+#: src/pages/ordering.tsx:112
+msgid "Who is taking orders?"
+msgstr "¿Quién toma los pedidos?"
+
+#: src/pages/zone-map.tsx:194
 msgid "Width"
 msgstr "Ancho"
 
-#: src/pages/zone-map.tsx:128
+#: src/pages/zone-map.tsx:194
 msgid "X position"
 msgstr "Posición X"
 
-#: src/pages/zone-map.tsx:128
+#: src/pages/zone-map.tsx:194
 msgid "Y position"
 msgstr "Posición Y"
 
-#: src/components/users/user-actions.tsx:62
+#: src/components/users/user-actions.tsx:59
 msgid "You cannot block your own account."
 msgstr "No puedes bloquear tu propia cuenta."
 
@@ -1498,24 +1810,26 @@ msgstr "No puedes bloquear tu propia cuenta."
 msgid "Your account has been blocked. Contact an administrator."
 msgstr "Tu cuenta ha sido bloqueada. Contacta con un administrador."
 
-#: src/pages/zone-map.tsx:157
+#: src/pages/zone-map.tsx:182
 msgid "Your map is empty. Place a table or add a room feature to begin."
 msgstr "El plano está vacío. Coloca una mesa o añade un elemento del local para empezar."
 
-#: src/pages/zone-map.tsx:218
+#: src/pages/ordering.tsx:65
+#: src/pages/ordering.tsx:125
+#: src/pages/zone-map.tsx:277
 msgid "Zone"
 msgstr "Zona"
 
-#: src/components/restaurant/zone-map-canvas.tsx:430
+#: src/components/restaurant/zone-map-canvas.tsx:471
 msgid "Zone map"
 msgstr "Plano de la zona"
 
-#: src/components/restaurant/zone-map-canvas.tsx:118
+#: src/components/restaurant/zone-map-canvas.tsx:422
 msgid "Zone map canvas"
 msgstr "Lienzo del plano de la zona"
 
-#: src/components/store-layout.tsx:32
-#: src/pages/zone-map.tsx:209
+#: src/components/store-layout.tsx:37
+#: src/pages/zone-map.tsx:268
 msgid "Zone maps"
 msgstr "Planos de zonas"
 
@@ -1523,16 +1837,8 @@ msgstr "Planos de zonas"
 msgid "Zone name"
 msgstr "Nombre de la zona"
 
-#: src/pages/zone-map.tsx:216
-#: src/components/store-layout.tsx:32
-#: src/pages/zones.tsx:162
+#: src/components/store-layout.tsx:36
+#: src/pages/zone-map.tsx:275
+#: src/pages/zones.tsx:143
 msgid "Zones"
 msgstr "Zonas"
-
-#: src/components/restaurant/zone-map-canvas.tsx:205
-msgid "Zoom in"
-msgstr "Acercar"
-
-#: src/components/restaurant/zone-map-canvas.tsx:202
-msgid "Zoom out"
-msgstr "Alejar"
