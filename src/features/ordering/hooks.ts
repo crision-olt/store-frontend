@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import type { AddOrderItem, RecordPayment, StaffMember, TableSession } from '@/features/ordering/domain/ordering'
+import type { AddOrderItem, OrderVersion, RecordPayment, StaffMember, TableSession } from '@/features/ordering/domain/ordering'
 import { orderingUseCases } from '@/features/ordering/ordering'
 import { hasHttpStatus } from '@/features/restaurant/application/http-error'
 import type { EndpointMutationOptions, EndpointQueryOptions } from '@/hooks/endpoint-options'
@@ -34,6 +34,7 @@ export function useInvoices(before?: number) {
 
 type ItemVariables = { number: number; input: AddOrderItem }
 type PaymentVariables = { number: number; input: RecordPayment }
+type CloseVariables = { number: number; input: OrderVersion }
 
 function useOrderMutation<T>(
   mutationKey: readonly string[],
@@ -73,4 +74,9 @@ export function useAddOrderItem(options?: EndpointMutationOptions<TableSession, 
 export function useRecordTablePayment(options?: EndpointMutationOptions<TableSession, PaymentVariables>) {
   return useOrderMutation(mutationKeys.recordTablePayment,
     ({ number, input }: PaymentVariables) => orderingUseCases.recordPayment(number, input), options)
+}
+
+export function useCloseTable(options?: EndpointMutationOptions<TableSession, CloseVariables>) {
+  return useOrderMutation(mutationKeys.closeTable,
+    ({ number, input }: CloseVariables) => orderingUseCases.closeTable(number, input), options)
 }

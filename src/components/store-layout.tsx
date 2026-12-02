@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button'
 import { useLogout } from '@/features/auth/hooks'
 import { cn } from '@/lib/utils'
 
-export function StoreLayout({ children }: { children: ReactNode }) {
+export function StoreLayout({ children, immersive = false }: { children: ReactNode; immersive?: boolean }) {
   const { t } = useLingui()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const navigate = useNavigate()
@@ -40,10 +40,10 @@ export function StoreLayout({ children }: { children: ReactNode }) {
   ]
 
   return (
-    <div className="min-h-svh bg-background md:flex">
-      <aside className="border-b bg-sidebar text-sidebar-foreground md:sticky md:top-0 md:flex md:h-svh md:w-60 md:shrink-0 md:flex-col md:border-r md:border-b-0">
-        <div className="flex min-h-16 items-center justify-between gap-3 px-4 md:px-5 md:py-5">
-          <div className="flex items-center gap-3">
+    <div className={immersive ? 'flex h-dvh overflow-hidden bg-background' : 'min-h-svh bg-background md:flex'}>
+      <aside className={immersive ? 'contents' : 'border-b bg-sidebar text-sidebar-foreground md:sticky md:top-0 md:flex md:h-svh md:w-60 md:shrink-0 md:flex-col md:border-r md:border-b-0'}>
+        <div className={immersive ? 'fixed top-[max(0.75rem,env(safe-area-inset-top))] left-[max(0.75rem,env(safe-area-inset-left))] z-20' : 'flex min-h-16 items-center justify-between gap-3 px-4 md:px-5 md:py-5'}>
+          <div className={immersive ? 'hidden' : 'flex items-center gap-3'}>
             <div className="flex size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
               <Store aria-hidden="true" className="size-4" />
             </div>
@@ -51,14 +51,15 @@ export function StoreLayout({ children }: { children: ReactNode }) {
           </div>
           <Dialog.Root open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
             <Dialog.Trigger
-              render={<Button variant="ghost" size="icon" className="text-sidebar-foreground md:hidden" />}
+              render={<Button variant={immersive ? 'outline' : 'ghost'} size="icon"
+                className={cn('text-sidebar-foreground', immersive ? 'min-h-11 min-w-11 bg-background' : 'md:hidden')} />}
               aria-label={t`Open navigation`}
             >
               <Menu aria-hidden="true" />
             </Dialog.Trigger>
             <Dialog.Portal>
-              <Dialog.Backdrop className="fixed inset-0 z-40 bg-black/50 md:hidden" />
-              <Dialog.Popup className="fixed inset-y-0 left-0 z-50 flex w-[min(18rem,calc(100%-2rem))] flex-col bg-sidebar text-sidebar-foreground shadow-xl outline-none md:hidden">
+              <Dialog.Backdrop className={cn('fixed inset-0 z-40 bg-black/50', !immersive && 'md:hidden')} />
+              <Dialog.Popup className={cn('fixed inset-y-0 left-0 z-50 flex w-[min(18rem,calc(100%-2rem))] flex-col bg-sidebar text-sidebar-foreground shadow-xl outline-none', !immersive && 'md:hidden')}>
                 <div className="flex min-h-16 items-center justify-between border-b border-sidebar-border px-4">
                   <div className="flex items-center gap-3">
                     <div className="flex size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
@@ -102,7 +103,7 @@ export function StoreLayout({ children }: { children: ReactNode }) {
             </Dialog.Portal>
           </Dialog.Root>
         </div>
-        <nav aria-label={t`Store`} className="hidden gap-1 overflow-x-auto px-3 pb-3 md:flex md:flex-col">
+        <nav aria-label={t`Store`} className={cn('hidden gap-1 overflow-x-auto px-3 pb-3', !immersive && 'md:flex md:flex-col')}>
           {links.map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
@@ -119,8 +120,8 @@ export function StoreLayout({ children }: { children: ReactNode }) {
             </NavLink>
           ))}
         </nav>
-        <div className="hidden flex-1 md:block" />
-        <div className="hidden flex-wrap items-center gap-2 border-t border-sidebar-border px-3 py-3 md:flex">
+        <div className={cn('hidden flex-1', !immersive && 'md:block')} />
+        <div className={cn('hidden flex-wrap items-center gap-2 border-t border-sidebar-border px-3 py-3', !immersive && 'md:flex')}>
           <LanguageSwitcher />
           <Button
             variant="ghost"
@@ -138,7 +139,7 @@ export function StoreLayout({ children }: { children: ReactNode }) {
           )}
         </div>
       </aside>
-      <main className="min-w-0 flex-1 bg-muted/30">
+      <main className={cn('min-w-0 flex-1 bg-muted/30', immersive && 'h-full overflow-hidden')}>
         {children}
       </main>
     </div>

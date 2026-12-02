@@ -1,4 +1,6 @@
 import { useLingui } from '@lingui/react/macro'
+import { Dialog } from '@base-ui/react/dialog'
+import { UserRound } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import { RequireAuth } from '@/components/auth/require-auth'
@@ -13,15 +15,17 @@ import { hasHttpStatus } from '@/features/restaurant/application/http-error'
 import type { Zone } from '@/features/restaurant/domain/restaurant'
 import { useTables, useZoneMap, useZones } from '@/features/restaurant/hooks'
 import { buildLinkWithRedirect } from '@/lib/redirect'
+import { useOrderingStaffSelection } from '@/hooks/use-ordering-staff'
 
 const ignoreMapChange = () => {}
 const selectClass = 'min-h-11 rounded-md border bg-background px-3 text-base'
 
-function OrderingMap({ zone, zones, staff, onZoneChange }: {
+function OrderingMap({ zone, zones, staff, onZoneChange, onStaffChange }: {
   zone: Zone
   zones: Zone[]
-  staff: StaffMember
+  staff?: StaffMember
   onZoneChange: (id: number) => void
+  onStaffChange: () => void
 }) {
   const { t } = useLingui()
   const location = useLocation()
@@ -55,37 +59,41 @@ function OrderingMap({ zone, zones, staff, onZoneChange }: {
   const current = items.find((item) => item.id === selected)
   const tableNumber = current?.kind === 'table' ? current.tableNumber : undefined
   const session = sessions.data.find((candidate) => candidate.tableNumber === tableNumber)
-  return <div className="min-w-0 space-y-3">
+  return <div className="flex h-full min-w-0 flex-col">
     {map.isError && <div className="space-y-2">
       <p role="alert">{t`Could not load the ordering map. Orders are disabled until it can be refreshed.`}</p>
       <Button variant="outline" onClick={() => void map.refetch()}>{t`Try again`}</Button>
     </div>}
     {!map.data && !map.isError && <p>{t`Loading ordering map…`}</p>}
-    {receipt && <p role="status" className="rounded-lg border bg-card p-3">
-      {t`Table ${receipt.tableNumber} paid and closed. Invoice #${receipt.id} saved.`} <Link to="/invoices" className="underline">{t`View invoices`}</Link>
-    </p>}
-    <ZoneMapCanvas items={items} tables={eligible} selected={selected} tableStates={states}
-      width={map.data?.width} height={map.data?.height} disabled={!map.data || map.isError}
+    <ZoneMapCanvas fillViewport items={items} tables={eligible} selected={selected} tableStates={states}
+      width={map.data?.width} height={map.data?.height} disabled={!staff || !map.data || map.isError}
       onSelect={selectTable} onChange={ignoreMapChange}
       toolbar={<>
-        <Label htmlFor="ordering-zone">{t`Zone`}</Label>
-        <select id="ordering-zone" className={`${selectClass} min-w-0 max-w-full flex-1 sm:max-w-64`} value={zone.id}
+        <Label htmlFor="ordering-zone" className="sr-only sm:not-sr-only">{t`Zone`}</Label>
+        <select id="ordering-zone" className={`${selectClass} min-w-0 max-w-full flex-1 sm:max-w-64`} value={zone.id} disabled={!staff}
           onChange={(event) => {
             setSelected(undefined); setReceipt(undefined); onZoneChange(Number(event.target.value))
           }}>
           {zones.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
         </select>
+        <Button variant="outline" className="min-h-11 min-w-0 max-w-[45%] gap-2 sm:max-w-64" onClick={onStaffChange}
+          aria-label={staff ? t`Change staff member: ${staff.email}` : t`Select a staff member`}>
+          <UserRound aria-hidden="true" className="shrink-0" />
+          <span className="truncate">{staff?.email ?? t`Select a staff member`}</span>
+        </Button>
       </>}
-      sidebar={tableNumber === undefined ? undefined : <TableOrderPanel key={`${tableNumber}-${session?.id ?? 'empty'}`}
+      sidebar={tableNumber === undefined || !staff ? undefined : <TableOrderPanel key={`${staff.id}-${tableNumber}`}
         number={tableNumber} staff={staff} session={session} onClose={() => setSelected(undefined)}
-        onPaid={(paid) => { setReceipt(paid); setSelected(undefined) }} />} />
+        onClosed={(closed) => { setReceipt(closed); setSelected(undefined) }} />} />
+    {receipt && <p role="status" className="shrink-0 border-t bg-card p-3 text-sm">
+      {t`Table ${receipt.tableNumber} closed. Invoice #${receipt.id} saved.`} <Link to="/invoices" className="underline">{t`View invoices`}</Link>
+    </p>}
     {map.data && items.length === 0 && <p className="text-sm">{t`No tables placed in this zone. Configure its zone map first.`}</p>}
-    <ul className="flex flex-wrap gap-4 text-sm" aria-label={t`Table states`}>
+    <ul className="flex shrink-0 flex-wrap gap-4 border-t px-3 py-2 text-xs" aria-label={t`Table states`}>
       <li className="flex items-center gap-2"><span aria-hidden="true" className="size-3 rounded-full bg-emerald-500" />{t`Empty`}</li>
       <li className="flex items-center gap-2"><span aria-hidden="true" className="size-3 rounded-full bg-amber-500" />{t`Open`}</li>
       <li className="flex items-center gap-2"><span aria-hidden="true" className="size-3 rounded-full bg-sky-500" />{t`Partially paid`}</li>
     </ul>
-    <p className="text-xs text-muted-foreground">{t`Table states refresh every 5 seconds. Fully paid tables close automatically.`}</p>
   </div>
 }
 
@@ -94,42 +102,46 @@ function OrderingContent() {
   const location = useLocation()
   const staffQuery = useOrderingStaff()
   const zonesQuery = useZones()
-  const [staffId, setStaffId] = useState('')
-  const [staff, setStaff] = useState<StaffMember>()
+  const { staff, selectStaff, lock } = useOrderingStaffSelection()
   const [zoneId, setZoneId] = useState<number>()
   if ([staffQuery.error, zonesQuery.error].some((error) => hasHttpStatus(error, 401))) {
     return <Navigate to={buildLinkWithRedirect('/login', location.pathname + location.search)} replace />
   }
   const zone = zonesQuery.data?.find((candidate) => candidate.id === zoneId)
     ?? zonesQuery.data?.find((candidate) => candidate.isBase)
-  return <div className="mx-auto flex max-w-[1600px] flex-col gap-6 p-4 sm:p-6">
-    <header className="flex flex-wrap items-start justify-between gap-3">
-      <div><h1 className="text-2xl font-semibold tracking-tight">{t`Table ordering`}</h1>
-        <p className="text-sm text-muted-foreground">{t`Select a table, take orders and record payments.`}</p></div>
-      {staff && <Button variant="outline" onClick={() => {
-        setStaff(undefined); setStaffId(''); void staffQuery.refetch()
-      }}>{t`Change staff member`}</Button>}
-    </header>
+  return <div className="h-full min-w-0">
+    <h1 className="sr-only">{t`Table ordering`}</h1>
+    <Dialog.Root open={!staff} disablePointerDismissal onOpenChange={(_, details) => details.cancel()}>
+      <Dialog.Portal>
+        <Dialog.Backdrop className="fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm" />
+        <Dialog.Popup className="fixed top-1/2 left-1/2 z-[70] max-h-[calc(100dvh-2rem)] w-[min(42rem,calc(100%-2rem))] -translate-x-1/2 -translate-y-1/2 space-y-5 overflow-auto overscroll-contain rounded-2xl border bg-card p-6 shadow-xl outline-none">
+          <Dialog.Title className="text-xl font-semibold">{t`Who is taking orders?`}</Dialog.Title>
+          <Dialog.Description className="text-sm text-muted-foreground">
+            {t`Select yourself to unlock this page. After one minute without activity, you must select a staff member again.`}
+          </Dialog.Description>
+          {staffQuery.isError ? <div className="space-y-3">
+            <p role="alert">{t`Could not load staff members or zones.`}</p>
+            <Button variant="outline" onClick={() => void staffQuery.refetch()}>{t`Try again`}</Button>
+          </div> : !staffQuery.data ? <p>{t`Loading…`}</p> : staffQuery.data.length === 0
+            ? <p role="alert">{t`No active staff members are available.`}</p>
+            : <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {staffQuery.data.map((member) => <li key={member.id} className="min-w-0">
+                <Button variant="outline" className="h-auto min-h-32 w-full flex-col gap-3 rounded-2xl px-3 py-4 whitespace-normal"
+                  aria-label={member.email} onClick={() => selectStaff(member)}>
+                  <span aria-hidden="true" className="flex size-14 items-center justify-center rounded-full bg-primary/10 text-xl font-semibold text-primary">
+                    {member.email.slice(0, 1).toLocaleUpperCase()}
+                  </span>
+                  <span className="w-full wrap-anywhere text-center text-sm">{member.email}</span>
+                </Button>
+              </li>)}
+            </ul>}
+        </Dialog.Popup>
+      </Dialog.Portal>
+    </Dialog.Root>
     {staffQuery.isError || zonesQuery.isError ? <div className="space-y-3">
       <p role="alert">{t`Could not load staff members or zones.`}</p>
       <Button variant="outline" onClick={() => { void staffQuery.refetch(); void zonesQuery.refetch() }}>{t`Try again`}</Button>
-    </div> : !staffQuery.data || !zonesQuery.data ? <p>{t`Loading…`}</p> : !staff ? (
-      <form className="max-w-md space-y-4 rounded-xl border bg-card p-5" onSubmit={(event) => {
-        event.preventDefault()
-        const chosen = staffQuery.data.find((candidate) => candidate.id === Number(staffId))
-        if (chosen) setStaff(chosen)
-      }}>
-        <h2 className="text-lg font-semibold">{t`Who is taking orders?`}</h2>
-        <p className="text-sm text-muted-foreground">{t`Select yourself each time you enter this page. Each product addition records this staff member; your login does not change.`}</p>
-        <Label htmlFor="ordering-staff">{t`Staff member`}</Label>
-        <select id="ordering-staff" required className={`${selectClass} w-full`} value={staffId} onChange={(event) => setStaffId(event.target.value)}>
-          <option value="">{t`Select a staff member`}</option>
-          {staffQuery.data.map((member) => <option key={member.id} value={member.id}>{member.email}</option>)}
-        </select>
-        {staffQuery.data.length === 0 && <p role="alert">{t`No active staff members are available.`}</p>}
-        <Button className="min-h-11" type="submit" disabled={!staffId}>{t`Start service`}</Button>
-      </form>
-    ) : zonesQuery.data.length === 0 ? <p>{t`Create a zone and place its tables before taking orders.`}</p>
+    </div> : !staffQuery.data || !zonesQuery.data ? <p>{t`Loading…`}</p> : zonesQuery.data.length === 0 ? <p>{t`Create a zone and place its tables before taking orders.`}</p>
       : !zone ? <div className="space-y-3">
         <p>{t`No primary zone is configured. Choose a zone to start.`}</p>
         <Label htmlFor="initial-ordering-zone">{t`Zone`}</Label>
@@ -137,11 +149,12 @@ function OrderingContent() {
           <option disabled value="">{t`Select a zone`}</option>
           {zonesQuery.data.map((candidate) => <option key={candidate.id} value={candidate.id}>{candidate.name}</option>)}
         </select>
-      </div> : <OrderingMap key={staff.id} zone={zone} zones={zonesQuery.data} staff={staff} onZoneChange={setZoneId} />}
+      </div> : <OrderingMap zone={zone} zones={zonesQuery.data} staff={staff} onZoneChange={setZoneId}
+        onStaffChange={() => { lock(); void staffQuery.refetch() }} />}
   </div>
 }
 
 export function OrderingPage() {
   const location = useLocation()
-  return <RequireAuth><StoreLayout><OrderingContent key={location.key} /></StoreLayout></RequireAuth>
+  return <RequireAuth><StoreLayout immersive><OrderingContent key={location.key} /></StoreLayout></RequireAuth>
 }

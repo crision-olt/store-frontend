@@ -3,7 +3,7 @@ import '@/test/setup-dom'
 import { i18n } from '@lingui/core'
 import { I18nProvider } from '@lingui/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import type { TableSession } from '@/features/ordering/domain/ordering'
@@ -16,7 +16,19 @@ import { OrderingPage } from '@/pages/ordering'
 vi.mock('@/hooks/use-session-guard', () => ({ useSessionGuard: () => undefined }))
 vi.mock('@/features/products/hooks', () => ({
   useProducts: () => ({
-    data: [{ id: 8, name: 'Coca-Cola', nameEs: 'Refresco', price: 3.34 }],
+    data: [
+      { id: 8, name: 'Coca-Cola', nameEs: 'Refresco', price: 3.34, categoryId: 1, subcategoryId: null },
+      { id: 9, name: 'Fanta', nameEs: 'Fanta', price: 2, categoryId: 1, subcategoryId: 2 },
+      { id: 10, name: 'Bread', nameEs: 'Pan', price: 1, categoryId: 3, subcategoryId: null },
+    ],
+    error: null, isError: false, refetch: vi.fn(),
+  }),
+  useCategories: () => ({
+    data: [{ id: 1, name: 'Drinks', nameEs: 'Bebidas' }, { id: 3, name: 'Food', nameEs: 'Comida' }],
+    error: null, isError: false, refetch: vi.fn(),
+  }),
+  useSubcategories: () => ({
+    data: [{ id: 2, categoryId: 1, name: 'Sodas', nameEs: 'Refrescos' }],
     error: null, isError: false, refetch: vi.fn(),
   }),
 }))
@@ -37,7 +49,11 @@ function renderOrdering(sessions: TableSession[] = []) {
   i18n.loadAndActivate({ locale: 'en', messages: {} })
   const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, retry: false } } })
   client.setQueryData(queryKeys.currentUser, { id: 1, email: 'login@example.test', created_at: item.addedAt })
-  client.setQueryData(queryKeys.orderingStaff, [{ id: 2, email: 'staff@example.test' }])
+  const staff = [
+    { id: 2, email: 'staff@example.test' }, { id: 3, email: 'another@example.test' },
+  ]
+  client.setQueryData(queryKeys.orderingStaff, staff)
+  vi.spyOn(orderingUseCases, 'listStaff').mockResolvedValue(staff)
   client.setQueryData(queryKeys.tableSessions, sessions)
   client.setQueryData(queryKeys.zones, [
     { id: 1, name: 'Patio', isBase: false, hasOutside: true, tableNumbers: [2] },
@@ -60,16 +76,19 @@ function renderOrdering(sessions: TableSession[] = []) {
 
 async function selectStaff() {
   const user = userEvent.setup()
-  await user.selectOptions(screen.getByLabelText('Staff member'), '2')
-  await user.click(screen.getByRole('button', { name: 'Start service' }))
+  await user.click(within(screen.getByRole('dialog', { name: 'Who is taking orders?' }))
+    .getByRole('button', { name: 'staff@example.test' }))
   return user
 }
 
-afterEach(() => vi.restoreAllMocks())
+afterEach(() => { vi.restoreAllMocks(); vi.useRealTimers() })
 
 test('requires a new staff selection on each visit and starts on the primary zone', async () => {
   const rendered = renderOrdering()
-  expect(screen.queryByRole('region', { name: 'Zone map canvas' })).not.toBeInTheDocument()
+  const picker = screen.getByRole('dialog', { name: 'Who is taking orders?' })
+  expect(within(picker).queryByRole('combobox')).not.toBeInTheDocument()
+  fireEvent.keyDown(picker, { key: 'Escape' })
+  expect(picker).toBeVisible()
   const user = await selectStaff()
   expect(screen.getByLabelText('Zone')).toHaveValue('2')
   expect(screen.getByRole('button', { name: /Table 1/ })).toHaveAttribute('data-state', 'empty')
@@ -77,8 +96,8 @@ test('requires a new staff selection on each visit and starts on the primary zon
   expect(screen.getByRole('button', { name: /Table 2/ })).toBeVisible()
   rendered.unmount()
   renderOrdering()
-  expect(screen.getByRole('button', { name: 'Start service' })).toBeDisabled()
-  expect(screen.queryByRole('region', { name: 'Zone map canvas' })).not.toBeInTheDocument()
+  expect(screen.getByRole('dialog', { name: 'Who is taking orders?' })).toBeVisible()
+  expect(screen.queryByRole('button', { name: 'Enter fullscreen' })).not.toBeInTheDocument()
 })
 
 test('adds products with selected staff, session version and preserves attribution in the sidebar', async () => {
@@ -87,6 +106,7 @@ test('adds products with selected staff, session version and preserves attributi
   renderOrdering()
   const user = await selectStaff()
   await user.click(screen.getByRole('button', { name: /Table 1/ }))
+  await user.click(screen.getByRole('button', { name: 'Drinks' }))
   await user.click(screen.getByRole('button', { name: /Add Coca-Cola/ }))
   await waitFor(() => expect(add).toHaveBeenCalledWith(1, {
     staffId: 2, productId: 8, quantity: 1, sessionId: null, version: 0,
@@ -96,63 +116,37 @@ test('adds products with selected staff, session version and preserves attributi
   expect(panel.getByText('3 × Coca-Cola')).toBeVisible()
 })
 
-test('confirms an equal share before recording its payment method and amount', async () => {
-  const pay = vi.spyOn(orderingUseCases, 'recordPayment').mockResolvedValue({
-    ...session, version: 2, state: 'partially_paid', paidCents: 334, balanceCents: 668,
-  })
-  vi.spyOn(orderingUseCases, 'listSessions').mockResolvedValue([session])
-  renderOrdering([session])
-  const user = await selectStaff()
-  await user.click(screen.getByRole('button', { name: /Table 1/ }))
-  await user.selectOptions(screen.getByLabelText('Split payment'), 'equal')
-  await user.clear(screen.getByLabelText('Number of people'))
-  await user.type(screen.getByLabelText('Number of people'), '3')
-  await user.selectOptions(screen.getByLabelText('Payment method'), 'cash')
-  await user.click(screen.getByRole('button', { name: 'Review payment' }))
-  expect(pay).not.toHaveBeenCalled()
-  await user.click(screen.getByRole('button', { name: /Confirm payment/ }))
-  await waitFor(() => expect(pay).toHaveBeenCalledWith(1, {
-    staffId: 2, sessionId: 5, version: 1, mode: 'equal', method: 'cash', people: 3,
-  }))
-})
-
-test.each(['items', 'full'] as const)('records a %s payment and exposes the closed invoice', async (mode) => {
-  const paid = { ...session, version: 2, state: 'closed' as const, closedAt: item.addedAt, paidAt: item.addedAt, paidCents: 1002, balanceCents: 0 }
-  const pay = vi.spyOn(orderingUseCases, 'recordPayment').mockResolvedValue(paid)
+test('closes a table and exposes its invoice without claiming a payment', async () => {
+  const closed = { ...session, version: 2, state: 'closed' as const, closedAt: item.addedAt }
+  const close = vi.spyOn(orderingUseCases, 'closeTable').mockResolvedValue(closed)
+  const pay = vi.spyOn(orderingUseCases, 'recordPayment')
   vi.spyOn(orderingUseCases, 'listSessions').mockResolvedValue([])
   renderOrdering([session])
   const user = await selectStaff()
   await user.click(screen.getByRole('button', { name: /Table 1/ }))
-  if (mode === 'items') {
-    await user.selectOptions(screen.getByLabelText('Split payment'), 'items')
-    const quantity = screen.getByRole('spinbutton')
-    await user.clear(quantity)
-    await user.type(quantity, '3')
-  }
-  await user.click(screen.getByRole('button', { name: 'Review payment' }))
-  await user.click(screen.getByRole('button', { name: /Confirm payment/ }))
-  await waitFor(() => expect(pay).toHaveBeenCalledWith(1, {
-    staffId: 2, sessionId: 5, version: 1, mode, method: 'card',
-    ...(mode === 'items' ? { items: [{ itemId: 7, quantity: 3 }] } : {}),
+  expect(screen.queryByLabelText('Payment method')).not.toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Close table and generate invoice' }))
+  expect(close).not.toHaveBeenCalled()
+  await user.click(screen.getByRole('button', { name: 'Confirm close' }))
+  await waitFor(() => expect(close).toHaveBeenCalledWith(1, {
+    staffId: 2, sessionId: 5, version: 1,
   }))
-  expect(await screen.findByText(/Table 1 paid and closed/)).toBeVisible()
+  expect(pay).not.toHaveBeenCalled()
+  expect(await screen.findByText(/Table 1 closed/)).toBeVisible()
   expect(screen.getByRole('link', { name: 'View invoices' })).toHaveAttribute('href', '/invoices')
   expect(screen.getByRole('button', { name: /Table 1/ })).toHaveAttribute('data-state', 'empty')
 })
 
-test('keeps zone selection and the order sidebar available in the expanded canvas', async () => {
+test('opens dashboard navigation on demand without leaving the full-window ordering page', async () => {
   renderOrdering()
   const user = await selectStaff()
   await user.click(screen.getByRole('button', { name: /Table 1/ }))
-  await user.click(screen.getByRole('button', { name: 'Enter fullscreen' }))
-  const expanded = within(screen.getByRole('dialog', { name: 'Zone map' }))
-  expect(expanded.getByLabelText('Zone')).toHaveValue('2')
-  expect(expanded.getByRole('complementary', { name: 'Table order' })).toBeVisible()
-  await user.selectOptions(expanded.getByLabelText('Zone'), '1')
-  expect(expanded.getByRole('button', { name: /Table 2/ })).toBeVisible()
-  expect(expanded.queryByRole('complementary', { name: 'Table order' })).not.toBeInTheDocument()
-  await user.click(expanded.getByRole('button', { name: 'Exit fullscreen' }))
-  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Enter fullscreen' })).not.toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Open navigation' }))
+  expect(within(screen.getByRole('dialog')).getByRole('link', { name: 'Products' })).toBeVisible()
+  await user.click(screen.getByRole('button', { name: 'Close navigation' }))
+  expect(screen.getByRole('complementary', { name: 'Table order' })).toBeVisible()
+  expect(screen.getByLabelText('Zone')).toHaveValue('2')
 })
 
 test('keeps the expanded canvas mounted while another zone map loads', async () => {
@@ -162,26 +156,88 @@ test('keeps the expanded canvas mounted while another zone map loads', async () 
   const { client } = renderOrdering()
   client.removeQueries({ queryKey: queryKeys.zoneMap(1) })
   const user = await selectStaff()
-  await user.click(screen.getByRole('button', { name: 'Enter fullscreen' }))
   await user.selectOptions(screen.getByLabelText('Zone'), '1')
   await waitFor(() => expect(load).toHaveBeenCalled())
-  expect(screen.getByRole('dialog', { name: 'Zone map' })).toBeVisible()
+  expect(screen.getByRole('region', { name: 'Zone map canvas' })).toBeVisible()
   expect(screen.getByLabelText('Zone')).toHaveValue('1')
   finish?.({ version: 1, items: [
     { id: 'table-2', kind: 'table', tableNumber: 2, x: 30, y: 30, width: 120, height: 100 },
   ] })
   expect(await screen.findByRole('button', { name: /Table 2/ })).toBeVisible()
-  expect(screen.getByRole('dialog', { name: 'Zone map' })).toBeVisible()
+  expect(screen.queryByRole('button', { name: 'Enter fullscreen' })).not.toBeInTheDocument()
 })
 
-test('shows partial-payment status and keeps a stale-payment failure visible', async () => {
-  vi.spyOn(orderingUseCases, 'recordPayment').mockRejectedValue(Object.assign(new Error('Conflict'), { status: 409 }))
+test('shows partial-payment status and keeps a stale-close failure visible', async () => {
+  vi.spyOn(orderingUseCases, 'closeTable').mockRejectedValue(Object.assign(new Error('Conflict'), { status: 409 }))
   vi.spyOn(orderingUseCases, 'listSessions').mockResolvedValue([session])
   renderOrdering([{ ...session, state: 'partially_paid' }])
   const user = await selectStaff()
   expect(screen.getByRole('button', { name: /Table 1/ })).toHaveAttribute('data-state', 'partially_paid')
   await user.click(screen.getByRole('button', { name: /Table 1/ }))
-  await user.click(screen.getByRole('button', { name: 'Review payment' }))
-  await user.click(screen.getByRole('button', { name: /Confirm payment/ }))
+  await user.click(screen.getByRole('button', { name: 'Close table and generate invoice' }))
+  await user.click(screen.getByRole('button', { name: 'Confirm close' }))
   expect(await screen.findByRole('alert')).toHaveTextContent('The table changed')
+})
+
+test('shows direct category products immediately and subcategory products only in their group', async () => {
+  renderOrdering()
+  const user = await selectStaff()
+  await user.click(screen.getByRole('button', { name: /Table 1/ }))
+  expect(screen.queryByRole('button', { name: 'Add Coca-Cola' })).not.toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Drinks' }))
+  expect(screen.getByRole('button', { name: 'Add Coca-Cola' })).toBeVisible()
+  expect(screen.queryByRole('button', { name: 'Add Fanta' })).not.toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Sodas' }))
+  expect(screen.getByRole('button', { name: 'Add Fanta' })).toBeVisible()
+  expect(screen.queryByRole('button', { name: 'Add Coca-Cola' })).not.toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Food' }))
+  expect(screen.getByRole('button', { name: 'Add Bread' })).toBeVisible()
+  expect(screen.queryByRole('button', { name: 'Sodas' })).not.toBeInTheDocument()
+})
+
+test('switches staff next to the zone and attributes subsequent additions to the new person', async () => {
+  const add = vi.spyOn(orderingUseCases, 'addItem').mockResolvedValue(session)
+  vi.spyOn(orderingUseCases, 'listSessions').mockResolvedValue([session])
+  renderOrdering()
+  const user = await selectStaff()
+  await user.click(screen.getByRole('button', { name: /Table 1/ }))
+  await user.click(screen.getByRole('button', { name: /Change staff member/ }))
+  await user.click(screen.getByRole('button', { name: 'another@example.test' }))
+  await user.click(screen.getByRole('button', { name: 'Drinks' }))
+  await user.click(screen.getByRole('button', { name: 'Add Coca-Cola' }))
+  await waitFor(() => expect(add).toHaveBeenCalledWith(1, expect.objectContaining({ staffId: 3 })))
+})
+
+test('locks at exactly one minute of inactivity, resets on interaction and discards a pending close confirmation', async () => {
+  const close = vi.spyOn(orderingUseCases, 'closeTable')
+  renderOrdering([session])
+  const user = await selectStaff()
+  await user.click(screen.getByRole('button', { name: /Table 1/ }))
+  await user.click(screen.getByRole('button', { name: 'Close table and generate invoice' }))
+  vi.useFakeTimers()
+  fireEvent.pointerDown(screen.getByRole('main'))
+  act(() => vi.advanceTimersByTime(59_000))
+  fireEvent.pointerMove(screen.getByRole('main'))
+  act(() => vi.advanceTimersByTime(59_999))
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  act(() => vi.advanceTimersByTime(1))
+  expect(screen.getByRole('dialog', { name: 'Who is taking orders?' })).toBeVisible()
+  expect(close).not.toHaveBeenCalled()
+  vi.useRealTimers()
+  await user.click(screen.getByRole('button', { name: 'another@example.test' }))
+  expect(screen.queryByRole('button', { name: 'Confirm close' })).not.toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Close table and generate invoice' })).toBeVisible()
+})
+
+test('blocks the first attempted mutation after a suspended idle timer', async () => {
+  const add = vi.spyOn(orderingUseCases, 'addItem')
+  renderOrdering()
+  const user = await selectStaff()
+  await user.click(screen.getByRole('button', { name: /Table 1/ }))
+  await user.click(screen.getByRole('button', { name: 'Drinks' }))
+  const now = Date.now()
+  vi.spyOn(Date, 'now').mockReturnValue(now + 60_000)
+  fireEvent.click(screen.getByRole('button', { name: 'Add Coca-Cola' }))
+  expect(add).not.toHaveBeenCalled()
+  expect(screen.getByRole('dialog', { name: 'Who is taking orders?' })).toBeVisible()
 })

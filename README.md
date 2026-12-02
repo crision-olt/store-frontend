@@ -5,7 +5,8 @@ restaurant layout, and users. English and Spanish are supported for both the
 interface and catalog names.
 
 The **Table ordering** page opens the primary zone, requires staff selection on
-every visit, and lets staff select a table to add products and record payments.
+every visit and after one minute of inactivity, and lets staff add categorized
+products and close tables without recording payments in a full-window workspace.
 The **Invoices** page displays closed-table snapshots, including order attribution
 and opening/payment/closing times.
 
@@ -77,26 +78,37 @@ falling back to another destination.
 ### Taking table orders
 
 Before using `/ordering`, apply the companion service's repeatable
-`sql/ordering.sql` migration and configure a zone with placed tables in Zone maps.
+`sql/ordering.sql` and `sql/ordering-close.sql` migrations and configure a zone
+with placed tables in Zone maps. Existing installations must run
+`sql/ordering-close.sql` before deploying payment-free closure.
 Set a primary zone in Zones to make it the initial view; otherwise the screen
 asks which zone to use.
 
-- Select the staff member taking orders on every visit. This is attribution,
-  not another login. The backend records the authenticated account separately.
+- Select the staff member from the blocking bubble picker on every visit.
+  Accounts currently have only an email, so that is their visible label.
+  The page locks again after exactly 60 seconds without pointer, keyboard or
+  scrolling activity, including time spent in a background tab. Choose a person
+  again to unlock it; pending confirmations are discarded. The staff button
+  immediately to the right of the zone selector allows switching at any time.
+  This is attribution, not another login; the backend records the authenticated
+  account separately on each addition.
 - Select a table to open its product/order sidebar. Each product click adds one
   unit as a separate audited addition with the current catalog name and price.
-- Switch zones inside the canvas or expand it. The zone selector and order
-  sidebar remain available in the expanded view. Empty, open and partially paid
-  tables have distinct colors and text labels; statuses refresh every five seconds.
-- Review a payment, select cash/card/other, then confirm the amount actually
-  received. Payments may settle the full remaining balance, one equal share,
-  or selected item quantities. This records payments; it does not charge cards.
-- Equal shares distribute remainder cents across the first shares. Do not mix
-  equal and itemized splits; either can finish with the full remaining balance.
-  New additions after partial payment retain previous payments and reset any
-  equal-share plan.
+- Ordering fills the application window immediately, with no persistent dashboard
+  sidebar. The navigation icon opens dashboard links over the map without leaving
+  this full-window layout. This does not request browser/OS fullscreen, which
+  requires a user gesture. Other pages retain their normal dashboard layout.
+- Choose a product category to see products without a subcategory immediately;
+  choose a subcategory to see its products. Search filters the current group.
+- Switch zones inside the canvas. Empty, open and partially paid tables have
+  distinct colors and text labels; statuses refresh every five seconds.
+- Use **Close table and generate invoice**, then confirm, to free the table and
+  save its invoice without selecting a payment method or recording a payment.
+  Existing payments remain in the receipt, and unpaid amounts stay outstanding.
+  Payment splitting APIs remain available, but payment controls are intentionally
+  absent from this ordering screen for now.
 
-Fully paid tables close automatically, become available again, and appear in
+Closed tables become available again and appear in
 `/invoices`. Receipts preserve table/product/staff names and prices independently
 of live records. Invoice history shows 50 receipts at a time with an older-page
 button. Amounts use the existing EUR convention and timestamps display in the

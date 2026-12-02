@@ -7,5 +7,6 @@ export function createOrderingUseCases(repository: OrderingRepository) {
     listInvoices: (before: number | undefined, signal: AbortSignal) => repository.listInvoices(before, signal),
     addItem: repository.addItem,
     recordPayment: repository.recordPayment,
+    closeTable: repository.closeTable,
   }
 }

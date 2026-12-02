@@ -85,4 +85,5 @@ export const mutationKeys = {
   downloadExcel: [Service.Exports, HttpMethod.POST, 'xlsx'],
   addOrderItem: [Service.Ordering, HttpMethod.POST, 'items'],
   recordTablePayment: [Service.Ordering, HttpMethod.POST, 'payments'],
+  closeTable: [Service.Ordering, HttpMethod.POST, 'close'],
 } as const

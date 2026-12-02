@@ -346,7 +346,7 @@ const MapObject = memo(function MapObject({ item, table, state, selected, editin
 })
 
 /** Zoom is view-only; map coordinates and touch-safe minimum sizes stay unchanged. */
-export function ZoneMapCanvas({ items, tables, selected, editing = false, disabled = false, width = MAP_WIDTH, height = MAP_HEIGHT, toolbar, sidebar, tableStates, onSelect, onChange }: {
+export function ZoneMapCanvas({ items, tables, selected, editing = false, disabled = false, width = MAP_WIDTH, height = MAP_HEIGHT, toolbar, sidebar, tableStates, fillViewport = false, onSelect, onChange }: {
   items: MapItem[]
   tables: RestaurantTable[]
   selected?: string
@@ -357,6 +357,7 @@ export function ZoneMapCanvas({ items, tables, selected, editing = false, disabl
   toolbar?: ReactNode
   sidebar?: ReactNode
   tableStates?: Readonly<Record<number, TableState>>
+  fillViewport?: boolean
   onSelect: (id: string) => void
   onChange: (item: MapItem) => void
 }) {
@@ -415,10 +416,14 @@ export function ZoneMapCanvas({ items, tables, selected, editing = false, disabl
       setFullscreen(false)
     }
   }
-  const content = <div className={cn("@container min-w-0", fullscreen && "flex min-h-0 flex-1 flex-col")}>
-    <div className={cn("grid min-w-0", sidebar && "gap-3 @3xl:grid-cols-[minmax(0,1fr)_24rem]", fullscreen && "min-h-0 flex-1 overflow-auto")}>
-      <div className={cn("relative flex min-w-0 flex-col", fullscreen && "min-h-0")}>
-      {toolbar && <div className="flex min-h-17 flex-wrap items-center gap-3 rounded-t-xl border border-b-0 bg-card p-3 pr-17">{toolbar}</div>}
+  const expanded = fullscreen || fillViewport
+  const content = <div className={cn("@container min-w-0", expanded && "flex min-h-0 flex-1 flex-col")}>
+    <div className={cn("grid min-w-0", sidebar && "gap-3 @3xl:grid-cols-[minmax(0,1fr)_24rem]",
+      expanded && "min-h-0 flex-1", fullscreen && "overflow-auto",
+      fillViewport && sidebar && "grid-rows-[minmax(8rem,1fr)_minmax(0,1fr)] @3xl:grid-rows-1")}>
+      <div className={cn("relative flex min-w-0 flex-col", expanded && "min-h-0")}>
+      {toolbar && <div className={cn("flex min-h-17 shrink-0 flex-wrap items-center gap-3 border border-b-0 bg-card p-3",
+        fillViewport ? "pl-[max(4.25rem,calc(env(safe-area-inset-left)+3.5rem))]" : "rounded-t-xl pr-17")}>{toolbar}</div>}
       <div ref={attachViewport} role="region" aria-label={t`Zone map canvas`} tabIndex={0}
         onPointerDownCapture={handlers.onPointerDownCapture} onPointerMoveCapture={handlers.onPointerMoveCapture}
         onPointerUpCapture={handlers.onPointerUpCapture} onPointerCancelCapture={handlers.onPointerCancelCapture}
@@ -426,7 +431,7 @@ export function ZoneMapCanvas({ items, tables, selected, editing = false, disabl
         style={{ touchAction: 'none' }}
         className={cn("max-w-full overflow-auto overscroll-contain rounded-xl border bg-background outline-none focus-visible:bg-muted/30",
           toolbar && "rounded-t-none",
-          fullscreen ? "min-h-60 flex-1 rounded-none border-0" : "h-[min(70dvh,700px)]")}>
+          expanded ? "min-h-0 flex-1 rounded-none border-0" : "h-[min(70dvh,700px)]")}>
       <div ref={frame} className="overflow-hidden" style={{
         width: width * zoom + VIEW_PADDING * 2, height: height * zoom + VIEW_PADDING * 2, padding: VIEW_PADDING,
       }}>
@@ -443,24 +448,26 @@ export function ZoneMapCanvas({ items, tables, selected, editing = false, disabl
       </div>
       </div>
       </div>
-      <Button ref={fullscreenButton}
+      {!fillViewport && <Button ref={fullscreenButton}
         className="absolute top-[max(0.75rem,env(safe-area-inset-top))] right-[max(0.75rem,env(safe-area-inset-right))] z-10 min-h-11 min-w-11 bg-background shadow-sm"
         variant="outline" aria-label={fullscreen ? t`Exit fullscreen` : t`Enter fullscreen`}
         title={fullscreen ? t`Exit fullscreen` : t`Enter fullscreen`}
         aria-expanded={fullscreen} disabled={cameraBusy || fullscreenPending} onClick={() => void changeFullscreen(!fullscreen)}>
         {fullscreen ? <Minimize aria-hidden="true" /> : <Maximize aria-hidden="true" />}
-      </Button>
+      </Button>}
       {fullscreen && fullscreenError && <p role="alert"
         className="absolute right-3 bottom-3 left-3 z-10 rounded-md border bg-background p-3 text-sm text-destructive">
         {fullscreenError}
       </p>}
       </div>
       {sidebar && <aside aria-label={t`Table order`}
-        className="min-w-0 space-y-4 rounded-xl border bg-card p-4 @3xl:max-h-[calc(70dvh+4.25rem)] @3xl:overflow-auto">
+        className={cn("min-w-0 space-y-4 rounded-xl border bg-card p-4",
+          fillViewport ? "min-h-0 overflow-auto overscroll-contain" : "@3xl:max-h-[calc(70dvh+4.25rem)] @3xl:overflow-auto")}>
         {sidebar}
       </aside>}
     </div>
   </div>
+  if (fillViewport) return <div className="flex min-h-0 min-w-0 flex-1 flex-col bg-background">{content}</div>
   return (
     <div ref={fullscreenHost} className="min-w-0 bg-background">
     <Dialog.Root open={fullscreen} onOpenChange={(open) => void changeFullscreen(open)}>
