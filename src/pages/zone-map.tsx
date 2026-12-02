@@ -172,8 +172,8 @@ function MapEditor({ zone, tables, saved, busy, savingError, onSave, onDirty }: 
         </aside>}
         <div key="canvas" className={preview ? 'min-w-0 lg:col-span-2' : 'min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1'}>
           <p className="mb-3 text-sm text-muted-foreground">{preview
-            ? t`Swipe to explore, tap a table to select it, or pinch to zoom the map.`
-            : t`Drag to move. Use arrow keys for 10-unit steps, Shift + arrow for 1. Swipe empty space to pan; pinch to zoom the map.`}</p>
+            ? t`Swipe to explore or tap a table to select it.`
+            : t`Drag to move. Use arrow keys for 10-unit steps, Shift + arrow for 1. Swipe empty space to pan.`}</p>
           {!preview && <p className="mb-3 text-sm text-muted-foreground">
             {t`Select an item and drag its bottom-right handle to resize. Arrow keys on the handle change its size.`}
           </p>}
@@ -185,7 +185,6 @@ function MapEditor({ zone, tables, saved, busy, savingError, onSave, onDirty }: 
             <span className="inline-flex items-center gap-1"><Users className="size-4" />{t`Seats`}</span>
             <span className="inline-flex items-center gap-1"><Sun className="size-4" />{t`Outdoor`}</span>
             <span className="inline-flex items-center gap-1"><Accessibility className="size-4" />{t`Accessible`}</span>
-            <span>{t`Map size: ${size.width} × ${size.height}. Zoom and swipe to explore; tables stay touch-friendly.`}</span>
           </div>
         </div>
         {!preview && current && <section className="space-y-3 rounded-xl border bg-card p-4 lg:col-start-1 lg:row-start-2">

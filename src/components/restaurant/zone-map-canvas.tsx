@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro'
 import { Dialog } from '@base-ui/react/dialog'
-import { Accessibility, Maximize, Minimize, MoveDiagonal2, Sun, Users, ZoomIn, ZoomOut } from 'lucide-react'
-import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type PointerEvent } from 'react'
+import { Accessibility, Maximize, Minimize, MoveDiagonal2, Sun, Users } from 'lucide-react'
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type PointerEvent } from 'react'
 import { Button } from '@/components/ui/button'
 import type { MapItem, RestaurantTable } from '@/features/restaurant/domain/restaurant'
 import { constrainItem, MAP_HEIGHT, MAP_WIDTH, type MapSize } from '@/features/restaurant/domain/zone-map'
@@ -29,7 +29,6 @@ function useMapCamera(size: MapSize, editing: boolean, disabled: boolean) {
     x: number; y: number; scrollX: number; scrollY: number
     zoom: number; distance: number; worldX: number; worldY: number
   } | undefined>(undefined)
-  const anchor = useRef<{ x: number; y: number } | undefined>(undefined)
 
   const attachViewport = useCallback((element: HTMLDivElement | null) => {
     viewport.current = element
@@ -65,24 +64,6 @@ function useMapCamera(size: MapSize, editing: boolean, disabled: boolean) {
     element.scrollLeft = worldX * liveZoom.current + VIEW_PADDING - x
     element.scrollTop = worldY * liveZoom.current + VIEW_PADDING - y
   }, [writeScale])
-
-  function changeZoom(value: number) {
-    const element = viewport.current
-    if (element) anchor.current = {
-      x: (element.scrollLeft + element.clientWidth / 2 - VIEW_PADDING) / liveZoom.current,
-      y: (element.scrollTop + element.clientHeight / 2 - VIEW_PADDING) / liveZoom.current,
-    }
-    liveZoom.current = clampZoom(value)
-    setZoom(liveZoom.current)
-  }
-
-  useLayoutEffect(() => {
-    liveZoom.current = zoom
-    if (!viewport.current || !anchor.current) return
-    viewport.current.scrollLeft = anchor.current.x * zoom + VIEW_PADDING - viewport.current.clientWidth / 2
-    viewport.current.scrollTop = anchor.current.y * zoom + VIEW_PADDING - viewport.current.clientHeight / 2
-    anchor.current = undefined
-  }, [zoom])
 
   useEffect(() => {
     const element = viewportElement
@@ -180,7 +161,7 @@ function useMapCamera(size: MapSize, editing: boolean, disabled: boolean) {
   }
 
   return {
-    zoom, cameraBusy, attachViewport, rememberScroll, surface, frame, isPinching, registerEdit, changeZoom,
+    zoom, cameraBusy, attachViewport, rememberScroll, surface, frame, isPinching, registerEdit,
     handlers: {
       onPointerDownCapture: down, onPointerMoveCapture: move,
       onPointerUpCapture: (event: PointerEvent<HTMLDivElement>) => end(event),
@@ -377,8 +358,7 @@ export function ZoneMapCanvas({ items, tables, selected, editing = false, disabl
   const ownsFullscreen = useRef(false)
   const fullscreenButton = useRef<HTMLButtonElement>(null)
   const size = useMemo(() => ({ width, height }), [width, height])
-  const { zoom, changeZoom, cameraBusy, attachViewport, rememberScroll, frame, surface, handlers, isPinching, registerEdit } = useMapCamera(size, editing, disabled)
-  const zoomDisabled = disabled || cameraBusy
+  const { zoom, cameraBusy, attachViewport, rememberScroll, frame, surface, handlers, isPinching, registerEdit } = useMapCamera(size, editing, disabled)
   useEffect(() => {
     function syncFullscreen() {
       if (!ownsFullscreen.current || document.fullscreenElement === fullscreenHost.current) return
@@ -426,15 +406,6 @@ export function ZoneMapCanvas({ items, tables, selected, editing = false, disabl
     }
   }
   const content = <>
-      {!fullscreen && <div role="group" aria-label={t`Map zoom`} className="flex flex-wrap items-center gap-2">
-        <Button className="min-h-11 min-w-11" variant="outline" aria-label={t`Zoom out`}
-          disabled={zoomDisabled || zoom <= 0.75} onClick={() => changeZoom(zoom - 0.25)}><ZoomOut aria-hidden="true" /></Button>
-        <span className="min-w-12 text-center text-sm tabular-nums" aria-live="polite">{Math.round(zoom * 100)}%</span>
-        <Button className="min-h-11 min-w-11" variant="outline" aria-label={t`Zoom in`}
-          disabled={zoomDisabled || zoom >= 1.5} onClick={() => changeZoom(zoom + 0.25)}><ZoomIn aria-hidden="true" /></Button>
-        <Button className="min-h-11" variant="outline" disabled={zoomDisabled || zoom === 1}
-          onClick={() => changeZoom(1)}>{t`Reset zoom`}</Button>
-      </div>}
       <div className={cn("relative min-w-0", fullscreen && "min-h-0 flex-1")}>
       <div ref={attachViewport} role="region" aria-label={t`Zone map canvas`} tabIndex={0}
         onPointerDownCapture={handlers.onPointerDownCapture} onPointerMoveCapture={handlers.onPointerMoveCapture}

@@ -38,6 +38,23 @@ function mount() {
   </QueryClientProvider></AppWrapper>)
 }
 
+async function zoomMap(factor: number) {
+  const canvas = screen.getByRole('region', { name: 'Zone map canvas' })
+  fireEvent.wheel(canvas, { ctrlKey: true, deltaY: -Math.log(factor) / 0.005 })
+  await waitFor(() => expect(screen.getByRole('button', { name: /^(Enter|Exit) fullscreen$/ })).toBeEnabled())
+}
+
+test('hides zoom controls, percentages and help text while retaining gesture zoom', async () => {
+  mount()
+  await screen.findByRole('region', { name: 'Zone map canvas' })
+  expect(screen.queryByRole('group', { name: 'Map zoom' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: /zoom/i })).not.toBeInTheDocument()
+  expect(screen.queryByText(/zoom|^\d+%$/i)).not.toBeInTheDocument()
+  await zoomMap(1.5)
+  expect(screen.getByRole('region', { name: 'Zone map canvas' }).firstElementChild?.firstElementChild)
+    .toHaveStyle({ transform: 'scale(1.5)' })
+})
+
 function mockBrowserFullscreen() {
   let active = false
   const request = vi.fn(() => {
@@ -177,7 +194,7 @@ test('enters and exits fullscreen while preserving map zoom, scroll and geometry
   const user = userEvent.setup()
   mount()
   await user.click(await screen.findByRole('button', { name: 'Place table 1' }))
-  await user.click(screen.getByRole('button', { name: 'Zoom in' }))
+  await zoomMap(1.25)
   const viewport = screen.getByRole('region', { name: 'Zone map canvas' })
   expect(viewport.parentElement).toContainElement(screen.getByRole('button', { name: 'Enter fullscreen' }))
   viewport.scrollLeft = 320
@@ -196,7 +213,7 @@ test('enters and exits fullscreen while preserving map zoom, scroll and geometry
   await waitFor(() => expect(fullscreen.getByRole('button', { name: 'Exit fullscreen' })).toBeEnabled())
   await user.click(fullscreen.getByRole('button', { name: 'Exit fullscreen' }))
   await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
-  expect(screen.getByText('150%')).toBeVisible()
+  expect(screen.getByRole('region', { name: 'Zone map canvas' }).firstElementChild?.firstElementChild).toHaveStyle({ transform: 'scale(1.5)' })
   expect(screen.getByLabelText('X position')).toHaveValue(20)
   expect(screen.getByLabelText('Y position')).toHaveValue(20)
   expect(saveZoneMap).not.toHaveBeenCalled()
@@ -205,7 +222,7 @@ test('enters and exits fullscreen while preserving map zoom, scroll and geometry
   await screen.findByRole('dialog', { name: 'Zone map' })
   await user.keyboard('{Escape}')
   await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
-  expect(screen.getByText('150%')).toBeVisible()
+  expect(screen.getByRole('region', { name: 'Zone map canvas' }).firstElementChild?.firstElementChild).toHaveStyle({ transform: 'scale(1.5)' })
 })
 
 test('selects tables in fullscreen preview without editing or saving the map', async () => {
@@ -397,7 +414,7 @@ test('places all 50 assigned tables alongside a large bar without shrinking them
   expect(placed).toHaveLength(50)
   expect(placed.every((item) => item.width === 104 && item.height === 88)).toBe(true)
   expect(placed.every((item) => item.x + item.width <= 2000 && item.y + item.height <= 1400)).toBe(true)
-  await user.click(screen.getByRole('button', { name: 'Zoom out' }))
+  await zoomMap(0.75)
   expect(screen.getByRole('button', { name: 'Save map' })).toBeDisabled()
   expect(saveZoneMap).toHaveBeenCalledTimes(1)
 })
@@ -406,9 +423,7 @@ test('zooms without changing saved geometry and keeps drag and resize coordinate
   const user = userEvent.setup()
   mount()
   await user.click(await screen.findByRole('button', { name: 'Place table 1' }))
-  await user.click(screen.getByRole('button', { name: 'Zoom out' }))
-  expect(screen.getByRole('button', { name: 'Zoom out' })).toBeDisabled()
-  expect(screen.getByText('75%')).toBeVisible()
+  await zoomMap(0.75)
   const table = within(screen.getByRole('region', { name: 'Zone map canvas' })).getByRole('button', { name: 'Table 1, 4 seats' })
   table.setPointerCapture = vi.fn()
   const pointer = { pointerId: 1, isPrimary: true, button: 0 }
@@ -425,9 +440,9 @@ test('zooms without changing saved geometry and keeps drag and resize coordinate
   expect(screen.getByLabelText('Width')).toHaveValue(204)
   expect(screen.getByLabelText('Height')).toHaveValue(128)
   await user.click(screen.getByRole('checkbox', { name: 'Preview table selection' }))
-  expect(screen.getByText('75%')).toBeVisible()
-  await user.click(screen.getByRole('button', { name: 'Reset zoom' }))
-  expect(screen.getByText('100%')).toBeVisible()
+  expect(screen.getByRole('region', { name: 'Zone map canvas' }).firstElementChild?.firstElementChild).toHaveStyle({ transform: 'scale(0.75)' })
+  await zoomMap(1 / 0.75)
+  expect(screen.getByRole('region', { name: 'Zone map canvas' }).firstElementChild?.firstElementChild).toHaveStyle({ transform: 'scale(1)' })
 })
 
 test('configures zone map size, preserves positions, rejects clipping and saves dimensions', async () => {
@@ -487,10 +502,10 @@ test('pinches only the map, cancels an in-progress edit and commits camera state
   expect(table.parentElement?.style.transform).toBe('')
   fireEvent.pointerMove(canvas, { ...second, clientX: 180, clientY: 80 })
   expect(canvas.firstElementChild?.firstElementChild).toHaveStyle({ transform: 'scale(1.5)' })
-  expect(screen.getByText('100%')).toBeVisible()
+  expect(table.style.minWidth).toBe('44px')
   fireEvent.pointerUp(canvas, second)
   fireEvent.pointerUp(table, first)
-  expect(screen.getByText('150%')).toBeVisible()
+  expect(table.style.minWidth).toBe('30px')
   expect(screen.getByLabelText('X position')).toHaveValue(20)
   expect(screen.getByRole('button', { name: 'Save map' })).toBeDisabled()
 })
@@ -518,7 +533,8 @@ test('pans over preview tables without selecting and confines trackpad zoom to t
   const wheel = new WheelEvent('wheel', { bubbles: true, cancelable: true, ctrlKey: true, deltaY: -120 })
   canvas.dispatchEvent(wheel)
   expect(wheel.defaultPrevented).toBe(true)
-  await screen.findByText('150%')
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Enter fullscreen' })).toBeEnabled())
+  expect(canvas.firstElementChild?.firstElementChild).toHaveStyle({ transform: 'scale(1.5)' })
   expect(screen.getByRole('button', { name: 'Save map' })).toBeDisabled()
   const outside = new WheelEvent('wheel', { bubbles: true, cancelable: true, ctrlKey: true, deltaY: -120 })
   document.body.dispatchEvent(outside)

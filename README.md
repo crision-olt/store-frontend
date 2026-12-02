@@ -605,14 +605,15 @@ changing the workspace size never scales or moves items.
 Reapply the service's `sql/zone-maps.sql` migration before using these settings.
 It adds dimension columns while preserving existing layouts and versions.
 
-Use the zoom controls (75%–150%) and scroll or swipe to explore the map.
+Pinch or use trackpad pinch/Ctrl+wheel to zoom (75%–150%), and scroll or swipe
+to explore the map. Zoom buttons, percentages, and zoom help text are not displayed.
 Zoom changes only the view, not saved coordinates. Tables remain at least
 54 x 54 CSS pixels even at the smallest zoom; resize handles remain at least
 44 x 44. Handles sit over the corners rather than covering the table's center,
 with a small viewport margin keeping them reachable at the map edges.
 The normal map viewport is capped at 70dvh/700px rather than stretching the mobile page.
 Use the **Enter fullscreen** icon inside the map's top-right corner to fill the
-browser window with only the map; the zoom controls are hidden.
+browser window with only the map.
 On supported browsers this also enters native fullscreen, hiding the browser
 toolbar like a fullscreen video. If unavailable or denied, a notice appears and
 the map still fills the current window.

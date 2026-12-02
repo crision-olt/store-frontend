@@ -560,8 +560,8 @@ msgid "Drag handles to reorder columns. Or focus a handle, press Space, then use
 msgstr "Drag handles to reorder columns. Or focus a handle, press Space, then use the arrow keys."
 
 #: src/pages/zone-map.tsx:171
-msgid "Drag to move. Use arrow keys for 10-unit steps, Shift + arrow for 1. Swipe empty space to pan; pinch to zoom the map."
-msgstr "Drag to move. Use arrow keys for 10-unit steps, Shift + arrow for 1. Swipe empty space to pan; pinch to zoom the map."
+msgid "Drag to move. Use arrow keys for 10-unit steps, Shift + arrow for 1. Swipe empty space to pan."
+msgstr "Drag to move. Use arrow keys for 10-unit steps, Shift + arrow for 1. Swipe empty space to pan."
 
 #: src/components/access/permission-list.tsx:41
 #: src/components/access/role-list.tsx:47
@@ -1321,8 +1321,8 @@ msgid "Subcategory name (Spanish)"
 msgstr "Subcategory name (Spanish)"
 
 #: src/pages/zone-map.tsx:170
-msgid "Swipe to explore, tap a table to select it, or pinch to zoom the map."
-msgstr "Swipe to explore, tap a table to select it, or pinch to zoom the map."
+msgid "Swipe to explore or tap a table to select it."
+msgstr "Swipe to explore or tap a table to select it."
 
 #: src/pages/zone-map.tsx:125
 #. placeholder {0}: table.number
