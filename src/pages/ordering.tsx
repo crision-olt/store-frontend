@@ -99,20 +99,18 @@ function OrderingMap({ zone, zones, staff, staffMembers, onZoneChange, onStaffCh
           </Select>
         </>}
         <div role="group" aria-label={t`Staff members`}
-          className="flex w-full min-w-0 max-w-full items-center gap-2 overflow-x-auto p-1 sm:w-auto sm:flex-1">
+          className="flex w-full min-w-0 max-w-full items-center gap-2 overflow-x-auto px-1 sm:w-auto sm:flex-1">
           {staffMembers.map((member) => <Button key={member.id} type="button" variant="ghost"
             ref={staff?.id === member.id ? revealSelectedStaff : undefined}
-            className="h-auto min-h-20 w-24 shrink-0 flex-col gap-1.5 rounded-xl px-2 py-2 aria-pressed:bg-accent aria-pressed:text-accent-foreground"
+            className="size-11 shrink-0 rounded-full p-0 aria-pressed:bg-accent aria-pressed:text-accent-foreground focus-visible:ring-inset"
             aria-label={`${getUserName(member)} (${member.email})`} aria-pressed={staff?.id === member.id}
-            title={`${getUserName(member)} (${member.email})`} disabled={!staff}
-            onClick={() => onStaffChange(member)}>
+            disabled={!staff} onClick={() => onStaffChange(member)}>
             <span className="relative">
-              <UserAvatar user={member} className="size-10 text-sm" />
+              <UserAvatar user={member} className="size-8 text-sm" />
               {staff?.id === member.id && <span className="absolute -right-1 -bottom-1 rounded-full bg-primary p-0.5 text-primary-foreground">
                 <Check aria-hidden="true" className="size-3" />
               </span>}
             </span>
-            <span className="w-full truncate text-xs">{getUserName(member)}</span>
           </Button>)}
         </div>
       </>}
