@@ -2,6 +2,7 @@ import { useLingui } from '@lingui/react/macro'
 import { useState, type FormEvent } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 import { RequireAuth } from '@/components/auth/require-auth'
+import { CatalogImageField } from '@/components/products/catalog-image-field'
 import { StoreLayout } from '@/components/store-layout'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -22,27 +23,33 @@ function CategoriesContent() {
   const location = useLocation()
   const [categoryName, setCategoryName] = useState('')
   const [categoryNameEs, setCategoryNameEs] = useState('')
+  const [categoryImageUrl, setCategoryImageUrl] = useState('')
   const [subcategoryName, setSubcategoryName] = useState('')
   const [subcategoryNameEs, setSubcategoryNameEs] = useState('')
+  const [subcategoryImageUrl, setSubcategoryImageUrl] = useState('')
   const [categoryId, setCategoryId] = useState('')
   const [editingCategory, setEditingCategory] = useState<Category>()
   const [editingCategoryName, setEditingCategoryName] = useState('')
   const [editingCategoryNameEs, setEditingCategoryNameEs] = useState('')
+  const [editingCategoryImageUrl, setEditingCategoryImageUrl] = useState('')
   const [editingSubcategory, setEditingSubcategory] = useState<Subcategory>()
   const [editingSubcategoryName, setEditingSubcategoryName] = useState('')
   const [editingSubcategoryNameEs, setEditingSubcategoryNameEs] = useState('')
+  const [editingSubcategoryImageUrl, setEditingSubcategoryImageUrl] = useState('')
   const categories = useCategories({ retry: false })
   const subcategories = useSubcategories(undefined, { retry: false })
   const categoryMutation = useCreateCategory({
     onSuccess: () => {
       setCategoryName('')
       setCategoryNameEs('')
+      setCategoryImageUrl('')
     },
   })
   const subcategoryMutation = useCreateSubcategory({
     onSuccess: () => {
       setSubcategoryName('')
       setSubcategoryNameEs('')
+      setSubcategoryImageUrl('')
     },
   })
   const updateCategoryMutation = useUpdateCategory({
@@ -67,7 +74,9 @@ function CategoriesContent() {
   const submitCategory = (event: FormEvent) => {
     event.preventDefault()
     if (categoryName.trim() && categoryNameEs.trim()) {
-      categoryMutation.mutate({ name: categoryName.trim(), nameEs: categoryNameEs.trim() })
+      categoryMutation.mutate({
+        name: categoryName.trim(), nameEs: categoryNameEs.trim(), imageUrl: categoryImageUrl.trim() || null,
+      })
     }
   }
   const submitSubcategory = (event: FormEvent) => {
@@ -75,6 +84,7 @@ function CategoriesContent() {
     if (subcategoryName.trim() && subcategoryNameEs.trim() && categoryId) {
       subcategoryMutation.mutate({
         name: subcategoryName.trim(), nameEs: subcategoryNameEs.trim(), categoryId: Number(categoryId),
+        imageUrl: subcategoryImageUrl.trim() || null,
       })
     }
   }
@@ -83,6 +93,7 @@ function CategoriesContent() {
     if (editingCategory && editingCategoryName.trim() && editingCategoryNameEs.trim()) {
       updateCategoryMutation.mutate({
         id: editingCategory.id, name: editingCategoryName.trim(), nameEs: editingCategoryNameEs.trim(),
+        imageUrl: editingCategoryImageUrl.trim() || null,
       })
     }
   }
@@ -92,6 +103,7 @@ function CategoriesContent() {
       updateSubcategoryMutation.mutate({
         id: editingSubcategory.id, name: editingSubcategoryName.trim(),
         nameEs: editingSubcategoryNameEs.trim(),
+        imageUrl: editingSubcategoryImageUrl.trim() || null,
       })
     }
   }
@@ -115,9 +127,14 @@ function CategoriesContent() {
                 <Input id="category-name" value={categoryName} onChange={(event) => setCategoryName(event.target.value)} maxLength={100} required />
                 <Label htmlFor="category-name-es">{t`Category name (Spanish)`}</Label>
                 <Input id="category-name-es" value={categoryNameEs} onChange={(event) => setCategoryNameEs(event.target.value)} maxLength={100} required />
+                <CatalogImageField id="category-image" label={t`Category image URL (optional)`}
+                  value={categoryImageUrl} onChange={setCategoryImageUrl} />
                 {categoryMutation.isError && <p role="alert" className="text-sm text-destructive">
                   {getProductErrorStatus(categoryMutation.error) === 409
-                    ? t`This category already exists.` : t`Could not create category. Please try again.`}
+                    ? t`This category already exists.`
+                    : getProductErrorStatus(categoryMutation.error) === 400
+                      ? t`Check the names and use an HTTP or HTTPS image URL without credentials.`
+                      : t`Could not create category. Please try again.`}
                 </p>}
                 <Button type="submit" disabled={!categoryName.trim() || !categoryNameEs.trim() || categoryMutation.isPending}>{t`Create category`}</Button>
               </form>
@@ -144,9 +161,14 @@ function CategoriesContent() {
                 <Input id="subcategory-name" value={subcategoryName} onChange={(event) => setSubcategoryName(event.target.value)} maxLength={100} required />
                 <Label htmlFor="subcategory-name-es">{t`Subcategory name (Spanish)`}</Label>
                 <Input id="subcategory-name-es" value={subcategoryNameEs} onChange={(event) => setSubcategoryNameEs(event.target.value)} maxLength={100} required />
+                <CatalogImageField id="subcategory-image" label={t`Subcategory image URL (optional)`}
+                  value={subcategoryImageUrl} onChange={setSubcategoryImageUrl} />
                 {subcategoryMutation.isError && <p role="alert" className="text-sm text-destructive">
                   {getProductErrorStatus(subcategoryMutation.error) === 409
-                    ? t`This subcategory already exists in the selected category.` : t`Could not create subcategory. Please try again.`}
+                    ? t`This subcategory already exists in the selected category.`
+                    : getProductErrorStatus(subcategoryMutation.error) === 400
+                      ? t`Check the names and use an HTTP or HTTPS image URL without credentials.`
+                      : t`Could not create subcategory. Please try again.`}
                 </p>}
                 <Button type="submit" disabled={!subcategoryName.trim() || !subcategoryNameEs.trim() || !categoryId || subcategoryMutation.isPending}>{t`Create subcategory`}</Button>
               </form>
@@ -168,6 +190,7 @@ function CategoriesContent() {
                       setEditingCategory(category)
                       setEditingCategoryName(category.name)
                       setEditingCategoryNameEs(category.nameEs ?? '')
+                      setEditingCategoryImageUrl(category.imageUrl ?? '')
                       updateCategoryMutation.reset()
                     }}>{t`Edit`}</Button>
                   </div>
@@ -179,7 +202,14 @@ function CategoriesContent() {
                       <Label htmlFor={`edit-category-name-es-${category.id}`}>{t`Category name (Spanish)`}</Label>
                       <Input id={`edit-category-name-es-${category.id}`} value={editingCategoryNameEs}
                         onChange={(event) => setEditingCategoryNameEs(event.target.value)} maxLength={100} required />
-                      {updateCategoryMutation.isError && <p role="alert" className="text-sm text-destructive">{t`Could not update category. Please try again.`}</p>}
+                      <CatalogImageField id={`edit-category-image-${category.id}`}
+                        label={t`Category image URL (optional)`} value={editingCategoryImageUrl}
+                        onChange={setEditingCategoryImageUrl} />
+                      {updateCategoryMutation.isError && <p role="alert" className="text-sm text-destructive">
+                        {getProductErrorStatus(updateCategoryMutation.error) === 400
+                          ? t`Check the names and use an HTTP or HTTPS image URL without credentials.`
+                          : t`Could not update category. Please try again.`}
+                      </p>}
                       <div className="flex gap-2">
                         <Button type="submit" disabled={!editingCategoryName.trim() || !editingCategoryNameEs.trim() || updateCategoryMutation.isPending}>{t`Save`}</Button>
                         <Button type="button" variant="outline" onClick={() => setEditingCategory(undefined)}>{t`Cancel`}</Button>
@@ -195,6 +225,7 @@ function CategoriesContent() {
                             setEditingSubcategory(item)
                             setEditingSubcategoryName(item.name)
                             setEditingSubcategoryNameEs(item.nameEs ?? '')
+                            setEditingSubcategoryImageUrl(item.imageUrl ?? '')
                             updateSubcategoryMutation.reset()
                           }}>{t`Edit`}</Button>
                         </div>
@@ -206,7 +237,14 @@ function CategoriesContent() {
                             <Label htmlFor={`edit-subcategory-name-es-${item.id}`}>{t`Subcategory name (Spanish)`}</Label>
                             <Input id={`edit-subcategory-name-es-${item.id}`} value={editingSubcategoryNameEs}
                               onChange={(event) => setEditingSubcategoryNameEs(event.target.value)} maxLength={100} required />
-                            {updateSubcategoryMutation.isError && <p role="alert" className="text-sm text-destructive">{t`Could not update subcategory. Please try again.`}</p>}
+                            <CatalogImageField id={`edit-subcategory-image-${item.id}`}
+                              label={t`Subcategory image URL (optional)`} value={editingSubcategoryImageUrl}
+                              onChange={setEditingSubcategoryImageUrl} />
+                            {updateSubcategoryMutation.isError && <p role="alert" className="text-sm text-destructive">
+                              {getProductErrorStatus(updateSubcategoryMutation.error) === 400
+                                ? t`Check the names and use an HTTP or HTTPS image URL without credentials.`
+                                : t`Could not update subcategory. Please try again.`}
+                            </p>}
                             <div className="flex gap-2">
                               <Button type="submit" disabled={!editingSubcategoryName.trim() || !editingSubcategoryNameEs.trim() || updateSubcategoryMutation.isPending}>{t`Save`}</Button>
                               <Button type="button" variant="outline" onClick={() => setEditingSubcategory(undefined)}>{t`Cancel`}</Button>
