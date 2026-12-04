@@ -70,7 +70,7 @@ export function TableOrderPanel({ number, staff, session, onClose, onClosed }: {
   const mutationError = add.error ?? decrease.error ?? close.error
 
   return <div className="@container min-h-full @lg:h-full">
-    <div className="relative grid min-h-full grid-rows-[auto_auto_1fr] gap-5 @lg:h-full @lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] @lg:grid-rows-[auto_minmax(0,1fr)]">
+    <div className="relative grid min-h-full grid-rows-[auto_auto_1fr] gap-5 @lg:h-full @lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] @lg:grid-rows-[auto_minmax(0,1fr)] @lg:gap-y-2">
     <header className="flex min-w-0 items-center justify-between gap-3 @lg:col-start-1 @lg:row-start-1">
       <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
         <h2 ref={heading} tabIndex={-1} className="text-lg font-semibold outline-none">{t`Table ${number}`}</h2>
