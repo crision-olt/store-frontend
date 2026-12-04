@@ -34,14 +34,11 @@ export function TableOrderPanel({ number, staff, session, onClose, onClosed }: {
   const [categoryId, setCategoryId] = useState<number>()
   const [subcategoryId, setSubcategoryId] = useState<number>()
   const [confirmation, setConfirmation] = useState<OrderVersion>()
-  const [notice, setNotice] = useState('')
   const products = useProducts(catalogQuery)
   const categories = useCategories()
   const subcategories = useSubcategories()
   const add = useAddOrderItem()
-  const decrease = useDecreaseOrderItem({
-    onSuccess: () => setNotice(t`Product removed.`),
-  })
+  const decrease = useDecreaseOrderItem()
   const close = useCloseTable({
     onError: () => setConfirmation(undefined),
     onSuccess: (saved) => {
@@ -149,7 +146,7 @@ export function TableOrderPanel({ number, staff, session, onClose, onClosed }: {
                 price={format.money(Math.round(product.price * 100))}
                 disabled={busy || confirmation !== undefined}
                 actionLabel={t`Add ${name}`} onClick={() => {
-                  setNotice(''); close.reset(); decrease.reset()
+                  close.reset(); decrease.reset()
                   add.mutate({ number, input: { ...version, productId: product.id, quantity: 1 } })
                 }} />
             </li>
@@ -160,7 +157,6 @@ export function TableOrderPanel({ number, staff, session, onClose, onClosed }: {
     <div className="flex min-w-0 flex-col gap-5 @lg:col-start-2 @lg:row-span-2 @lg:row-start-1 @lg:min-h-0 @lg:border-s @lg:ps-5">
     <section className="flex min-h-0 flex-1 flex-col gap-3 border-t pt-4 @lg:border-t-0 @lg:pt-0">
       <h3 className="font-semibold @lg:flex @lg:min-h-11 @lg:items-center @lg:pr-11">{t`Current order`}</h3>
-      {notice && <p role="status" className="text-sm">{notice}</p>}
       {mutationError && <p role="alert" className="text-sm text-destructive">
         {hasHttpStatus(mutationError, 409)
           ? t`The table changed. Review the refreshed order before trying again.`
@@ -174,11 +170,11 @@ export function TableOrderPanel({ number, staff, session, onClose, onClosed }: {
         disabled: busy || confirmation !== undefined,
         canIncrease: (productId) => products.data?.some((product) => product.id === productId) ?? false,
         onIncrease: (productId) => {
-          setNotice(''); close.reset(); decrease.reset()
+          close.reset(); decrease.reset()
           add.mutate({ number, input: { ...version, productId, quantity: 1 } })
         },
         onDecrease: (itemId) => {
-          setNotice(''); add.reset(); close.reset()
+          add.reset(); close.reset()
           decrease.mutate({ number, itemId, input: version })
         },
       }} /> : <p className="text-sm text-muted-foreground">{t`No orders yet. Adding the first product opens this table.`}</p>}

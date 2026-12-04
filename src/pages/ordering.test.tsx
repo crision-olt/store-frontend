@@ -258,7 +258,7 @@ test('shows grouped order quantities and adjusts one unit with the current versi
     staffId: 2, sessionId: 5, version: 1,
   }))
   await waitFor(() => expect(within(panel.getByRole('rowheader', { name: 'Coca-Cola' }).closest('tr')!).getByText('3')).toBeVisible())
-  expect(await panel.findByRole('status')).toHaveTextContent('Product removed.')
+  expect(panel.queryByText('Product removed.')).not.toBeInTheDocument()
   await user.click(panel.getByRole('button', { name: 'Increase Coca-Cola' }))
   await waitFor(() => expect(increase).toHaveBeenCalledWith(1, {
     staffId: 2, sessionId: 5, version: 2, productId: 8, quantity: 1,
