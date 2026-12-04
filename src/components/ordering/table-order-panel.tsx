@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro'
-import { X } from 'lucide-react'
+import { ChevronRight, House, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 import { OrderReceipt } from '@/components/ordering/order-receipt'
@@ -57,6 +57,8 @@ export function TableOrderPanel({ number, staff, session, onClose, onClosed }: {
   }, [products.data, categoryId, subcategoryId, search, i18n.locale])
   const groups = useMemo(() => subcategories.data?.filter((group) => group.categoryId === categoryId) ?? [],
     [subcategories.data, categoryId])
+  const selectedCategory = categories.data?.find((category) => category.id === categoryId)
+  const selectedSubcategory = groups.find((group) => group.id === subcategoryId)
   if ([products.error, categories.error, subcategories.error, add.error, close.error].some((error) => hasHttpStatus(error, 401))) {
     return <Navigate to={buildLinkWithRedirect('/login', location.pathname + location.search)} replace />
   }
@@ -88,6 +90,34 @@ export function TableOrderPanel({ number, staff, session, onClose, onClosed }: {
         <p role="alert">{t`Could not load product categories.`}</p>
         <Button variant="outline" onClick={() => { void categories.refetch(); void subcategories.refetch() }}>{t`Try again`}</Button>
       </div> : !categories.data || !subcategories.data ? <p>{t`Loading categories…`}</p> : <>
+        {selectedCategory && <nav aria-label={t`Product categories`}>
+          <ol className="flex flex-wrap items-center gap-x-1 text-sm">
+            <li>
+              <Button type="button" variant="ghost" className="min-h-11 gap-1 px-2"
+                onClick={() => { setCategoryId(undefined); setSubcategoryId(undefined); setSearch('') }}>
+                <House aria-hidden="true" className="size-4" />
+                {t`Categories`}
+              </Button>
+            </li>
+            <li className="flex min-w-0 items-center gap-1">
+              <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+              {selectedSubcategory
+                ? <Button type="button" variant="ghost" className="min-h-11 whitespace-normal px-2 text-start"
+                    onClick={() => setSubcategoryId(undefined)}>
+                    {localizedName(selectedCategory.name, selectedCategory.nameEs, i18n.locale)}
+                  </Button>
+                : <span aria-current="page" className="wrap-anywhere px-2 font-medium">
+                    {localizedName(selectedCategory.name, selectedCategory.nameEs, i18n.locale)}
+                  </span>}
+            </li>
+            {selectedSubcategory && <li className="flex min-w-0 items-center gap-1">
+              <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+              <span aria-current="page" className="wrap-anywhere px-2 font-medium">
+                {localizedName(selectedSubcategory.name, selectedSubcategory.nameEs, i18n.locale)}
+              </span>
+            </li>}
+          </ol>
+        </nav>}
         <div className="grid grid-cols-2 gap-3" role="group" aria-label={t`Categories`}>
           {categories.data.map((category) => <CatalogGroupButton key={category.id}
             label={localizedName(category.name, category.nameEs, i18n.locale)}

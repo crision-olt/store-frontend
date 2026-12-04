@@ -1302,6 +1302,9 @@ msgstr "Precio"
 msgid "Product added."
 msgstr "Producto añadido."
 
+msgid "Product categories"
+msgstr "Categorías de productos"
+
 #: src/components/products/products-table.tsx:111
 msgid "Product filters"
 msgstr "Filtros de productos"

@@ -342,6 +342,30 @@ test('shows direct category products immediately and subcategory products only i
   expect(screen.queryByRole('button', { name: 'Sodas' })).not.toBeInTheDocument()
 })
 
+test('shows the catalog path and navigates back to the category or categories', async () => {
+  renderOrdering()
+  const user = await selectStaff()
+  await user.click(screen.getByRole('button', { name: /Table 1/ }))
+  expect(screen.queryByRole('navigation', { name: 'Product categories' })).not.toBeInTheDocument()
+
+  await user.click(screen.getByRole('button', { name: 'Drinks' }))
+  const trail = screen.getByRole('navigation', { name: 'Product categories' })
+  expect(within(trail).getByText('Drinks')).toHaveAttribute('aria-current', 'page')
+  await user.click(screen.getByRole('button', { name: 'Sodas' }))
+  expect(within(trail).getByText('Sodas')).toHaveAttribute('aria-current', 'page')
+  await user.click(within(trail).getByRole('button', { name: 'Drinks' }))
+  expect(screen.getByRole('button', { name: 'Add Coca-Cola' })).toBeVisible()
+
+  await user.type(screen.getByLabelText('Search products'), 'cola')
+  await user.click(within(trail).getByRole('button', { name: 'Categories' }))
+  expect(screen.queryByRole('navigation', { name: 'Product categories' })).not.toBeInTheDocument()
+  expect(screen.getByLabelText('Search products')).toHaveValue('')
+  expect(screen.getByLabelText('Search products')).toBeDisabled()
+  expect(screen.queryByRole('button', { name: 'Add Coca-Cola' })).not.toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Food' }))
+  expect(screen.getByRole('button', { name: 'Add Bread' })).toBeVisible()
+})
+
 test('switches staff in one click using visible bubbles and highlights who receives subsequent attribution', async () => {
   const add = vi.spyOn(orderingUseCases, 'addItem').mockResolvedValue(session)
   vi.spyOn(orderingUseCases, 'listSessions').mockResolvedValue([session])
