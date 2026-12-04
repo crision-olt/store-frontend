@@ -29,6 +29,7 @@ export function TableOrderPanel({ number, staff, session, onClose, onClosed }: {
   const location = useLocation()
   const format = useOrderFormatting()
   const heading = useRef<HTMLHeadingElement>(null)
+  const catalogHeading = useRef<HTMLHeadingElement>(null)
   const [search, setSearch] = useState('')
   const [categoryId, setCategoryId] = useState<number>()
   const [subcategoryId, setSubcategoryId] = useState<number>()
@@ -85,7 +86,7 @@ export function TableOrderPanel({ number, staff, session, onClose, onClosed }: {
           : t`Could not save this change. Reload the order before retrying to check whether it was saved.`}
     </p>}
     <section className="space-y-3">
-      <h3 className="font-semibold">{t`Products`}</h3>
+      <h3 ref={catalogHeading} tabIndex={-1} className="font-semibold">{t`Products`}</h3>
       {categories.isError || subcategories.isError ? <div>
         <p role="alert">{t`Could not load product categories.`}</p>
         <Button variant="outline" onClick={() => { void categories.refetch(); void subcategories.refetch() }}>{t`Try again`}</Button>
@@ -94,7 +95,7 @@ export function TableOrderPanel({ number, staff, session, onClose, onClosed }: {
           <ol className="flex flex-wrap items-center gap-x-1 text-sm">
             <li>
               <Button type="button" variant="ghost" className="min-h-11 gap-1 px-2"
-                onClick={() => { setCategoryId(undefined); setSubcategoryId(undefined); setSearch('') }}>
+                onClick={() => { catalogHeading.current?.focus(); setCategoryId(undefined); setSubcategoryId(undefined); setSearch('') }}>
                 <House aria-hidden="true" className="size-4" />
                 {t`Categories`}
               </Button>
@@ -103,7 +104,7 @@ export function TableOrderPanel({ number, staff, session, onClose, onClosed }: {
               <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
               {selectedSubcategory
                 ? <Button type="button" variant="ghost" className="min-h-11 whitespace-normal px-2 text-start"
-                    onClick={() => setSubcategoryId(undefined)}>
+                    onClick={() => { catalogHeading.current?.focus(); setSubcategoryId(undefined) }}>
                     {localizedName(selectedCategory.name, selectedCategory.nameEs, i18n.locale)}
                   </Button>
                 : <span aria-current="page" className="wrap-anywhere px-2 font-medium">
@@ -118,21 +119,23 @@ export function TableOrderPanel({ number, staff, session, onClose, onClosed }: {
             </li>}
           </ol>
         </nav>}
-        <div className="grid grid-cols-2 gap-3" role="group" aria-label={t`Categories`}>
+        {categoryId === undefined && <div className="grid grid-cols-2 gap-3" role="group" aria-label={t`Categories`}>
           {categories.data.map((category) => <CatalogGroupButton key={category.id}
             label={localizedName(category.name, category.nameEs, i18n.locale)}
             imageUrl={category.imageUrl} selected={categoryId === category.id}
-            onClick={() => { setCategoryId(category.id); setSubcategoryId(undefined); setSearch('') }} />)}
-        </div>
-        {categoryId !== undefined && groups.length > 0 && <div className="grid grid-cols-2 gap-3" role="group" aria-label={t`Subcategories`}>
-          <CatalogGroupButton label={t`Without subcategory`} selected={subcategoryId === undefined}
-            onClick={() => setSubcategoryId(undefined)} />
-          {groups.map((group) => <CatalogGroupButton key={group.id}
-            label={localizedName(group.name, group.nameEs, i18n.locale)}
-            imageUrl={group.imageUrl} selected={subcategoryId === group.id}
-            onClick={() => setSubcategoryId(group.id)} />)}
+            onClick={() => { catalogHeading.current?.focus(); setCategoryId(category.id); setSubcategoryId(undefined); setSearch('') }} />)}
+        </div>}
+        {categoryId !== undefined && groups.length > 0 && <div className="space-y-3">
+          <h4 className="text-sm font-medium">{t`Subcategories`}</h4>
+          <div className="grid grid-cols-2 gap-3" role="group" aria-label={t`Subcategories`}>
+            {groups.map((group) => <CatalogGroupButton key={group.id}
+              label={localizedName(group.name, group.nameEs, i18n.locale)}
+              imageUrl={group.imageUrl} selected={subcategoryId === group.id}
+              onClick={() => setSubcategoryId(group.id)} />)}
+          </div>
         </div>}
       </>}
+      {categoryId !== undefined && <h4 className="border-t pt-3 text-sm font-medium">{t`Products`}</h4>}
       <Label htmlFor="order-product-search">{t`Search products`}</Label>
       <Input id="order-product-search" type="search" value={search} disabled={categoryId === undefined}
         onChange={(event) => setSearch(event.target.value)} />

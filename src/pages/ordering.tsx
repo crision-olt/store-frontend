@@ -113,17 +113,16 @@ function OrderingMap({ zone, zones, staff, staffMembers, onZoneChange, onStaffCh
             </SelectContent>
           </Select>
         </>}
-        {tableNumber === undefined && staffControls}
+        {staffControls}
       </>}
-      sidebar={tableNumber !== undefined && staff ? <>
-        <div className="py-2 @3xl:pr-16">{staffControls}</div>
-        <TableOrderPanel key={`${staff.id}-${tableNumber}`} number={tableNumber} staff={staff} session={session}
+      sidebar={tableNumber !== undefined && staff
+        ? <TableOrderPanel key={`${staff.id}-${tableNumber}`} number={tableNumber} staff={staff} session={session}
           onClose={() => setSelected(undefined)}
           onClosed={(closed) => {
             setReceipt(closed)
             setSelected((currentSelected) => currentSelected === selected ? undefined : currentSelected)
           }} />
-      </> : undefined}
+        : undefined}
     />
     {receipt && <p role="status" className="shrink-0 border-t bg-card p-3 text-sm">
       {t`Table ${receipt.tableNumber} closed. Invoice #${receipt.id} saved.`} <Link to="/invoices" className="underline">{t`View invoices`}</Link>
