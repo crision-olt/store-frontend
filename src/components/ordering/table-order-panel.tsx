@@ -157,7 +157,7 @@ export function TableOrderPanel({ number, staff, session, onClose, onClosed }: {
         </ul>
       )}
     </section>
-    <div className="flex min-w-0 flex-col gap-5 @lg:col-start-2 @lg:row-span-2 @lg:row-start-1">
+    <div className="flex min-w-0 flex-col gap-5 @lg:col-start-2 @lg:row-span-2 @lg:row-start-1 @lg:border-s @lg:ps-5">
     <section className="flex flex-1 flex-col gap-3 border-t pt-4 @lg:border-t-0 @lg:pt-0">
       <h3 className="font-semibold @lg:flex @lg:min-h-11 @lg:items-center @lg:pr-11">{t`Current order`}</h3>
       {notice && <p role="status" className="text-sm">{notice}</p>}
