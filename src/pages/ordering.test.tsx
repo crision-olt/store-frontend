@@ -219,6 +219,9 @@ test('adds products with selected staff, session version and preserves attributi
   }))
   const panel = within(screen.getByRole('complementary', { name: 'Table order' }))
   expect(await panel.findByRole('rowheader', { name: 'Coca-Cola' })).toBeVisible()
+  expect(panel.queryByText('Product added.')).not.toBeInTheDocument()
+  expect(panel.getByRole('heading', { name: 'Table 1' }).closest('header'))
+    .toHaveTextContent('Taking orders as Alex Rivera')
   await user.click(panel.getByRole('button', { name: 'Details for Coca-Cola' }))
   expect(panel.getByText(/Added by staff@example.test/)).toBeVisible()
 })
@@ -255,6 +258,7 @@ test('shows grouped order quantities and adjusts one unit with the current versi
     staffId: 2, sessionId: 5, version: 1,
   }))
   await waitFor(() => expect(within(panel.getByRole('rowheader', { name: 'Coca-Cola' }).closest('tr')!).getByText('3')).toBeVisible())
+  expect(await panel.findByRole('status')).toHaveTextContent('Product removed.')
   await user.click(panel.getByRole('button', { name: 'Increase Coca-Cola' }))
   await waitFor(() => expect(increase).toHaveBeenCalledWith(1, {
     staffId: 2, sessionId: 5, version: 2, productId: 8, quantity: 1,
@@ -409,7 +413,9 @@ test('shows partial-payment status and keeps a stale-close failure visible', asy
   await user.click(screen.getByRole('button', { name: /Table 1/ }))
   await user.click(screen.getByRole('button', { name: 'Close table and generate invoice' }))
   await user.click(screen.getByRole('button', { name: 'Confirm close' }))
-  expect(await screen.findByRole('alert')).toHaveTextContent('The table changed')
+  const alert = await screen.findByRole('alert')
+  expect(alert).toHaveTextContent('The table changed')
+  expect(screen.getByRole('heading', { name: 'Current order' }).parentElement).toContainElement(alert)
 })
 
 test('shows direct category products immediately and subcategory products only in their group', async () => {

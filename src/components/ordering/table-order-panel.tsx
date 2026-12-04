@@ -38,9 +38,7 @@ export function TableOrderPanel({ number, staff, session, onClose, onClosed }: {
   const products = useProducts(catalogQuery)
   const categories = useCategories()
   const subcategories = useSubcategories()
-  const add = useAddOrderItem({
-    onSuccess: () => setNotice(t`Product added.`),
-  })
+  const add = useAddOrderItem()
   const decrease = useDecreaseOrderItem({
     onSuccess: () => setNotice(t`Product removed.`),
   })
@@ -71,27 +69,19 @@ export function TableOrderPanel({ number, staff, session, onClose, onClosed }: {
   const staffName = getUserName(staff)
   const mutationError = add.error ?? decrease.error ?? close.error
 
-  return <div className="@container flex min-h-full flex-col gap-5">
-    <header className="flex items-center justify-between gap-3">
-      <h2 ref={heading} tabIndex={-1} className="text-lg font-semibold outline-none">{t`Table ${number}`}</h2>
-      <Button variant="ghost" size="icon" className="min-h-11 min-w-11 shrink-0" aria-label={t`Close order panel`}
+  return <div className="@container min-h-full">
+    <div className="relative grid min-h-full grid-rows-[auto_auto_1fr] gap-5 @lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] @lg:grid-rows-[auto_1fr]">
+    <header className="flex min-w-0 items-center justify-between gap-3 @lg:col-start-1 @lg:row-start-1">
+      <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
+        <h2 ref={heading} tabIndex={-1} className="text-lg font-semibold outline-none">{t`Table ${number}`}</h2>
+        <p className="wrap-anywhere text-sm text-muted-foreground">{t`Taking orders as ${staffName}`}</p>
+      </div>
+      <Button variant="ghost" size="icon" className="min-h-11 min-w-11 shrink-0 @lg:absolute @lg:top-0 @lg:right-0" aria-label={t`Close order panel`}
         onClick={onClose} disabled={busy}>
         <X aria-hidden="true" />
       </Button>
     </header>
-    <p className="wrap-anywhere text-sm text-muted-foreground">{t`Taking orders as ${staffName}`}</p>
-    {notice && <p role="status" className="text-sm">{notice}</p>}
-    {mutationError && <p role="alert" className="text-sm text-destructive">
-      {hasHttpStatus(mutationError, 409)
-        ? t`The table changed. Review the refreshed order before trying again.`
-        : mutationError === decrease.error && hasHttpStatus(mutationError, 400)
-          ? t`This product cannot be reduced below the amount already paid.`
-          : hasHttpStatus(mutationError, 400)
-          ? t`This selection is no longer valid. Check the staff member and quantities.`
-          : t`Could not save this change. Reload the order before retrying to check whether it was saved.`}
-    </p>}
-    <div className="grid flex-1 gap-5 @lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-    <section className="min-w-0 space-y-3">
+    <section className="min-w-0 space-y-3 @lg:col-start-1 @lg:row-start-2">
       <h3 ref={catalogHeading} tabIndex={-1} className="font-semibold">{t`Products`}</h3>
       {categories.isError || subcategories.isError ? <div>
         <p role="alert">{t`Could not load product categories.`}</p>
@@ -167,9 +157,19 @@ export function TableOrderPanel({ number, staff, session, onClose, onClosed }: {
         </ul>
       )}
     </section>
-    <div className="flex min-w-0 flex-col gap-5">
+    <div className="flex min-w-0 flex-col gap-5 @lg:col-start-2 @lg:row-span-2 @lg:row-start-1">
     <section className="flex flex-1 flex-col gap-3 border-t pt-4 @lg:border-t-0 @lg:pt-0">
-      <h3 className="font-semibold">{t`Current order`}</h3>
+      <h3 className="font-semibold @lg:flex @lg:min-h-11 @lg:items-center @lg:pr-11">{t`Current order`}</h3>
+      {notice && <p role="status" className="text-sm">{notice}</p>}
+      {mutationError && <p role="alert" className="text-sm text-destructive">
+        {hasHttpStatus(mutationError, 409)
+          ? t`The table changed. Review the refreshed order before trying again.`
+          : mutationError === decrease.error && hasHttpStatus(mutationError, 400)
+            ? t`This product cannot be reduced below the amount already paid.`
+            : hasHttpStatus(mutationError, 400)
+            ? t`This selection is no longer valid. Check the staff member and quantities.`
+            : t`Could not save this change. Reload the order before retrying to check whether it was saved.`}
+      </p>}
       {session ? <OrderReceipt session={session} controls={{
         disabled: busy || confirmation !== undefined,
         canIncrease: (productId) => products.data?.some((product) => product.id === productId) ?? false,
