@@ -420,7 +420,7 @@ export function ZoneMapCanvas({ items, tables, selected, editing = false, disabl
   const content = <div className={cn("@container min-w-0", expanded && "flex min-h-0 flex-1 flex-col")}>
     <div className={cn("grid min-w-0", sidebar && "gap-3 @5xl:grid-cols-[minmax(16rem,1fr)_minmax(0,50rem)]",
       expanded && "min-h-0 flex-1", fullscreen && "overflow-auto",
-      fillViewport && sidebar && "grid-rows-[minmax(8rem,1fr)_minmax(0,1fr)] @5xl:grid-rows-1")}>
+      fillViewport && sidebar && "grid-rows-[minmax(8rem,1fr)_minmax(0,1fr)] @5xl:grid-rows-1 @5xl:gap-x-0")}>
       <div className={cn("relative flex min-w-0 flex-col", expanded && "min-h-0")}>
       {toolbar && <div className={cn("flex min-h-17 shrink-0 flex-wrap items-center gap-3 border border-b-0 bg-card",
         fillViewport
@@ -464,7 +464,7 @@ export function ZoneMapCanvas({ items, tables, selected, editing = false, disabl
       </div>
       {sidebar && <aside aria-label={t`Table order`}
         className={cn("min-w-0 space-y-4 rounded-xl border bg-card p-4",
-          fillViewport ? "min-h-0 overflow-auto overscroll-contain" : "@5xl:max-h-[calc(70dvh+4.25rem)] @5xl:overflow-auto")}>
+          fillViewport ? "min-h-0 overflow-auto overscroll-contain @5xl:rounded-s-none" : "@5xl:max-h-[calc(70dvh+4.25rem)] @5xl:overflow-auto")}>
         {sidebar}
       </aside>}
     </div>
