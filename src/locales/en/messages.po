@@ -1916,3 +1916,19 @@ msgstr "Order history"
 #: src/components/ordering/table-order-panel.tsx
 msgid "This product cannot be reduced below the amount already paid."
 msgstr "This product cannot be reduced below the amount already paid."
+
+#: src/components/ordering/order-items-table.tsx
+msgid "Product"
+msgstr "Product"
+
+#: src/components/ordering/order-items-table.tsx
+msgid "Units"
+msgstr "Units"
+
+#: src/components/ordering/order-items-table.tsx
+msgid "Details for {name}"
+msgstr "Details for {name}"
+
+#: src/components/ordering/order-items-table.tsx
+msgid "No products in this order."
+msgstr "No products in this order."

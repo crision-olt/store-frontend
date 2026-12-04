@@ -218,8 +218,9 @@ test('adds products with selected staff, session version and preserves attributi
     staffId: 2, productId: 8, quantity: 1, sessionId: null, version: 0,
   }))
   const panel = within(screen.getByRole('complementary', { name: 'Table order' }))
-  expect(await panel.findByText(/Added by staff@example.test/)).toBeVisible()
-  expect(panel.getByText('3 × Coca-Cola')).toBeVisible()
+  expect(await panel.findByRole('rowheader', { name: 'Coca-Cola' })).toBeVisible()
+  await user.click(panel.getByRole('button', { name: 'Details for Coca-Cola' }))
+  expect(panel.getByText(/Added by staff@example.test/)).toBeVisible()
 })
 
 test('shows grouped order quantities and adjusts one unit with the current version', async () => {
@@ -233,18 +234,39 @@ test('shows grouped order quantities and adjusts one unit with the current versi
   const user = await selectStaff()
   await user.click(screen.getByRole('button', { name: /Table 1/ }))
   const panel = within(screen.getByRole('complementary', { name: 'Table order' }))
-  expect(panel.getByText('4 × Coca-Cola')).toBeVisible()
-  await user.click(panel.getByText('Order history'))
+  const table = panel.getByRole('table', { name: 'Current order' })
+  expect(within(table).getAllByRole('columnheader').map((header) => header.textContent))
+    .toEqual(['Product', 'Units', 'Unit price', 'Total'])
+  const row = within(table).getByRole('rowheader', { name: 'Coca-Cola' }).closest('tr')!
+  expect(within(row).getByText('4')).toBeVisible()
+  expect(within(row).getByText('€3.34')).toBeVisible()
+  expect(within(row).getByText('€13.36')).toBeVisible()
+  const details = within(row).getByRole('button', { name: 'Details for Coca-Cola' })
+  expect(details).toHaveAttribute('aria-expanded', 'false')
+  expect(panel.queryByText(/Added by Another staff/)).not.toBeInTheDocument()
+  await user.click(details)
+  expect(details).toHaveAttribute('aria-expanded', 'true')
   expect(panel.getByText(/Added by Another staff/)).toBeVisible()
+  expect(panel.getByText(/Added by Another staff/).closest('tr')).toBe(row.nextElementSibling)
+  await user.click(details)
+  expect(panel.queryByText(/Added by Another staff/)).not.toBeInTheDocument()
   await user.click(panel.getByRole('button', { name: 'Decrease Coca-Cola' }))
   await waitFor(() => expect(decrease).toHaveBeenCalledWith(1, 8, {
     staffId: 2, sessionId: 5, version: 1,
   }))
-  expect(await panel.findByText('3 × Coca-Cola')).toBeVisible()
+  await waitFor(() => expect(within(panel.getByRole('rowheader', { name: 'Coca-Cola' }).closest('tr')!).getByText('3')).toBeVisible())
   await user.click(panel.getByRole('button', { name: 'Increase Coca-Cola' }))
   await waitFor(() => expect(increase).toHaveBeenCalledWith(1, {
     staffId: 2, sessionId: 5, version: 2, productId: 8, quantity: 1,
   }))
+})
+
+test('shows an empty order table after the last unit is removed', async () => {
+  renderOrdering([{ ...session, items: [], totalCents: 0, balanceCents: 0 }])
+  const user = await selectStaff()
+  await user.click(screen.getByRole('button', { name: /Table 1/ }))
+  const table = screen.getByRole('table', { name: 'Current order' })
+  expect(within(table).getByText('No products in this order.')).toBeVisible()
 })
 
 test('disables reductions that would remove paid units or exceed the unpaid balance', async () => {

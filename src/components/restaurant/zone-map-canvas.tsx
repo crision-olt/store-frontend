@@ -418,7 +418,7 @@ export function ZoneMapCanvas({ items, tables, selected, editing = false, disabl
   }
   const expanded = fullscreen || fillViewport
   const content = <div className={cn("@container min-w-0", expanded && "flex min-h-0 flex-1 flex-col")}>
-    <div className={cn("grid min-w-0", sidebar && "gap-3 @5xl:grid-cols-[minmax(16rem,1fr)_44rem]",
+    <div className={cn("grid min-w-0", sidebar && "gap-3 @5xl:grid-cols-[minmax(16rem,1fr)_minmax(0,50rem)]",
       expanded && "min-h-0 flex-1", fullscreen && "overflow-auto",
       fillViewport && sidebar && "grid-rows-[minmax(8rem,1fr)_minmax(0,1fr)] @5xl:grid-rows-1")}>
       <div className={cn("relative flex min-w-0 flex-col", expanded && "min-h-0")}>

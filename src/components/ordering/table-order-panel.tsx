@@ -71,7 +71,7 @@ export function TableOrderPanel({ number, staff, session, onClose, onClosed }: {
   const staffName = getUserName(staff)
   const mutationError = add.error ?? decrease.error ?? close.error
 
-  return <div className="@container space-y-5">
+  return <div className="@container flex min-h-full flex-col gap-5">
     <header className="flex items-center justify-between gap-3">
       <h2 ref={heading} tabIndex={-1} className="text-lg font-semibold outline-none">{t`Table ${number}`}</h2>
       <Button variant="ghost" size="icon" className="min-h-11 min-w-11 shrink-0" aria-label={t`Close order panel`}
@@ -90,7 +90,7 @@ export function TableOrderPanel({ number, staff, session, onClose, onClosed }: {
           ? t`This selection is no longer valid. Check the staff member and quantities.`
           : t`Could not save this change. Reload the order before retrying to check whether it was saved.`}
     </p>}
-    <div className="grid gap-5 @lg:grid-cols-2">
+    <div className="grid flex-1 gap-5 @lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
     <section className="min-w-0 space-y-3">
       <h3 ref={catalogHeading} tabIndex={-1} className="font-semibold">{t`Products`}</h3>
       {categories.isError || subcategories.isError ? <div>
@@ -167,8 +167,8 @@ export function TableOrderPanel({ number, staff, session, onClose, onClosed }: {
         </ul>
       )}
     </section>
-    <div className="min-w-0 space-y-5">
-    <section className="space-y-3 border-t pt-4 @lg:border-t-0 @lg:pt-0">
+    <div className="flex min-w-0 flex-col gap-5">
+    <section className="flex flex-1 flex-col gap-3 border-t pt-4 @lg:border-t-0 @lg:pt-0">
       <h3 className="font-semibold">{t`Current order`}</h3>
       {session ? <OrderReceipt session={session} controls={{
         disabled: busy || confirmation !== undefined,
