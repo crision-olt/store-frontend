@@ -74,7 +74,8 @@ export function OrderItemsTable({ session, groups, controls }: {
   controls: OrderControls
 }) {
   const { t } = useLingui()
-  return <div role="region" aria-label={t`Current order`} tabIndex={0} className="max-w-full overflow-x-auto">
+  return <div role="region" aria-label={t`Current order`} tabIndex={0}
+    className="min-h-0 max-h-60 max-w-full overflow-auto overscroll-contain @lg:max-h-none @lg:flex-1">
     <table aria-label={t`Current order`} className="w-full min-w-[26rem] text-sm">
       <thead className="border-b text-xs text-muted-foreground">
         <tr>

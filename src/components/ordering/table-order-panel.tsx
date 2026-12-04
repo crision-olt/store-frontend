@@ -69,8 +69,8 @@ export function TableOrderPanel({ number, staff, session, onClose, onClosed }: {
   const staffName = getUserName(staff)
   const mutationError = add.error ?? decrease.error ?? close.error
 
-  return <div className="@container min-h-full">
-    <div className="relative grid min-h-full grid-rows-[auto_auto_1fr] gap-5 @lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] @lg:grid-rows-[auto_1fr]">
+  return <div className="@container min-h-full @lg:h-full">
+    <div className="relative grid min-h-full grid-rows-[auto_auto_1fr] gap-5 @lg:h-full @lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] @lg:grid-rows-[auto_minmax(0,1fr)]">
     <header className="flex min-w-0 items-center justify-between gap-3 @lg:col-start-1 @lg:row-start-1">
       <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
         <h2 ref={heading} tabIndex={-1} className="text-lg font-semibold outline-none">{t`Table ${number}`}</h2>
@@ -81,7 +81,7 @@ export function TableOrderPanel({ number, staff, session, onClose, onClosed }: {
         <X aria-hidden="true" />
       </Button>
     </header>
-    <section className="min-w-0 space-y-3 @lg:col-start-1 @lg:row-start-2">
+    <section className="min-w-0 space-y-3 @lg:col-start-1 @lg:row-start-2 @lg:min-h-0 @lg:overflow-y-auto">
       <h3 ref={catalogHeading} tabIndex={-1} className="font-semibold">{t`Products`}</h3>
       {categories.isError || subcategories.isError ? <div>
         <p role="alert">{t`Could not load product categories.`}</p>
@@ -157,8 +157,8 @@ export function TableOrderPanel({ number, staff, session, onClose, onClosed }: {
         </ul>
       )}
     </section>
-    <div className="flex min-w-0 flex-col gap-5 @lg:col-start-2 @lg:row-span-2 @lg:row-start-1 @lg:border-s @lg:ps-5">
-    <section className="flex flex-1 flex-col gap-3 border-t pt-4 @lg:border-t-0 @lg:pt-0">
+    <div className="flex min-w-0 flex-col gap-5 @lg:col-start-2 @lg:row-span-2 @lg:row-start-1 @lg:min-h-0 @lg:border-s @lg:ps-5">
+    <section className="flex min-h-0 flex-1 flex-col gap-3 border-t pt-4 @lg:border-t-0 @lg:pt-0">
       <h3 className="font-semibold @lg:flex @lg:min-h-11 @lg:items-center @lg:pr-11">{t`Current order`}</h3>
       {notice && <p role="status" className="text-sm">{notice}</p>}
       {mutationError && <p role="alert" className="text-sm text-destructive">
@@ -183,7 +183,7 @@ export function TableOrderPanel({ number, staff, session, onClose, onClosed }: {
         },
       }} /> : <p className="text-sm text-muted-foreground">{t`No orders yet. Adding the first product opens this table.`}</p>}
     </section>
-    {session && <section className="space-y-3 border-t pt-4">
+    {session && <section className="shrink-0 space-y-3 border-t pt-4">
       <h3 className="font-semibold">{t`Close table`}</h3>
       <p className="text-sm text-muted-foreground">{t`Generate the invoice and free this table. No payment will be recorded.`}</p>
       {!confirmation ? <Button className="min-h-11 w-full whitespace-normal" disabled={busy}

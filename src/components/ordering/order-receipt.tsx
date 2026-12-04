@@ -39,7 +39,7 @@ export function OrderReceipt({ session, controls }: { session: TableSession; con
         </p>
       </li>)}
     </ul>}
-    <div className={controls ? 'mt-auto space-y-4 pt-4' : 'space-y-4'}>
+    <div className={controls ? 'mt-auto shrink-0 space-y-4 pt-4' : 'space-y-4'}>
       {controls && dates}
       <dl className="space-y-2 border-t pt-3 text-sm">
         <div className="flex justify-between gap-3"><dt>{t`Total`}</dt><dd>{format.money(session.totalCents)}</dd></div>
