@@ -1896,3 +1896,23 @@ msgstr "Nombre de la zona"
 #: src/pages/zones.tsx:143
 msgid "Zones"
 msgstr "Zonas"
+
+#: src/components/ordering/order-receipt.tsx
+msgid "Decrease {name}"
+msgstr "Reducir {name}"
+
+#: src/components/ordering/order-receipt.tsx
+msgid "Increase {name}"
+msgstr "Aumentar {name}"
+
+#: src/components/ordering/table-order-panel.tsx
+msgid "Product removed."
+msgstr "Producto eliminado."
+
+#: src/components/ordering/order-receipt.tsx
+msgid "Order history"
+msgstr "Historial del pedido"
+
+#: src/components/ordering/table-order-panel.tsx
+msgid "This product cannot be reduced below the amount already paid."
+msgstr "No se puede reducir este producto por debajo de lo que ya se ha pagado."

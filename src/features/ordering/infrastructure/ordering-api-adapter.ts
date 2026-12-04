@@ -68,6 +68,9 @@ export function createOrderingApi(serviceUrl: string): OrderingRepository {
     async addItem(number, input) {
       return sessionSchema.parse(await request(`/tables/${number}/items`, undefined, input))
     },
+    async decreaseItem(number, itemId, input) {
+      return sessionSchema.parse(await request(`/tables/${number}/items/${itemId}/decrease`, undefined, input))
+    },
     async recordPayment(number, input) {
       return sessionSchema.parse(await request(`/tables/${number}/payments`, undefined, input))
     },

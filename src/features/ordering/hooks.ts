@@ -33,6 +33,7 @@ export function useInvoices(before?: number) {
 }
 
 type ItemVariables = { number: number; input: AddOrderItem }
+type DecreaseVariables = { number: number; itemId: number; input: OrderVersion }
 type PaymentVariables = { number: number; input: RecordPayment }
 type CloseVariables = { number: number; input: OrderVersion }
 
@@ -69,6 +70,11 @@ function useOrderMutation<T>(
 export function useAddOrderItem(options?: EndpointMutationOptions<TableSession, ItemVariables>) {
   return useOrderMutation(mutationKeys.addOrderItem,
     ({ number, input }: ItemVariables) => orderingUseCases.addItem(number, input), options)
+}
+
+export function useDecreaseOrderItem(options?: EndpointMutationOptions<TableSession, DecreaseVariables>) {
+  return useOrderMutation(mutationKeys.decreaseOrderItem,
+    ({ number, itemId, input }: DecreaseVariables) => orderingUseCases.decreaseItem(number, itemId, input), options)
 }
 
 export function useRecordTablePayment(options?: EndpointMutationOptions<TableSession, PaymentVariables>) {

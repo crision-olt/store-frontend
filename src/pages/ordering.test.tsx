@@ -222,6 +222,38 @@ test('adds products with selected staff, session version and preserves attributi
   expect(panel.getByText('3 × Coca-Cola')).toBeVisible()
 })
 
+test('shows grouped order quantities and adjusts one unit with the current version', async () => {
+  const second = { ...item, id: 8, quantity: 1, staffName: 'Another staff' }
+  const grouped = { ...session, items: [item, second], totalCents: 1336, balanceCents: 1336 }
+  const decreased = { ...session, version: 2 }
+  const increase = vi.spyOn(orderingUseCases, 'addItem').mockResolvedValue(grouped)
+  const decrease = vi.spyOn(orderingUseCases, 'decreaseItem').mockResolvedValue(decreased)
+  vi.spyOn(orderingUseCases, 'listSessions').mockResolvedValue([decreased])
+  renderOrdering([grouped])
+  const user = await selectStaff()
+  await user.click(screen.getByRole('button', { name: /Table 1/ }))
+  const panel = within(screen.getByRole('complementary', { name: 'Table order' }))
+  expect(panel.getByText('4 × Coca-Cola')).toBeVisible()
+  await user.click(panel.getByText('Order history'))
+  expect(panel.getByText(/Added by Another staff/)).toBeVisible()
+  await user.click(panel.getByRole('button', { name: 'Decrease Coca-Cola' }))
+  await waitFor(() => expect(decrease).toHaveBeenCalledWith(1, 8, {
+    staffId: 2, sessionId: 5, version: 1,
+  }))
+  expect(await panel.findByText('3 × Coca-Cola')).toBeVisible()
+  await user.click(panel.getByRole('button', { name: 'Increase Coca-Cola' }))
+  await waitFor(() => expect(increase).toHaveBeenCalledWith(1, {
+    staffId: 2, sessionId: 5, version: 2, productId: 8, quantity: 1,
+  }))
+})
+
+test('disables reductions that would remove paid units or exceed the unpaid balance', async () => {
+  renderOrdering([{ ...session, items: [{ ...item, paidQuantity: 3 }], paidCents: 1002, balanceCents: 0 }])
+  const user = await selectStaff()
+  await user.click(screen.getByRole('button', { name: /Table 1/ }))
+  expect(screen.getByRole('button', { name: 'Decrease Coca-Cola' })).toBeDisabled()
+})
+
 test('closes a table and exposes its invoice without claiming a payment', async () => {
   const closed = { ...session, version: 2, state: 'closed' as const, closedAt: item.addedAt }
   const close = vi.spyOn(orderingUseCases, 'closeTable').mockResolvedValue(closed)

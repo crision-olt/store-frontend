@@ -25,6 +25,11 @@ test('validates raw snapshot responses and sends credentialed versioned mutation
   const closed = { ...saved, state: 'closed', closedAt: saved.openedAt, version: 2 }
   fetcher.mockResolvedValue(new Response(JSON.stringify(closed)))
   const closeInput = { staffId: 2, sessionId: 1, version: 1 }
+  expect(await orderingApiRepository.decreaseItem(1, 1, closeInput)).toEqual(closed)
+  expect(fetcher).toHaveBeenLastCalledWith(expect.stringContaining('/ordering/tables/1/items/1/decrease'), expect.objectContaining({
+    credentials: 'include', method: 'POST', body: JSON.stringify(closeInput),
+  }))
+  fetcher.mockResolvedValue(new Response(JSON.stringify(closed)))
   expect(await orderingApiRepository.closeTable(1, closeInput)).toEqual(closed)
   expect(fetcher).toHaveBeenLastCalledWith(expect.stringContaining('/ordering/tables/1/close'), expect.objectContaining({
     credentials: 'include', method: 'POST', body: JSON.stringify(closeInput),

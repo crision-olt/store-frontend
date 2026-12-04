@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import type { OrderVersion, StaffMember, TableSession } from '@/features/ordering/domain/ordering'
 import { getUserName } from '@/features/users/domain/user-profile'
-import { useAddOrderItem, useCloseTable } from '@/features/ordering/hooks'
+import { useAddOrderItem, useCloseTable, useDecreaseOrderItem } from '@/features/ordering/hooks'
 import { useCategories, useProducts, useSubcategories } from '@/features/products/hooks'
 import { hasHttpStatus } from '@/features/restaurant/application/http-error'
 import { useOrderFormatting } from '@/hooks/use-order-formatting'
@@ -41,6 +41,9 @@ export function TableOrderPanel({ number, staff, session, onClose, onClosed }: {
   const add = useAddOrderItem({
     onSuccess: () => setNotice(t`Product added.`),
   })
+  const decrease = useDecreaseOrderItem({
+    onSuccess: () => setNotice(t`Product removed.`),
+  })
   const close = useCloseTable({
     onError: () => setConfirmation(undefined),
     onSuccess: (saved) => {
@@ -60,15 +63,15 @@ export function TableOrderPanel({ number, staff, session, onClose, onClosed }: {
     [subcategories.data, categoryId])
   const selectedCategory = categories.data?.find((category) => category.id === categoryId)
   const selectedSubcategory = groups.find((group) => group.id === subcategoryId)
-  if ([products.error, categories.error, subcategories.error, add.error, close.error].some((error) => hasHttpStatus(error, 401))) {
+  if ([products.error, categories.error, subcategories.error, add.error, decrease.error, close.error].some((error) => hasHttpStatus(error, 401))) {
     return <Navigate to={buildLinkWithRedirect('/login', location.pathname + location.search)} replace />
   }
-  const busy = add.isPending || close.isPending
+  const busy = add.isPending || decrease.isPending || close.isPending
   const version = { staffId: staff.id, sessionId: session?.id ?? null, version: session?.version ?? 0 }
   const staffName = getUserName(staff)
-  const mutationError = add.error ?? close.error
+  const mutationError = add.error ?? decrease.error ?? close.error
 
-  return <div className="space-y-5">
+  return <div className="@container space-y-5">
     <header className="flex items-center justify-between gap-3">
       <h2 ref={heading} tabIndex={-1} className="text-lg font-semibold outline-none">{t`Table ${number}`}</h2>
       <Button variant="ghost" size="icon" className="min-h-11 min-w-11 shrink-0" aria-label={t`Close order panel`}
@@ -81,11 +84,14 @@ export function TableOrderPanel({ number, staff, session, onClose, onClosed }: {
     {mutationError && <p role="alert" className="text-sm text-destructive">
       {hasHttpStatus(mutationError, 409)
         ? t`The table changed. Review the refreshed order before trying again.`
-        : hasHttpStatus(mutationError, 400)
+        : mutationError === decrease.error && hasHttpStatus(mutationError, 400)
+          ? t`This product cannot be reduced below the amount already paid.`
+          : hasHttpStatus(mutationError, 400)
           ? t`This selection is no longer valid. Check the staff member and quantities.`
           : t`Could not save this change. Reload the order before retrying to check whether it was saved.`}
     </p>}
-    <section className="space-y-3">
+    <div className="grid gap-5 @lg:grid-cols-2">
+    <section className="min-w-0 space-y-3">
       <h3 ref={catalogHeading} tabIndex={-1} className="font-semibold">{t`Products`}</h3>
       {categories.isError || subcategories.isError ? <div>
         <p role="alert">{t`Could not load product categories.`}</p>
@@ -153,7 +159,7 @@ export function TableOrderPanel({ number, staff, session, onClose, onClosed }: {
                 price={format.money(Math.round(product.price * 100))}
                 disabled={busy || confirmation !== undefined}
                 actionLabel={t`Add ${name}`} onClick={() => {
-                  setNotice(''); close.reset()
+                  setNotice(''); close.reset(); decrease.reset()
                   add.mutate({ number, input: { ...version, productId: product.id, quantity: 1 } })
                 }} />
             </li>
@@ -161,15 +167,27 @@ export function TableOrderPanel({ number, staff, session, onClose, onClosed }: {
         </ul>
       )}
     </section>
-    <section className="space-y-3 border-t pt-4">
+    <div className="min-w-0 space-y-5">
+    <section className="space-y-3 border-t pt-4 @lg:border-t-0 @lg:pt-0">
       <h3 className="font-semibold">{t`Current order`}</h3>
-      {session ? <OrderReceipt session={session} /> : <p className="text-sm text-muted-foreground">{t`No orders yet. Adding the first product opens this table.`}</p>}
+      {session ? <OrderReceipt session={session} controls={{
+        disabled: busy || confirmation !== undefined,
+        canIncrease: (productId) => products.data?.some((product) => product.id === productId) ?? false,
+        onIncrease: (productId) => {
+          setNotice(''); close.reset(); decrease.reset()
+          add.mutate({ number, input: { ...version, productId, quantity: 1 } })
+        },
+        onDecrease: (itemId) => {
+          setNotice(''); add.reset(); close.reset()
+          decrease.mutate({ number, itemId, input: version })
+        },
+      }} /> : <p className="text-sm text-muted-foreground">{t`No orders yet. Adding the first product opens this table.`}</p>}
     </section>
     {session && <section className="space-y-3 border-t pt-4">
       <h3 className="font-semibold">{t`Close table`}</h3>
       <p className="text-sm text-muted-foreground">{t`Generate the invoice and free this table. No payment will be recorded.`}</p>
       {!confirmation ? <Button className="min-h-11 w-full whitespace-normal" disabled={busy}
-        onClick={() => { add.reset(); close.reset(); setConfirmation(version) }}>{t`Close table and generate invoice`}</Button>
+        onClick={() => { add.reset(); decrease.reset(); close.reset(); setConfirmation(version) }}>{t`Close table and generate invoice`}</Button>
         : <div className="space-y-2 rounded-lg border p-3">
           <p className="text-sm">{t`Close this order for ${format.money(session.totalCents)} and generate its invoice?`}</p>
           <Button type="button" className="min-h-11 w-full" disabled={busy} onClick={() =>
@@ -179,5 +197,7 @@ export function TableOrderPanel({ number, staff, session, onClose, onClosed }: {
           <Button type="button" variant="outline" className="w-full" disabled={busy} onClick={() => setConfirmation(undefined)}>{t`Cancel`}</Button>
         </div>}
     </section>}
+    </div>
+    </div>
   </div>
 }

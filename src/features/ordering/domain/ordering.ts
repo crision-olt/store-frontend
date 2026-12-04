@@ -66,6 +66,7 @@ export interface OrderingRepository {
   listSessions(signal: AbortSignal): Promise<TableSession[]>
   listInvoices(before: number | undefined, signal: AbortSignal): Promise<TableSession[]>
   addItem(number: number, input: AddOrderItem): Promise<TableSession>
+  decreaseItem(number: number, itemId: number, input: OrderVersion): Promise<TableSession>
   recordPayment(number: number, input: RecordPayment): Promise<TableSession>
   closeTable(number: number, input: OrderVersion): Promise<TableSession>
 }
