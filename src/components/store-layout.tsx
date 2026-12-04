@@ -113,12 +113,8 @@ export function StoreLayout({ children, immersive = false, fullscreenControl }: 
               </Dialog.Popup>
             </Dialog.Portal>
           </Dialog.Root>
+          {immersive && fullscreenControl}
         </div>
-        {immersive && fullscreenControl && (
-          <div className="fixed top-[max(0.75rem,env(safe-area-inset-top))] right-[max(0.75rem,env(safe-area-inset-right))] z-20">
-            {fullscreenControl}
-          </div>
-        )}
       </aside>
       <main className={cn('min-w-0 flex-1 bg-muted/30',
         immersive ? 'h-full overflow-hidden' : 'pt-[max(4rem,calc(env(safe-area-inset-top)+3.25rem))]')}>

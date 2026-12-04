@@ -261,6 +261,8 @@ test('keeps the table order open through outside presses and Escape until its cl
   await user.click(screen.getByRole('button', { name: /Table 1/ }))
   const panel = screen.getByRole('complementary', { name: 'Table order' })
   expect(panel).toBeVisible()
+  expect(screen.getByRole('group', { name: 'Staff members' }).parentElement)
+    .toHaveClass('pl-[max(7.5rem,calc(env(safe-area-inset-left)+7.5rem))]')
   await user.keyboard('{Escape}')
   expect(panel).toBeVisible()
   await user.click(screen.getByRole('region', { name: 'Zone map canvas' }))

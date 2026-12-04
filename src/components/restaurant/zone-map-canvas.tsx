@@ -424,7 +424,7 @@ export function ZoneMapCanvas({ items, tables, selected, editing = false, disabl
       <div className={cn("relative flex min-w-0 flex-col", expanded && "min-h-0")}>
       {toolbar && <div className={cn("flex min-h-17 shrink-0 flex-wrap items-center gap-3 border border-b-0 bg-card",
         fillViewport
-          ? "px-3 py-2 pl-[max(4.25rem,calc(env(safe-area-inset-left)+3.5rem))]"
+          ? "px-3 py-2 pl-[max(7.5rem,calc(env(safe-area-inset-left)+7.5rem))]"
           : "rounded-t-xl p-3 pr-17")}>{toolbar}</div>}
       <div ref={attachViewport} role="region" aria-label={t`Zone map canvas`} tabIndex={0}
         onPointerDownCapture={handlers.onPointerDownCapture} onPointerMoveCapture={handlers.onPointerMoveCapture}

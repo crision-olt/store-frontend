@@ -92,11 +92,11 @@ describe('store navigation', () => {
     expect(screen.getByText('Ordering content')).toBeVisible()
   })
 
-  it('places the immersive fullscreen control at the right edge', () => {
+  it('places the immersive fullscreen control beside navigation', () => {
     renderLayout('/ordering', <button aria-label="Maximize">Maximize</button>)
     const maximize = screen.getByRole('button', { name: 'Maximize' })
-    expect(maximize.parentElement).toHaveClass('right-[max(0.75rem,env(safe-area-inset-right))]')
-    expect(screen.getByRole('button', { name: 'Open navigation' }).parentElement)
-      .toHaveClass('left-[max(0.75rem,env(safe-area-inset-left))]')
+    const navigation = screen.getByRole('button', { name: 'Open navigation' })
+    expect(maximize.parentElement).toBe(navigation.parentElement)
+    expect(maximize.parentElement).toHaveClass('left-[max(0.75rem,env(safe-area-inset-left))]', 'gap-2')
   })
 })
