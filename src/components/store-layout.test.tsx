@@ -5,12 +5,13 @@ import { I18nProvider } from '@lingui/react'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import type { ReactNode } from 'react'
 import { SessionQueryProvider } from '@/providers/session-query-provider'
 import { StoreLayout } from './store-layout'
 
 vi.mock('@/hooks/use-session-guard', () => ({ useSessionGuard: () => undefined }))
 
-function renderLayout(path: string) {
+function renderLayout(path: string, fullscreenControl?: ReactNode) {
   i18n.loadAndActivate({ locale: 'en', messages: {} })
   return render(
     <I18nProvider i18n={i18n}>
@@ -18,7 +19,7 @@ function renderLayout(path: string) {
         <SessionQueryProvider>
           <Routes>
             <Route path="/products" element={<StoreLayout><div>Products content</div></StoreLayout>} />
-            <Route path="/ordering" element={<StoreLayout immersive><div>Ordering content</div></StoreLayout>} />
+            <Route path="/ordering" element={<StoreLayout immersive fullscreenControl={fullscreenControl}><div>Ordering content</div></StoreLayout>} />
             <Route path="/categories" element={<StoreLayout><div>Categories content</div></StoreLayout>} />
             <Route path="/allergens" element={<StoreLayout><div>Allergens content</div></StoreLayout>} />
             <Route path="/discounts" element={<StoreLayout><div>Discounts content</div></StoreLayout>} />
@@ -89,5 +90,13 @@ describe('store navigation', () => {
     await user.click(screen.getByRole('link', { name: 'Table ordering' }))
     expect(request).toHaveBeenCalledWith({ navigationUI: 'hide' })
     expect(screen.getByText('Ordering content')).toBeVisible()
+  })
+
+  it('places the immersive fullscreen control at the right edge', () => {
+    renderLayout('/ordering', <button aria-label="Maximize">Maximize</button>)
+    const maximize = screen.getByRole('button', { name: 'Maximize' })
+    expect(maximize.parentElement).toHaveClass('right-[max(0.75rem,env(safe-area-inset-right))]')
+    expect(screen.getByRole('button', { name: 'Open navigation' }).parentElement)
+      .toHaveClass('left-[max(0.75rem,env(safe-area-inset-left))]')
   })
 })

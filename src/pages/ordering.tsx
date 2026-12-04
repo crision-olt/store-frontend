@@ -120,7 +120,7 @@ function OrderingMap({ zone, zones, staff, staffMembers, onZoneChange, onStaffCh
       onOpenChange={(_, details) => details.cancel()}>
       <Dialog.Portal>
         <Dialog.Backdrop className="pointer-events-none fixed inset-0 z-[60] bg-black/40 backdrop-blur-md" />
-        <Dialog.Popup className="fixed top-1/2 right-4 z-[70] max-h-[calc(100dvh-2rem)] w-[min(24rem,calc(100vw-2rem))] -translate-y-1/2 overflow-auto overscroll-contain rounded-2xl border bg-card p-4 shadow-2xl outline-none">
+        <Dialog.Popup className="fixed inset-y-0 right-0 z-[70] w-[min(24rem,100%)] overflow-auto overscroll-contain border bg-card p-4 shadow-2xl outline-none">
           <Dialog.Title className="sr-only">{t`Table order`}</Dialog.Title>
           <div className="py-2">{staffControls}</div>
           <TableOrderPanel key={`${staff.id}-${tableNumber}`} number={tableNumber} staff={staff} session={session}
