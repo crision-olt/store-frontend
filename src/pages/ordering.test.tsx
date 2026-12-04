@@ -217,7 +217,7 @@ test('adds products with selected staff, session version and preserves attributi
   await waitFor(() => expect(add).toHaveBeenCalledWith(1, {
     staffId: 2, productId: 8, quantity: 1, sessionId: null, version: 0,
   }))
-  const panel = within(screen.getByRole('dialog', { name: 'Table order' }))
+  const panel = within(screen.getByRole('complementary', { name: 'Table order' }))
   expect(await panel.findByText(/Added by staff@example.test/)).toBeVisible()
   expect(panel.getByText('3 × Coca-Cola')).toBeVisible()
 })
@@ -251,7 +251,7 @@ test('opens dashboard navigation on demand without leaving the full-window order
   expect(within(screen.getByRole('dialog')).getByRole('link', { name: 'Products' })).toBeVisible()
   await user.click(screen.getByRole('button', { name: 'Close navigation' }))
   await user.click(screen.getByRole('button', { name: /Table 1/ }))
-  expect(screen.getByRole('dialog', { name: 'Table order' })).toBeVisible()
+  expect(screen.getByRole('complementary', { name: 'Table order' })).toBeVisible()
   expect(screen.getByLabelText('Zone')).toHaveTextContent('Main room')
 })
 
@@ -259,14 +259,14 @@ test('keeps the table order open through outside presses and Escape until its cl
   renderOrdering()
   const user = await selectStaff()
   await user.click(screen.getByRole('button', { name: /Table 1/ }))
-  const dialog = screen.getByRole('dialog', { name: 'Table order' })
-  expect(dialog).toBeVisible()
+  const panel = screen.getByRole('complementary', { name: 'Table order' })
+  expect(panel).toBeVisible()
   await user.keyboard('{Escape}')
-  expect(dialog).toBeVisible()
+  expect(panel).toBeVisible()
   await user.click(screen.getByRole('region', { name: 'Zone map canvas' }))
-  expect(dialog).toBeVisible()
-  await user.click(within(dialog).getByRole('button', { name: 'Close order panel' }))
-  expect(screen.queryByRole('dialog', { name: 'Table order' })).not.toBeInTheDocument()
+  expect(panel).toBeVisible()
+  await user.click(within(panel).getByRole('button', { name: 'Close order panel' }))
+  expect(screen.queryByRole('complementary', { name: 'Table order' })).not.toBeInTheDocument()
   expect(screen.getByRole('region', { name: 'Zone map canvas' })).toBeVisible()
 })
 
@@ -287,12 +287,42 @@ test('switches the open order panel when another table on the map is selected', 
   })
   const user = await selectStaff()
   await user.click(screen.getByRole('button', { name: /Table 1/ }))
-  const panel = screen.getByRole('dialog', { name: 'Table order' })
+  const panel = screen.getByRole('complementary', { name: 'Table order' })
+  const map = screen.getByRole('region', { name: 'Zone map canvas' })
+  expect(panel.parentElement).toContainElement(map)
+  expect(panel).not.toContainElement(map)
   const table2 = screen.getByRole('button', { name: /Table 2/ })
   await user.click(table2)
-  expect(screen.getByRole('dialog', { name: 'Table order' })).toBe(panel)
+  expect(screen.getByRole('complementary', { name: 'Table order' })).toBe(panel)
   expect(within(panel).getByRole('heading', { name: 'Table 2' })).toBeVisible()
   expect(table2).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('keeps the newly selected table open when a previous table finishes closing', async () => {
+  let finishClose: ((closed: TableSession) => void) | undefined
+  vi.spyOn(orderingUseCases, 'closeTable').mockImplementation(() =>
+    new Promise<TableSession>((resolve) => { finishClose = resolve }))
+  vi.spyOn(orderingUseCases, 'listSessions').mockResolvedValue([])
+  const { client } = renderOrdering([session])
+  act(() => {
+    client.setQueryData(queryKeys.zones, [
+      { id: 2, name: 'Main room', isBase: true, hasOutside: false, tableNumbers: [1, 2] },
+    ])
+    client.setQueryData(queryKeys.zoneMap(2), {
+      version: 1, items: [
+        { id: 'table-1', kind: 'table', tableNumber: 1, x: 30, y: 30, width: 120, height: 100 },
+        { id: 'table-2', kind: 'table', tableNumber: 2, x: 180, y: 30, width: 120, height: 100 },
+      ],
+    })
+  })
+  const user = await selectStaff()
+  await user.click(screen.getByRole('button', { name: /Table 1/ }))
+  await user.click(screen.getByRole('button', { name: 'Close table and generate invoice' }))
+  await user.click(screen.getByRole('button', { name: 'Confirm close' }))
+  await user.click(screen.getByRole('button', { name: /Table 2/ }))
+  await act(async () => finishClose?.({ ...session, version: 2, state: 'closed', closedAt: item.addedAt }))
+  expect(within(screen.getByRole('complementary', { name: 'Table order' }))
+    .getByRole('heading', { name: 'Table 2' })).toBeVisible()
 })
 
 test('keeps the expanded canvas mounted while another zone map loads', async () => {
@@ -389,7 +419,7 @@ test('switches staff in one click using visible bubbles and highlights who recei
   expect(screen.queryByRole('dialog', { name: 'Who is taking orders?' })).not.toBeInTheDocument()
   expect(sam).toHaveAttribute('aria-pressed', 'true')
   expect(alex).toHaveAttribute('aria-pressed', 'false')
-  expect(screen.getByRole('dialog', { name: 'Table order' })).toHaveTextContent('Taking orders as Sam')
+  expect(screen.getByRole('complementary', { name: 'Table order' })).toHaveTextContent('Taking orders as Sam')
   expect(screen.getByLabelText('Zone')).toHaveTextContent('Main room')
   await user.click(screen.getByRole('button', { name: 'Drinks' }))
   await user.click(screen.getByRole('button', { name: 'Add Coca-Cola' }))
@@ -403,15 +433,15 @@ test('locks at exactly one minute of inactivity, resets on interaction and disca
   await user.click(screen.getByRole('button', { name: /Table 1/ }))
   await user.click(screen.getByRole('button', { name: 'Close table and generate invoice' }))
   vi.useFakeTimers()
-  const orderDialog = screen.getByRole('dialog', { name: 'Table order' })
-  fireEvent.pointerDown(orderDialog)
+  const orderPanel = screen.getByRole('complementary', { name: 'Table order' })
+  fireEvent.pointerDown(orderPanel)
   act(() => vi.advanceTimersByTime(59_000))
-  fireEvent.pointerMove(orderDialog)
+  fireEvent.pointerMove(orderPanel)
   act(() => vi.advanceTimersByTime(59_999))
-  expect(screen.getByRole('dialog', { name: 'Table order' })).toBeVisible()
+  expect(screen.getByRole('complementary', { name: 'Table order' })).toBeVisible()
   act(() => vi.advanceTimersByTime(1))
   expect(screen.getByRole('dialog', { name: 'Who is taking orders?' })).toBeVisible()
-  expect(screen.queryByRole('dialog', { name: 'Table order' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('complementary', { name: 'Table order' })).not.toBeInTheDocument()
   expect(close).not.toHaveBeenCalled()
   vi.useRealTimers()
   await user.click(screen.getByRole('button', { name: 'Sam (another@example.test)' }))

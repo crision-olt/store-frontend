@@ -115,20 +115,16 @@ function OrderingMap({ zone, zones, staff, staffMembers, onZoneChange, onStaffCh
         </>}
         {tableNumber === undefined && staffControls}
       </>}
+      sidebar={tableNumber !== undefined && staff ? <>
+        <div className="py-2 @3xl:pr-16">{staffControls}</div>
+        <TableOrderPanel key={`${staff.id}-${tableNumber}`} number={tableNumber} staff={staff} session={session}
+          onClose={() => setSelected(undefined)}
+          onClosed={(closed) => {
+            setReceipt(closed)
+            setSelected((currentSelected) => currentSelected === selected ? undefined : currentSelected)
+          }} />
+      </> : undefined}
     />
-    {tableNumber !== undefined && staff && <Dialog.Root open modal={false} disablePointerDismissal
-      onOpenChange={(_, details) => details.cancel()}>
-      <Dialog.Portal>
-        <Dialog.Backdrop className="pointer-events-none fixed inset-0 z-[60] bg-black/40 backdrop-blur-md" />
-        <Dialog.Popup className="fixed inset-y-0 right-0 z-[70] w-[min(24rem,100%)] overflow-auto overscroll-contain border bg-card p-4 shadow-2xl outline-none">
-          <Dialog.Title className="sr-only">{t`Table order`}</Dialog.Title>
-          <div className="py-2">{staffControls}</div>
-          <TableOrderPanel key={`${staff.id}-${tableNumber}`} number={tableNumber} staff={staff} session={session}
-            onClose={() => setSelected(undefined)}
-            onClosed={(closed) => { setReceipt(closed); setSelected(undefined) }} />
-        </Dialog.Popup>
-      </Dialog.Portal>
-    </Dialog.Root>}
     {receipt && <p role="status" className="shrink-0 border-t bg-card p-3 text-sm">
       {t`Table ${receipt.tableNumber} closed. Invoice #${receipt.id} saved.`} <Link to="/invoices" className="underline">{t`View invoices`}</Link>
     </p>}
