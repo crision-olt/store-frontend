@@ -106,6 +106,7 @@ it('shows a pending product inside the table without changing the cache and keep
   expect(screen.queryByRole('dialog', { name: 'Create product' })).not.toBeInTheDocument()
   await user.click(trigger)
   await fillRequired(user)
+  await user.type(screen.getByLabelText('Product image URL (optional)'), 'https://images.example.test/mug.webp')
   await user.click(screen.getByRole('combobox', { name: 'Allergens (optional)' }))
   await user.click(await screen.findByRole('option', { name: 'Eggs' }))
   await user.click(screen.getByRole('option', { name: 'Milk' }))
@@ -115,7 +116,7 @@ it('shows a pending product inside the table without changing the cache and keep
   expect(createProduct).toHaveBeenCalledOnce()
   expect(vi.mocked(createProduct).mock.calls[0][0]).toEqual({
     name: 'Blue Mug', nameEs: 'Taza azul', sku: 'MUG-1', description: null,
-    categoryId: 1, subcategoryId: null, price: 9.99, allergenIds: [3, 7],
+    categoryId: 1, subcategoryId: null, price: 9.99, allergenIds: [3, 7], imageUrl: 'https://images.example.test/mug.webp',
   })
   expect(screen.getByRole('button', { name: 'Creating product…' })).toHaveAttribute('aria-disabled', 'true')
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()

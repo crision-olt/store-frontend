@@ -3,6 +3,7 @@ export type Product = {
   name: string
   nameEs: string | null
   description: string | null
+  imageUrl?: string | null
   sku: string
   categoryId: number
   categoryName: string
@@ -18,4 +19,4 @@ export type Product = {
 export type ProductInput = Pick<
   Product,
   'name' | 'description' | 'sku' | 'categoryId' | 'subcategoryId' | 'price' | 'allergenIds'
-> & { nameEs: string }
+> & { nameEs: string; imageUrl?: string | null }

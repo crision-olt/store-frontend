@@ -4,18 +4,21 @@ import { useId, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
-export function CatalogGroupButton({ label, imageUrl, selected, onClick }: {
+export function CatalogGroupButton({ label, imageUrl, selected, onClick, price, actionLabel, disabled }: {
   label: string
   imageUrl?: string | null
-  selected: boolean
+  selected?: boolean
   onClick: () => void
+  price?: string
+  actionLabel?: string
+  disabled?: boolean
 }) {
   const { t } = useLingui()
   const errorId = useId()
   const [failedUrl, setFailedUrl] = useState<string>()
   const failed = Boolean(imageUrl && failedUrl === imageUrl)
 
-  return <Button type="button" variant="outline" aria-label={label} aria-pressed={selected}
+  return <Button type="button" variant="outline" aria-label={actionLabel ?? label} aria-pressed={selected} disabled={disabled}
     aria-describedby={failed ? errorId : undefined} onClick={onClick}
     className={cn(
       'relative isolate h-auto min-h-24 w-full min-w-0 flex-col overflow-hidden whitespace-normal border-slate-700 bg-slate-950 p-3 text-white hover:bg-slate-900 hover:text-white dark:bg-slate-950 dark:hover:bg-slate-900',
@@ -29,6 +32,7 @@ export function CatalogGroupButton({ label, imageUrl, selected, onClick }: {
       {selected && <Check aria-hidden="true" className="shrink-0" />}
       <span className="min-w-0 wrap-anywhere">{label}</span>
     </span>
+    {price && <span className="relative tabular-nums">{price}</span>}
     {failed && <span id={errorId} className="relative text-xs">{t`Image unavailable`}</span>}
   </Button>
 }

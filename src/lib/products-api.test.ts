@@ -140,6 +140,16 @@ describe('products API', () => {
     ])
   })
 
+  it('retains product image URLs and rejects unsafe ones', async () => {
+    const fetch = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ ...page, data: [{ ...product, imageUrl: 'https://images.example.test/mug.webp' }] })))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ ...page, data: [{ ...product, imageUrl: 'javascript:alert(1)' }] })))
+    vi.stubGlobal('fetch', fetch)
+    const api = createProductsApi('https://api.example.com')
+    expect((await api.listProducts()).data[0].imageUrl).toBe('https://images.example.test/mug.webp')
+    await expect(api.listProducts()).rejects.toThrow()
+  })
+
   it('fails rather than returning incomplete results when an API page is unexpectedly empty', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(
       new Response(JSON.stringify({ data: [], total: 1, page: 1, pageSize: 100 })),

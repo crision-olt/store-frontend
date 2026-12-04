@@ -12,6 +12,7 @@ const productSchema = z.object({
   name: z.string(),
   nameEs: z.string().nullable(),
   description: z.string().nullable(),
+  imageUrl: z.string().refine(isImageUrl, 'Invalid image URL').nullable().optional(),
   sku: z.string(),
   categoryId: z.number().int().positive(),
   categoryName: z.string(),

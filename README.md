@@ -154,6 +154,10 @@ The browser loads images directly from the supplied host without a referrer.
 Use trusted image hosts and appropriately sized images: their availability and
 download size remain outside the application's control.
 
+Products also support image URLs in their create and edit forms. Apply the
+service's [product image migration](../store-service/sql/product-images.sql)
+before deploying to an existing database. Product images appear on ordering tiles.
+
 ### Separate business rules from framework and transport details
 
 The application combines feature-oriented boundaries with shared technical folders.

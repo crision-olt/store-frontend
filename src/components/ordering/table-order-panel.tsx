@@ -145,19 +145,17 @@ export function TableOrderPanel({ number, staff, session, onClose, onClosed }: {
       </div> : categoryId === undefined ? <p className="text-sm text-muted-foreground">{t`Select a category to see its products.`}</p>
         : !filtered ? <p>{t`Loading products…`}</p> : categories.isError || subcategories.isError ? null
           : filtered.length === 0 ? <p>{t`No products found.`}</p> : (
-        <ul className="max-h-60 space-y-2 overflow-auto">
+        <ul className="grid max-h-60 grid-cols-2 gap-3 overflow-auto">
           {filtered.map((product) => {
             const name = localizedName(product.name, product.nameEs, i18n.locale)
             return <li key={product.id}>
-              <Button variant="outline" className="min-h-11 w-full justify-between gap-3 whitespace-normal text-start"
+              <CatalogGroupButton label={name} imageUrl={product.imageUrl}
+                price={format.money(Math.round(product.price * 100))}
                 disabled={busy || confirmation !== undefined}
-                aria-label={t`Add ${name}`} onClick={() => {
+                actionLabel={t`Add ${name}`} onClick={() => {
                   setNotice(''); close.reset()
                   add.mutate({ number, input: { ...version, productId: product.id, quantity: 1 } })
-                }}>
-                <span className="min-w-0 wrap-anywhere">{name}</span>
-                <span className="shrink-0 tabular-nums">{format.money(Math.round(product.price * 100))}</span>
-              </Button>
+                }} />
             </li>
           })}
         </ul>

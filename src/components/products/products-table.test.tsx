@@ -230,6 +230,20 @@ describe('ProductsTable', () => {
     expect(downloadExcel).not.toHaveBeenCalled()
   })
 
+  test('keeps an image removal when retrying a failed product edit', async () => {
+    vi.mocked(updateProduct).mockRejectedValueOnce(new ProductsApiError(409))
+      .mockResolvedValueOnce({ ...product, imageUrl: null })
+    const user = userEvent.setup()
+    renderProductsTable({ products: [{ ...product, imageUrl: 'https://images.example.test/product.webp' }], categories, subcategories })
+    await user.click(screen.getByRole('button', { name: 'Edit product Demo product' }))
+    await user.clear(await screen.findByLabelText('Product image URL (optional)'))
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('A product with this SKU already exists.')
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(updateProduct).toHaveBeenCalledTimes(2))
+    expect(vi.mocked(updateProduct).mock.calls[1][1].imageUrl).toBeNull()
+  })
+
   test('formats prices in euros using the selected language', () => {
     renderProductsTable()
     expect(screen.getByRole('cell', { name: '€12.50' })).toBeInTheDocument()
@@ -303,7 +317,7 @@ describe('ProductsTable', () => {
     }))
     const user = userEvent.setup()
     const { client } = renderProductsTable({
-      products: [product, { ...product, id: 7, name: 'Target product', subcategoryId: 2, subcategoryName: 'Cases', subcategoryNameEs: 'Fundas' }],
+      products: [product, { ...product, id: 7, name: 'Target product', subcategoryId: 2, subcategoryName: 'Cases', subcategoryNameEs: 'Fundas', imageUrl: 'https://images.example.test/product.webp' }],
       categories, subcategories,
     })
     const invalidate = vi.spyOn(client, 'invalidateQueries')
@@ -313,6 +327,8 @@ describe('ProductsTable', () => {
     expect(screen.getByLabelText('Name (Spanish)')).toHaveValue('Producto demo')
     expect(screen.getByLabelText('SKU')).toHaveValue('DEMO-1')
     expect(screen.getByLabelText('Description (optional)')).toHaveValue('A sample product')
+    expect(screen.getByLabelText('Product image URL (optional)')).toHaveValue('https://images.example.test/product.webp')
+    await user.clear(screen.getByLabelText('Product image URL (optional)'))
     expect(screen.getByLabelText('Price')).toHaveValue(12.5)
     expect(screen.queryByLabelText('Stock')).not.toBeInTheDocument()
     await user.click(screen.getByRole('combobox', { name: 'Allergens (optional)' }))
@@ -338,7 +354,7 @@ describe('ProductsTable', () => {
     await user.click(screen.getByRole('button', { name: 'Save' }))
     expect(updateProduct).toHaveBeenCalledExactlyOnceWith(7, {
       name: 'Updated product', nameEs: 'Producto actualizado', sku: 'NEW-1', description: null,
-      categoryId: 3, subcategoryId: 4, price: 0, allergenIds: [],
+      categoryId: 3, subcategoryId: 4, price: 0, allergenIds: [], imageUrl: null,
     })
     expect(screen.getByRole('button', { name: 'Saving…' })).toBeDisabled()
     await user.keyboard('{Escape}')

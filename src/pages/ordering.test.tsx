@@ -17,7 +17,7 @@ vi.mock('@/hooks/use-session-guard', () => ({ useSessionGuard: () => undefined }
 vi.mock('@/features/products/hooks', () => ({
   useProducts: () => ({
     data: [
-      { id: 8, name: 'Coca-Cola', nameEs: 'Refresco', price: 3.34, categoryId: 1, subcategoryId: null },
+      { id: 8, name: 'Coca-Cola', nameEs: 'Refresco', price: 3.34, categoryId: 1, subcategoryId: null, imageUrl: 'https://images.example.test/cola.webp' },
       { id: 9, name: 'Fanta', nameEs: 'Fanta', price: 2, categoryId: 1, subcategoryId: 2 },
       { id: 10, name: 'Bread', nameEs: 'Pan', price: 1, categoryId: 3, subcategoryId: null },
     ],
@@ -370,9 +370,18 @@ test('shows direct category products immediately and subcategory products only i
   expect(within(subcategories).queryByRole('button', { name: 'Add Coca-Cola' })).not.toBeInTheDocument()
   expect(screen.getByRole('heading', { name: 'Products', level: 4 })).toBeVisible()
   expect(screen.getByRole('button', { name: 'Add Coca-Cola' })).toBeVisible()
+  const cola = screen.getByRole('button', { name: 'Add Coca-Cola' })
+  expect(cola).not.toHaveAttribute('aria-pressed')
+  expect(cola.closest('ul')).toHaveClass('grid', 'grid-cols-2')
+  expect(within(cola).getByAltText('')).toHaveAttribute('src', 'https://images.example.test/cola.webp')
+  expect(cola).toHaveTextContent('3.34')
+  fireEvent.error(within(cola).getByAltText(''))
+  expect(cola).toHaveAccessibleDescription('Image unavailable')
+  expect(cola).toBeEnabled()
   expect(screen.queryByRole('button', { name: 'Add Fanta' })).not.toBeInTheDocument()
   await user.click(screen.getByRole('button', { name: 'Sodas' }))
   expect(screen.getByRole('button', { name: 'Add Fanta' })).toBeVisible()
+  expect(screen.getByRole('button', { name: 'Add Fanta' }).querySelector('img')).toBeNull()
   expect(screen.queryByRole('button', { name: 'Add Coca-Cola' })).not.toBeInTheDocument()
   await user.click(within(screen.getByRole('navigation', { name: 'Product categories' }))
     .getByRole('button', { name: 'Categories' }))

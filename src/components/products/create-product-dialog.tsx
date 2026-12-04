@@ -3,6 +3,7 @@ import { useLingui } from '@lingui/react/macro'
 import { PlusIcon } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
+import { CatalogImageField } from '@/components/products/catalog-image-field'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -31,6 +32,7 @@ function ProductForm({ categories, subcategories, allergens, initial, editing, p
   const [categoryId, setCategoryId] = useState<number | null>(initial?.categoryId ?? null)
   const [subcategoryId, setSubcategoryId] = useState<number | null>(initial?.subcategoryId ?? null)
   const [allergenIds, setAllergenIds] = useState(initial?.allergenIds ?? [])
+  const [imageUrl, setImageUrl] = useState(initial?.imageUrl ?? '')
   const allergenName = (allergen: Allergen) => localizedName(allergen.name, allergen.nameEs, i18n.locale)
   const selectedCategory = categories.find((category) => category.id === categoryId)
   const selectedSubcategory = subcategories.find((subcategory) => subcategory.id === subcategoryId)
@@ -48,6 +50,7 @@ function ProductForm({ categories, subcategories, allergens, initial, editing, p
       subcategoryId,
       price: Number(data.get('price')),
       allergenIds,
+      ...(imageUrl.trim() ? { imageUrl: imageUrl.trim() } : editing ? { imageUrl: null } : {}),
     })
   }
 
@@ -71,6 +74,8 @@ function ProductForm({ categories, subcategories, allergens, initial, editing, p
           <textarea id="product-description" name="description" defaultValue={initial?.description ?? ''} maxLength={2000} rows={3}
             className="w-full resize-y rounded-lg border border-input bg-transparent px-2.5 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30" />
         </div>
+        <CatalogImageField id="product-image" label={t`Product image URL (optional)`}
+          value={imageUrl} onChange={setImageUrl} />
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="flex min-w-0 flex-col gap-1.5">
             <Label htmlFor="product-category">{t`Category`}</Label>

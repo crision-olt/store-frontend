@@ -1309,6 +1309,9 @@ msgstr "Product categories"
 msgid "Product filters"
 msgstr "Product filters"
 
+msgid "Product image URL (optional)"
+msgstr "Product image URL (optional)"
+
 #: src/components/ordering/table-order-panel.tsx:82
 #: src/components/store-layout.tsx:30
 #: src/pages/products.tsx:65
