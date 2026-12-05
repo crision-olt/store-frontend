@@ -107,16 +107,24 @@ it('shows a pending product inside the table without changing the cache and keep
   await user.click(trigger)
   await fillRequired(user)
   await user.type(screen.getByLabelText('Product image URL (optional)'), 'https://images.example.test/mug.webp')
-  await user.click(screen.getByRole('combobox', { name: 'Allergens (optional)' }))
-  await user.click(await screen.findByRole('option', { name: 'Eggs' }))
-  await user.click(screen.getByRole('option', { name: 'Milk' }))
-  await user.keyboard('{Escape}')
+  const allergens = screen.getByRole('group', { name: 'Allergens (optional)' })
+  const eggs = within(allergens).getByRole('checkbox', { name: 'Eggs' })
+  const milk = within(allergens).getByRole('checkbox', { name: 'Milk' })
+  expect(eggs).toBeVisible()
+  expect(milk).toBeVisible()
+  expect(eggs).not.toBeChecked()
+  expect(milk).not.toBeChecked()
+  await user.click(eggs)
+  await user.click(milk)
+  await user.click(eggs)
+  expect(eggs).not.toBeChecked()
+  await user.click(eggs)
   await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Create product' }))
 
   expect(createProduct).toHaveBeenCalledOnce()
   expect(vi.mocked(createProduct).mock.calls[0][0]).toEqual({
     name: 'Blue Mug', nameEs: 'Taza azul', sku: 'MUG-1', description: null,
-    categoryId: 1, subcategoryId: null, price: 9.99, allergenIds: [3, 7], imageUrl: 'https://images.example.test/mug.webp',
+    categoryId: 1, subcategoryId: null, price: 9.99, allergenIds: [7, 3], imageUrl: 'https://images.example.test/mug.webp',
   })
   expect(screen.getByRole('button', { name: 'Creating product…' })).toHaveAttribute('aria-disabled', 'true')
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()

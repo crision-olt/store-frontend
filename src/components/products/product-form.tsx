@@ -114,27 +114,21 @@ export function ProductForm({ categories, subcategories, allergens, initial, edi
             <Input id="product-price" name="price" type="number" defaultValue={initial?.price} min={0} max={99999999.99} step="0.01" required />
           </div>
         </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="product-allergens">{t`Allergens (optional)`}</Label>
-          <Select multiple value={allergenIds.map(String)} disabled={pending || allergens.length === 0}
-            onValueChange={(values) => setAllergenIds(values.map(Number))}>
-            <SelectTrigger id="product-allergens" className="w-full">
-              <SelectValue>{t`Select allergens`}</SelectValue>
-            </SelectTrigger>
-            <SelectContent alignItemWithTrigger={false}>
-              {allergens.map((allergen) => <SelectItem key={allergen.id} value={String(allergen.id)}>
+        <fieldset className="min-w-0">
+          <legend className="text-sm font-medium">{t`Allergens (optional)`}</legend>
+          <div className="grid gap-x-4 sm:grid-cols-2">
+            {allergens.map((allergen) => (
+              <label key={allergen.id} className="flex min-h-11 cursor-pointer items-center gap-2 text-sm">
+                <input type="checkbox" name="allergenIds" value={allergen.id}
+                  className="size-4 shrink-0 accent-primary" checked={allergenIds.includes(allergen.id)}
+                  onChange={(event) => setAllergenIds((ids) => event.target.checked
+                    ? [...ids, allergen.id]
+                    : ids.filter((id) => id !== allergen.id))} />
                 {allergenName(allergen)}
-              </SelectItem>)}
-            </SelectContent>
-          </Select>
-          {allergenIds.length > 0 && (
-            <ul role="list" className="flex flex-wrap gap-1.5 text-xs">
-              {allergens.filter(({ id }) => allergenIds.includes(id)).map((allergen) => (
-                <li key={allergen.id} className="rounded-md bg-muted px-2 py-1">{allergenName(allergen)}</li>
-              ))}
-            </ul>
-          )}
-        </div>
+              </label>
+            ))}
+          </div>
+        </fieldset>
         {categories.length === 0 && <p role="alert" className="text-sm text-muted-foreground">{t`Create a category on the Categories page before adding products.`}</p>}
         {error ? <p role="alert" className="text-sm text-destructive">
           {getProductErrorStatus(error) === 409

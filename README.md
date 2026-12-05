@@ -580,9 +580,10 @@ no products. Product forms use category IDs and a dependent subcategory selectio
 not category display names as identifiers.
 
 The [Allergens page](./src/pages/allergens.tsx) is a read-only reference to the
-14 EU food allergen categories in English and Spanish. Product forms can assign
-those IDs. An empty selection means no allergens were recorded; it must not be
-presented as a claim that the product is allergen-free.
+14 EU food allergen categories in English and Spanish. Product forms show the
+available allergens as checkboxes for assigning those IDs. An empty selection
+means no allergens were recorded; it must not be presented as a claim that the
+product is allergen-free.
 
 ### Menus and promotions
 
