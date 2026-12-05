@@ -290,6 +290,8 @@ test('closes a table and exposes its invoice without claiming a payment', async 
   const user = await selectStaff()
   await user.click(screen.getByRole('button', { name: /Table 1/ }))
   expect(screen.queryByLabelText('Payment method')).not.toBeInTheDocument()
+  expect(screen.queryByRole('heading', { name: 'Close table' })).not.toBeInTheDocument()
+  expect(screen.queryByText('Generate the invoice and free this table. No payment will be recorded.')).not.toBeInTheDocument()
   await user.click(screen.getByRole('button', { name: 'Close table and generate invoice' }))
   expect(close).not.toHaveBeenCalled()
   await user.click(screen.getByRole('button', { name: 'Confirm close' }))

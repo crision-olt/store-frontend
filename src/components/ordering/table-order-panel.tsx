@@ -177,8 +177,6 @@ export function TableOrderPanel({ number, staff, session, onClose, onClosed }: {
       }} /> : <p className="text-sm text-muted-foreground">{t`No orders yet. Adding the first product opens this table.`}</p>}
     </section>
     {session && <section className="shrink-0 space-y-3 border-t pt-4">
-      <h3 className="font-semibold">{t`Close table`}</h3>
-      <p className="text-sm text-muted-foreground">{t`Generate the invoice and free this table. No payment will be recorded.`}</p>
       {!confirmation ? <Button className="min-h-11 w-full whitespace-normal" disabled={busy}
         onClick={() => { add.reset(); decrease.reset(); close.reset(); setConfirmation(version) }}>{t`Close table and generate invoice`}</Button>
         : <div className="space-y-2 rounded-lg border p-3">

@@ -294,10 +294,6 @@ msgstr "Cerrar navegación"
 msgid "Close order panel"
 msgstr "Cerrar panel del pedido"
 
-#: src/components/ordering/table-order-panel.tsx:134
-msgid "Close table"
-msgstr "Cerrar mesa"
-
 #: src/components/ordering/table-order-panel.tsx:137
 msgid "Close table and generate invoice"
 msgstr "Cerrar mesa y generar factura"
@@ -861,10 +857,6 @@ msgstr "Importe fijo"
 #: src/pages/offers.tsx:108
 msgid "Fixed price (€)"
 msgstr "Precio fijo (€)"
-
-#: src/components/ordering/table-order-panel.tsx:135
-msgid "Generate the invoice and free this table. No payment will be recorded."
-msgstr "Genera la factura y libera esta mesa. No se registrará ningún pago."
 
 #: src/components/users/user-form.tsx:38
 msgid "Green"
