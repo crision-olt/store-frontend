@@ -17,6 +17,7 @@ import { localizedName } from '@/lib/localized-name'
 import { buildLinkWithRedirect } from '@/lib/redirect'
 
 const catalogQuery = {}
+const categoryBreadcrumbClass = 'inline-flex h-11 min-h-11 items-center border border-transparent px-2 text-sm font-medium md:px-2'
 
 export function TableOrderPanel({ number, staff, session, onClose, onClosed }: {
   number: number
@@ -95,11 +96,11 @@ export function TableOrderPanel({ number, staff, session, onClose, onClosed }: {
             {selectedCategory && <li className="flex min-w-0 items-center gap-1">
               <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
               {selectedSubcategory
-                ? <Button type="button" variant="ghost" aria-current="page" className="min-h-11 px-2 text-start"
+                ? <Button type="button" variant="ghost" aria-current="page" className={categoryBreadcrumbClass}
                     onClick={() => { catalogHeading.current?.focus(); setSubcategoryId(undefined) }}>
                     {localizedName(selectedCategory.name, selectedCategory.nameEs, i18n.locale)}
                   </Button>
-                : <span aria-current="page" className="px-2 font-medium">
+                : <span aria-current="page" className={categoryBreadcrumbClass}>
                     {localizedName(selectedCategory.name, selectedCategory.nameEs, i18n.locale)}
                   </span>}
             </li>}
