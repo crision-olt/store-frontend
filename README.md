@@ -413,8 +413,9 @@ it to service query parameters. The product table uses manual filtering/sorting:
 the server determines which records match and their order instead of the table
 reapplying those operations to a partial result.
 
-The API is paginated, but the current frontend intentionally loads the complete
-matching result before presenting it as the product dataset.
+Products are not paged in the UI because restaurants are expected to have no more
+than 100 products. The API supports pagination, while the frontend loads the
+complete matching result for the product table and full-result export.
 [listAllProducts](./src/lib/products-api.ts) requests pages of 100 sequentially until
 the reported total is reached. If a page is empty before completion, it throws
 instead of presenting a truncated result as complete.
