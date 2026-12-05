@@ -50,10 +50,12 @@ export function TableOrderPanel({ number, staff, session, onClose, onClosed }: {
   useEffect(() => { heading.current?.focus() }, [number])
   const filtered = useMemo(() => {
     const query = search.trim().toLocaleLowerCase(i18n.locale)
-    return products.data?.filter((product) =>
-      product.categoryId === categoryId &&
-      product.subcategoryId === (subcategoryId ?? null) &&
+    const matches = products.data?.filter((product) =>
+      (categoryId === undefined || product.categoryId === categoryId) &&
+      (subcategoryId === undefined || product.subcategoryId === subcategoryId) &&
       localizedName(product.name, product.nameEs, i18n.locale).toLocaleLowerCase(i18n.locale).includes(query))
+    if (!matches || categoryId === undefined || subcategoryId !== undefined) return matches
+    return matches.sort((a, b) => Number(a.subcategoryId !== null) - Number(b.subcategoryId !== null))
   }, [products.data, categoryId, subcategoryId, search, i18n.locale])
   const groups = useMemo(() => subcategories.data?.filter((group) => group.categoryId === categoryId) ?? [],
     [subcategories.data, categoryId])
@@ -125,16 +127,15 @@ export function TableOrderPanel({ number, staff, session, onClose, onClosed }: {
               onClick={() => { catalogHeading.current?.focus(); setSubcategoryId(group.id) }} />)}
           </div>}
       </>}
-      {categoryId !== undefined && <h4 className="border-t pt-3 text-sm font-medium">{t`Products`}</h4>}
+      <h4 className="border-t pt-3 text-sm font-medium">{t`Products`}</h4>
       <Label htmlFor="order-product-search">{t`Search products`}</Label>
       <Input id="order-product-search" type="search" value={search} disabled={categoryId === undefined}
         onChange={(event) => setSearch(event.target.value)} />
       {products.isError ? <div>
         <p role="alert">{t`Could not load products.`}</p>
         <Button variant="outline" onClick={() => void products.refetch()}>{t`Try again`}</Button>
-      </div> : categoryId === undefined ? <p className="text-sm text-muted-foreground">{t`Select a category to see its products.`}</p>
-        : !filtered ? <p>{t`Loading products…`}</p> : categories.isError || subcategories.isError ? null
-          : filtered.length === 0 ? <p>{t`No products found.`}</p> : (
+      </div> : !filtered ? <p>{t`Loading products…`}</p>
+        : filtered.length === 0 ? <p>{t`No products found.`}</p> : (
         <ul className="grid max-h-60 grid-cols-2 gap-3 overflow-auto">
           {filtered.map((product) => {
             const name = localizedName(product.name, product.nameEs, i18n.locale)
