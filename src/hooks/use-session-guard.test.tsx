@@ -1,8 +1,10 @@
+import type { QueryClient } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 // @vitest-environment jsdom
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { QueryClient, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
+
 import '@/test/setup-dom'
 import { useSessionGuard } from '@/hooks/use-session-guard'
 import { logout, watchSession } from '@/lib/auth-api'
@@ -21,44 +23,79 @@ let protectedClient: QueryClient
 function ProtectedPage() {
   useSessionGuard()
   const client = useQueryClient()
-  useEffect(() => { protectedClient = client }, [client])
-  const mutation = useMutation({ mutationFn: async () => { throw new ProductsApiError(401) } })
+  useEffect(() => {
+    protectedClient = client
+  }, [client])
+  const mutation = useMutation({
+    mutationFn: async () => {
+      throw new ProductsApiError(401)
+    },
+  })
   const pendingSave = useMutation({
-    mutationFn: () => new Promise<void>((resolve) => { completeSave = resolve }),
+    mutationFn: () =>
+      new Promise<void>(resolve => {
+        completeSave = resolve
+      }),
     onSuccess: () => client.setQueryData(['private-data'], 'stale'),
   })
 
-  return <>
-    <button onClick={() => {
-      void client.fetchQuery({
-        queryKey: ['failed-query'],
-        queryFn: async () => { throw new ProductsApiError(401) },
-        retry: false,
-      }).catch(() => {})
-    }}>Fail query</button>
-    <button onClick={() => mutation.mutate()}>Fail mutation</button>
-    <button onClick={() => pendingSave.mutate()}>Start save</button>
-    <button onClick={() => {
-      void client.fetchQuery({
-        queryKey: ['server-error'],
-        queryFn: async () => { throw new ProductsApiError(500) },
-        retry: false,
-      }).catch(() => {})
-    }}>Server error</button>
-  </>
+  return (
+    <>
+      <button
+        onClick={() => {
+          void client
+            .fetchQuery({
+              queryKey: ['failed-query'],
+              queryFn: async () => {
+                throw new ProductsApiError(401)
+              },
+              retry: false,
+            })
+            .catch(() => {})
+        }}
+      >
+        Fail query
+      </button>
+      <button onClick={() => mutation.mutate()}>Fail mutation</button>
+      <button onClick={() => pendingSave.mutate()}>Start save</button>
+      <button
+        onClick={() => {
+          void client
+            .fetchQuery({
+              queryKey: ['server-error'],
+              queryFn: async () => {
+                throw new ProductsApiError(500)
+              },
+              retry: false,
+            })
+            .catch(() => {})
+        }}
+      >
+        Server error
+      </button>
+    </>
+  )
 }
 
 function LoginPage() {
   const location = useLocation()
   const client = useQueryClient()
-  useEffect(() => { loginClient = client }, [client])
-  const mutation = useMutation({ mutationFn: async () => { throw new ProductsApiError(401) } })
-  return <>
-    <p>Login: {location.search}</p>
-    {location.state?.blocked && <p>Account blocked</p>}
-    <button onClick={() => mutation.mutate()}>Invalid credentials</button>
-    {mutation.isError && <p>Invalid credentials shown</p>}
-  </>
+  useEffect(() => {
+    loginClient = client
+  }, [client])
+  const mutation = useMutation({
+    mutationFn: async () => {
+      throw new ProductsApiError(401)
+    },
+  })
+  return (
+    <>
+      <p>Login: {location.search}</p>
+      {location.state?.blocked && <p>Account blocked</p>}
+      <button onClick={() => mutation.mutate()}>Invalid credentials</button>
+      {mutation.isError && <p>Invalid credentials shown</p>}
+    </>
+  )
 }
 
 beforeEach(() => {
@@ -72,8 +109,14 @@ function setup() {
     <MemoryRouter initialEntries={['/products?search=milk']}>
       <SessionQueryProvider>
         <Routes>
-          <Route path="/products" element={<ProtectedPage />} />
-          <Route path="/login" element={<LoginPage />} />
+          <Route
+            path="/products"
+            element={<ProtectedPage />}
+          />
+          <Route
+            path="/login"
+            element={<LoginPage />}
+          />
         </Routes>
       </SessionQueryProvider>
     </MemoryRouter>,
@@ -84,10 +127,12 @@ function setup() {
 
 it.each(['Fail query', 'Fail mutation'])(
   'clears cached data and redirects after a protected %s returns 401',
-  async (button) => {
+  async button => {
     const client = setup()
     fireEvent.click(screen.getByRole('button', { name: button }))
-    expect(await screen.findByText('Login: ?redirect=%2Fproducts%3Fsearch%3Dmilk')).toBeInTheDocument()
+    expect(
+      await screen.findByText('Login: ?redirect=%2Fproducts%3Fsearch%3Dmilk'),
+    ).toBeInTheDocument()
     expect(client.getQueryData(['private-data'])).toBeUndefined()
 
     fireEvent.click(screen.getByRole('button', { name: 'Invalid credentials' }))
@@ -110,7 +155,9 @@ it('preserves the blocked-account sign-out flow', async () => {
   expect(await screen.findByText('Account blocked')).toBeInTheDocument()
   expect(logout).toHaveBeenCalledOnce()
   expect(client.getQueryData(['private-data'])).toBeUndefined()
-  expect(vi.mocked(logout).mock.invocationCallOrder[0]).toBeLessThan(clear.mock.invocationCallOrder[0])
+  expect(vi.mocked(logout).mock.invocationCallOrder[0]).toBeLessThan(
+    clear.mock.invocationCallOrder[0],
+  )
 })
 
 it('still clears the session and reports a failed blocked-account logout', async () => {
@@ -122,7 +169,9 @@ it('still clears the session and reports a failed blocked-account logout', async
     act(() => vi.mocked(watchSession).mock.calls[0][0]())
     expect(await screen.findByText('Account blocked')).toBeInTheDocument()
     expect(client.getQueryData(['private-data'])).toBeUndefined()
-    await waitFor(() => expect(error).toHaveBeenCalledWith('Blocked session logout failed', failure))
+    await waitFor(() =>
+      expect(error).toHaveBeenCalledWith('Blocked session logout failed', failure),
+    )
   } finally {
     error.mockRestore()
   }

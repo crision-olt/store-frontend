@@ -1,6 +1,7 @@
 import { z } from 'zod'
-import { resolveServiceUrl } from '@/lib/http'
+
 import type { DiscountInput } from '@/features/discounts/domain/discount'
+import { resolveServiceUrl } from '@/lib/http'
 
 export type { Discount, DiscountInput } from '@/features/discounts/domain/discount'
 
@@ -37,9 +38,11 @@ export async function listDiscounts(signal: AbortSignal) {
 }
 
 export async function saveDiscount(input: DiscountInput, id?: number) {
-  return discountSchema.parse(await request(id === undefined ? '/discounts' : `/discounts/${id}`, {
-    method: id === undefined ? 'POST' : 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(input),
-  }))
+  return discountSchema.parse(
+    await request(id === undefined ? '/discounts' : `/discounts/${id}`, {
+      method: id === undefined ? 'POST' : 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(input),
+    }),
+  )
 }

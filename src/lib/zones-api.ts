@@ -1,4 +1,5 @@
 import { z } from 'zod'
+
 import { resolveServiceUrl } from '@/lib/http'
 import { queryKeys } from '@/lib/query-keys'
 
@@ -39,9 +40,11 @@ export async function listZones(signal: AbortSignal) {
 }
 
 export async function saveZone(id: number | undefined, input: ZoneInput) {
-  return zoneSchema.parse(await request(id === undefined ? '/zones' : `/zones/${id}`, {
-    method: id === undefined ? 'POST' : 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(input),
-  }))
+  return zoneSchema.parse(
+    await request(id === undefined ? '/zones' : `/zones/${id}`, {
+      method: id === undefined ? 'POST' : 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(input),
+    }),
+  )
 }

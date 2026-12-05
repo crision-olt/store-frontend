@@ -1,11 +1,12 @@
 import type { RowData } from '@tanstack/react-table'
-import type { DataRow, DataTable } from '@/components/table/features'
 import type { Range } from '@tanstack/react-virtual'
 import { defaultRangeExtractor, useVirtualizer } from '@tanstack/react-virtual'
 import type { ComponentType, MouseEventHandler, PropsWithChildren, ReactElement } from 'react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+
 import { TableRow } from '@/components/table/components/table-row'
 import { TableRowExpanded } from '@/components/table/components/table-row-expanded'
+import type { DataRow, DataTable } from '@/components/table/features'
 import { useTableContext } from '@/components/table/providers/table-provider'
 import { TableBody as UiTableBody } from '@/components/ui/table'
 
@@ -53,7 +54,7 @@ export const TableBodyVirtualized = <T extends RowData>({
 
   const flatRows = useMemo<FlatRow<T>[]>(
     () =>
-      rows.flatMap((row) => {
+      rows.flatMap(row => {
         const items: FlatRow<T>[] = [{ type: 'row', row }]
         if (row.getIsExpanded() && renderSubComponent) {
           items.push({ type: 'sub', row })
@@ -87,7 +88,7 @@ export const TableBodyVirtualized = <T extends RowData>({
   const rangeExtractor = useCallback(
     (range: Range) => {
       const defaultRange = defaultRangeExtractor(range)
-      currentStickyIndexRef.current = stickyIndexes.find((index) => range.startIndex >= index)
+      currentStickyIndexRef.current = stickyIndexes.find(index => range.startIndex >= index)
       if (currentStickyIndexRef.current === undefined) return defaultRange
       const next = new Set([currentStickyIndexRef.current, ...defaultRange])
       return Array.from(next).sort((a, b) => a - b)
@@ -95,13 +96,19 @@ export const TableBodyVirtualized = <T extends RowData>({
     [stickyIndexes],
   )
 
-  const isCurrentSticky = useCallback((index: number) => index === currentStickyIndexRef.current, [])
+  const isCurrentSticky = useCallback(
+    (index: number) => index === currentStickyIndexRef.current,
+    [],
+  )
 
   const isSticky = useCallback((index: number) => stickyIndexes.includes(index), [stickyIndexes])
 
   const getScrollElement = useCallback(() => scrollRef.current, [scrollRef])
 
-  const measureElement = useCallback((element: HTMLElement) => element.getBoundingClientRect().height, [])
+  const measureElement = useCallback(
+    (element: HTMLElement) => element.getBoundingClientRect().height,
+    [],
+  )
 
   // Keep the latest callback without re-creating the observer when the parent passes a new function
   const onChangeRenderedRowsRef = useRef(onChangeRenderedRows)
@@ -131,16 +138,20 @@ export const TableBodyVirtualized = <T extends RowData>({
   useEffect(() => {
     // Detect with MutationObserver when tbody child nodes are rendered to trigger onChange
     if (!isMounted || !tbodyRef.current || !hasOnChangeRenderedRows) return
-    const observer = new MutationObserver((mutations) => {
+    const observer = new MutationObserver(mutations => {
       const items: string[] = []
-      mutations[0]?.target?.childNodes?.forEach((node) => {
+      mutations[0]?.target?.childNodes?.forEach(node => {
         const row = node as HTMLElement
         const item = row.dataset.id
         if (item !== undefined) items.push(item)
       })
       onChangeRenderedRowsRef.current?.(items)
     })
-    observer.observe(tbodyRef.current, { childList: true, attributes: true, attributeFilter: ['data-id'] })
+    observer.observe(tbodyRef.current, {
+      childList: true,
+      attributes: true,
+      attributeFilter: ['data-id'],
+    })
     return () => {
       observer.disconnect()
     }
@@ -149,8 +160,12 @@ export const TableBodyVirtualized = <T extends RowData>({
   if (!isMounted) return null
 
   return (
-    <UiTableBody ref={tbodyRef} className="relative" style={{ height: `${rowVirtualizer.getTotalSize()}px` }}>
-      {rowVirtualizer.getVirtualItems().map((virtualRow) => {
+    <UiTableBody
+      ref={tbodyRef}
+      className="relative"
+      style={{ height: `${rowVirtualizer.getTotalSize()}px` }}
+    >
+      {rowVirtualizer.getVirtualItems().map(virtualRow => {
         const item = flatRows[virtualRow.index]
 
         if (item.type === 'sub') {
@@ -172,7 +187,10 @@ export const TableBodyVirtualized = <T extends RowData>({
         }
 
         return (
-          <RowProvider key={item.row.id} row={item.row}>
+          <RowProvider
+            key={item.row.id}
+            row={item.row}
+          >
             <TableRow
               ref={rowVirtualizer.measureElement}
               row={item.row}

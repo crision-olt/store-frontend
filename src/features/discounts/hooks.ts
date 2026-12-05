@@ -1,10 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import type { EndpointMutationOptions, EndpointQueryOptions } from '@/hooks/endpoint-options'
-import { listDiscountsUseCase, saveDiscountUseCase } from '@/features/discounts/operations'
+
 import type { DiscountInput } from '@/features/discounts/domain/discount'
+import { listDiscountsUseCase, saveDiscountUseCase } from '@/features/discounts/operations'
+import type { EndpointMutationOptions, EndpointQueryOptions } from '@/hooks/endpoint-options'
 import { mutationKeys, queryKeys } from '@/lib/query-keys'
 
-export function useDiscounts(options?: EndpointQueryOptions<Awaited<ReturnType<typeof listDiscountsUseCase>>>) {
+export function useDiscounts(
+  options?: EndpointQueryOptions<Awaited<ReturnType<typeof listDiscountsUseCase>>>,
+) {
   return useQuery({
     ...options,
     queryKey: queryKeys.discounts,
@@ -19,7 +22,8 @@ export function useSaveDiscount(
   const queryClient = useQueryClient()
   return useMutation({
     ...options,
-    mutationKey: discountId === undefined ? mutationKeys.createDiscount : mutationKeys.updateDiscount,
+    mutationKey:
+      discountId === undefined ? mutationKeys.createDiscount : mutationKeys.updateDiscount,
     mutationFn: (input: DiscountInput) => saveDiscountUseCase(input, discountId),
     onSuccess: async (...args) => {
       await queryClient.invalidateQueries({ queryKey: queryKeys.discounts })

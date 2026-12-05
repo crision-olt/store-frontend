@@ -1,12 +1,12 @@
-import type { RowData } from '@tanstack/react-table'
-import { useLingui } from '@lingui/react/macro'
 import { useSortable } from '@dnd-kit/react/sortable'
-import { flexRender, type SortDirection } from '@tanstack/react-table'
-import type { DataHeader } from '@/components/table/features'
+import { useLingui } from '@lingui/react/macro'
+import { type RowData, flexRender, type SortDirection } from '@tanstack/react-table'
 import { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon, SearchIcon, XIcon } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { EllipsisTooltip } from '@/components/table/components/table-tooltip'
+
 import { TextInputFilter } from '@/components/table/components/filters/text-input-filter'
+import { EllipsisTooltip } from '@/components/table/components/table-tooltip'
+import type { DataHeader } from '@/components/table/features'
 import { useCellStyles } from '@/components/table/hooks/use-cell-styles'
 import { ALIGN_CLASSES, LINE_CLAMP_CLASSES } from '@/components/table/utils'
 import { Button } from '@/components/ui/button'
@@ -52,7 +52,8 @@ export const TableHeaderCell = <T extends RowData>({
   const nextSortingOrder = header.column.getNextSortingOrder()
   const cellStyles = useCellStyles(header.column)
   const isResizing = header.column.getIsResizing()
-  const isColumnOrderable = enableColumnOrdering && !header.column.getIsPinned() && !isResizing && !isFilterVisible
+  const isColumnOrderable =
+    enableColumnOrdering && !header.column.getIsPinned() && !isResizing && !isFilterVisible
   // Columns can only be reordered among their siblings: the children of a group, or the top level columns and groups.
   // Placeholder cells (the empty cells above a column in a grouped header) repeat the id of their column, so they get
   // their own id and are not draggable.
@@ -75,7 +76,11 @@ export const TableHeaderCell = <T extends RowData>({
   const align = ALIGN_CLASSES[meta?.align ?? 'left']
   const lineClamp = meta?.lineClamp ? LINE_CLAMP_CLASSES[meta.lineClamp] : undefined
   const sortLabel =
-    nextSortingOrder === 'asc' ? t`Sort ascending` : nextSortingOrder === 'desc' ? t`Sort descending` : t`Clear sorting`
+    nextSortingOrder === 'asc'
+      ? t`Sort ascending`
+      : nextSortingOrder === 'desc'
+        ? t`Sort descending`
+        : t`Clear sorting`
 
   const handleHideFilter = useCallback(() => {
     header.column.setFilterValue(undefined)
@@ -129,11 +134,17 @@ export const TableHeaderCell = <T extends RowData>({
       }}
     >
       {header.isPlaceholder ? null : (
-        <div className="flex min-h-8 w-full items-center justify-between" ref={handleRef}>
+        <div
+          className="flex min-h-8 w-full items-center justify-between"
+          ref={handleRef}
+        >
           {canFilter && isFilterVisible ? (
             <div className="flex max-w-full grow items-center gap-1 overflow-hidden">
               <div className="flex w-full justify-between gap-2">
-                <Filter<T> inputRef={inputRef} header={header} />
+                <Filter<T>
+                  inputRef={inputRef}
+                  header={header}
+                />
                 <Button
                   type="button"
                   variant="ghost"
@@ -214,7 +225,7 @@ export const TableHeaderCell = <T extends RowData>({
           onDoubleClick={header.column.resetSize}
           onMouseDown={header.getResizeHandler()}
           onTouchStart={header.getResizeHandler()}
-          className="absolute top-1 right-0 bottom-1 w-[7px] cursor-col-resize touch-none border-r-2 border-muted-foreground opacity-0 select-none group-data-[resizing=true]/th:border-foreground group-data-[resizing=true]/th:opacity-100 hover:opacity-100"
+          className="border-muted-foreground group-data-[resizing=true]/th:border-foreground absolute top-1 right-0 bottom-1 w-[7px] cursor-col-resize touch-none border-r-2 opacity-0 select-none group-data-[resizing=true]/th:opacity-100 hover:opacity-100"
           data-testid={`${testId}-resizer`}
           role="none"
         />

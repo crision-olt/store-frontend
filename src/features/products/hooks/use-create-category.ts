@@ -1,11 +1,16 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import type { EndpointMutationOptions } from '@/hooks/endpoint-options'
+
 import { createCategoryUseCase } from '@/features/products/catalog'
+import type { EndpointMutationOptions } from '@/hooks/endpoint-options'
 import { mutationKeys, queryKeys } from '@/lib/query-keys'
+
 import type { CategoryInput } from './types'
 
 export function useCreateCategory(
-  options?: EndpointMutationOptions<Awaited<ReturnType<typeof createCategoryUseCase>>, CategoryInput>,
+  options?: EndpointMutationOptions<
+    Awaited<ReturnType<typeof createCategoryUseCase>>,
+    CategoryInput
+  >,
 ) {
   const queryClient = useQueryClient()
   return useMutation({

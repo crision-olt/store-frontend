@@ -12,9 +12,13 @@ export const TableLoading: FC<TableLoadingProps> = ({ testId = 'table-loading' }
     <div
       data-slot="table-loading"
       data-testid={testId}
-      className="absolute inset-0 z-10 flex items-center justify-center bg-card/70"
+      className="bg-card/70 absolute inset-0 z-10 flex items-center justify-center"
     >
-      <Loader2Icon role="status" aria-label={t`Loading`} className="size-6 animate-spin text-muted-foreground" />
+      <Loader2Icon
+        role="status"
+        aria-label={t`Loading`}
+        className="text-muted-foreground size-6 animate-spin"
+      />
     </div>
   )
 }

@@ -1,5 +1,11 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import type { AddOrderItem, OrderVersion, RecordPayment, TableSession } from '@/features/ordering/domain/ordering'
+
+import type {
+  AddOrderItem,
+  OrderVersion,
+  RecordPayment,
+  TableSession,
+} from '@/features/ordering/domain/ordering'
 import { hasHttpStatus } from '@/features/restaurant/application/http-error'
 import type { EndpointMutationOptions } from '@/hooks/endpoint-options'
 import { queryKeys } from '@/lib/query-keys'
@@ -23,7 +29,7 @@ export function useOrderMutation<T>(
       const saved = args[0]
       await client.cancelQueries({ queryKey: queryKeys.tableSessions })
       client.setQueryData<TableSession[]>(queryKeys.tableSessions, (previous = []) => {
-        const remaining = previous.filter((session) => session.tableNumber !== saved.tableNumber)
+        const remaining = previous.filter(session => session.tableNumber !== saved.tableNumber)
         return saved.closedAt ? remaining : [...remaining, saved]
       })
       if (saved.closedAt) void client.invalidateQueries({ queryKey: queryKeys.invoices })

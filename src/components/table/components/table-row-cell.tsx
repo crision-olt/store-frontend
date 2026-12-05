@@ -1,8 +1,9 @@
 import type { RowData } from '@tanstack/react-table'
 import { flexRender } from '@tanstack/react-table'
-import type { DataCell } from '@/components/table/features'
 import type { ReactNode } from 'react'
+
 import { EllipsisTooltip } from '@/components/table/components/table-tooltip'
+import type { DataCell } from '@/components/table/features'
 import { useCellStyles } from '@/components/table/hooks/use-cell-styles'
 import { ALIGN_CLASSES } from '@/components/table/utils'
 import { TableCell as UiTableCell } from '@/components/ui/table'
@@ -13,7 +14,10 @@ export type TableRowCellTooltipProps = {
   children: ReactNode
 }
 
-export const TableRowCellTooltip = ({ testId = 'table-row-cell-tooltip', children }: TableRowCellTooltipProps) => (
+export const TableRowCellTooltip = ({
+  testId = 'table-row-cell-tooltip',
+  children,
+}: TableRowCellTooltipProps) => (
   <EllipsisTooltip
     testId={testId}
     content={children ?? ''}

@@ -1,5 +1,5 @@
-import type { ProductCreationRepository } from '@/features/products/domain/product-creation-repository'
 import type { Product, ProductInput } from '@/features/products/domain/product'
+import type { ProductCreationRepository } from '@/features/products/domain/product-creation-repository'
 
 export function createCreateProductUseCase(repository: ProductCreationRepository) {
   return (input: ProductInput): Promise<Product> => {

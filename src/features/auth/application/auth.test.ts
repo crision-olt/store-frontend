@@ -1,9 +1,10 @@
-import { createAuthUseCases } from './auth'
 import { AuthApiAdapter } from '@/features/auth/infrastructure/auth-api-adapter'
 import { AuthApiError, login } from '@/lib/auth-api'
 
-vi.mock('@/lib/auth-api', async (importOriginal) => ({
-  ...await importOriginal<typeof import('@/lib/auth-api')>(),
+import { createAuthUseCases } from './auth'
+
+vi.mock('@/lib/auth-api', async importOriginal => ({
+  ...(await importOriginal<typeof import('@/lib/auth-api')>()),
   login: vi.fn(),
 }))
 
@@ -38,7 +39,8 @@ describe('authentication use cases', () => {
     const error = new AuthApiError(403)
     vi.mocked(login).mockRejectedValueOnce(error)
 
-    await expect(new AuthApiAdapter().login({ email: 'member@example.com', password: 'secret-pass' }))
-      .rejects.toBe(error)
+    await expect(
+      new AuthApiAdapter().login({ email: 'member@example.com', password: 'secret-pass' }),
+    ).rejects.toBe(error)
   })
 })

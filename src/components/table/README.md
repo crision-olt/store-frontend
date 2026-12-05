@@ -10,6 +10,7 @@ Create the table with TanStack Table's `useTable` hook and the table's feature s
 
 ```tsx
 import { useTable } from '@tanstack/react-table'
+
 import { Table } from '@/components/table'
 import { tableFeatureSet, type DataColumnDef } from '@/components/table/features'
 
@@ -72,8 +73,15 @@ const fields: TableFilterField[] = [
 
 return (
   <div className="flex flex-col gap-3">
-    <TableFilters table={table} title="Filters" fields={fields} />
-    <Table table={table} className="h-96" />
+    <TableFilters
+      table={table}
+      title="Filters"
+      fields={fields}
+    />
+    <Table
+      table={table}
+      className="h-96"
+    />
   </div>
 )
 ```
@@ -101,7 +109,10 @@ Use `TableColumnVisibility` next to the filters with the same table instance:
 ```tsx
 import { TableColumnVisibility } from '@/components/table'
 
-<TableColumnVisibility table={table} columnLabels={{ name: 'Name', created_at: 'Created' }} />
+;<TableColumnVisibility
+  table={table}
+  columnLabels={{ name: 'Name', created_at: 'Created' }}
+/>
 ```
 
 The dropdown lists every leaf column, including hidden ones, with its current visibility checked.

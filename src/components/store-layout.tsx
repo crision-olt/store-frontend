@@ -1,14 +1,32 @@
+import { Dialog } from '@base-ui/react/dialog'
 import { useLingui } from '@lingui/react/macro'
 import { useQueryClient } from '@tanstack/react-query'
-import { Boxes, ClipboardList, FolderTree, Layers, LogOut, Map, Menu, Percent, Receipt, ShieldCheck, Store, Table, Tags, Users, Wheat, X } from 'lucide-react'
+import {
+  Boxes,
+  ClipboardList,
+  FolderTree,
+  Layers,
+  LogOut,
+  Map,
+  Menu,
+  Percent,
+  Receipt,
+  ShieldCheck,
+  Store,
+  Table,
+  Tags,
+  Users,
+  Wheat,
+  X,
+} from 'lucide-react'
 import { useState } from 'react'
-import { Dialog } from '@base-ui/react/dialog'
 import type { ReactNode } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
+
 import { LanguageSwitcher } from '@/components/language-switcher'
-import { useSessionGuard } from '@/hooks/use-session-guard'
 import { Button } from '@/components/ui/button'
 import { useLogout } from '@/features/auth/hooks'
+import { useSessionGuard } from '@/hooks/use-session-guard'
 import { cn } from '@/lib/utils'
 
 function requestOrderingFullscreen() {
@@ -19,7 +37,11 @@ function requestOrderingFullscreen() {
   })
 }
 
-export function StoreLayout({ children, immersive = false, fullscreenControl }: {
+export function StoreLayout({
+  children,
+  immersive = false,
+  fullscreenControl,
+}: {
   children: ReactNode
   immersive?: boolean
   fullscreenControl?: ReactNode
@@ -55,57 +77,104 @@ export function StoreLayout({ children, immersive = false, fullscreenControl }: 
     <div className={cn('flex min-h-svh bg-background', immersive && 'h-dvh overflow-hidden')}>
       <aside className="contents">
         <div className="fixed top-[max(0.75rem,env(safe-area-inset-top))] left-[max(0.75rem,env(safe-area-inset-left))] z-20 flex items-center gap-2">
-          <Dialog.Root open={navigationOpen} onOpenChange={setNavigationOpen}>
+          <Dialog.Root
+            open={navigationOpen}
+            onOpenChange={setNavigationOpen}
+          >
             <Dialog.Trigger
-              render={<Button variant="outline" size="icon"
-                className="min-h-11 min-w-11 bg-background text-sidebar-foreground" />}
+              render={
+                <Button
+                  variant="outline"
+                  size="icon"
+                  className="bg-background text-sidebar-foreground min-h-11 min-w-11"
+                />
+              }
               aria-label={t`Open navigation`}
             >
               <Menu aria-hidden="true" />
             </Dialog.Trigger>
             <Dialog.Portal>
               <Dialog.Backdrop className="fixed inset-0 z-40 bg-black/50" />
-              <Dialog.Popup className="fixed inset-y-0 left-0 z-50 flex w-[min(18rem,calc(100%-2rem))] flex-col bg-sidebar text-sidebar-foreground shadow-xl outline-none">
-                <div className="flex min-h-16 items-center justify-between border-b border-sidebar-border px-4">
+              <Dialog.Popup className="bg-sidebar text-sidebar-foreground fixed inset-y-0 left-0 z-50 flex w-[min(18rem,calc(100%-2rem))] flex-col shadow-xl outline-none">
+                <div className="border-sidebar-border flex min-h-16 items-center justify-between border-b px-4">
                   <div className="flex items-center gap-3">
-                    <div className="flex size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-                      <Store aria-hidden="true" className="size-4" />
+                    <div className="bg-sidebar-primary text-sidebar-primary-foreground flex size-8 items-center justify-center rounded-lg">
+                      <Store
+                        aria-hidden="true"
+                        className="size-4"
+                      />
                     </div>
                     <Dialog.Title className="text-sm font-semibold tracking-tight">{t`Store`}</Dialog.Title>
                   </div>
-                  <Dialog.Close render={<Button variant="ghost" size="icon" className="text-sidebar-foreground" />}
-                    aria-label={t`Close navigation`}>
+                  <Dialog.Close
+                    render={
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="text-sidebar-foreground"
+                      />
+                    }
+                    aria-label={t`Close navigation`}
+                  >
                     <X aria-hidden="true" />
                   </Dialog.Close>
                 </div>
-                <nav aria-label={t`Store`} className="flex-1 space-y-1 overflow-y-auto p-3">
+                <nav
+                  aria-label={t`Store`}
+                  className="flex-1 space-y-1 overflow-y-auto p-3"
+                >
                   {links.map(({ to, label, icon: Icon }) => (
-                    <NavLink key={to} to={to} onClick={(event) => {
-                      if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && to === '/ordering') {
-                        requestOrderingFullscreen()
+                    <NavLink
+                      key={to}
+                      to={to}
+                      onClick={event => {
+                        if (
+                          event.button === 0 &&
+                          !event.metaKey &&
+                          !event.ctrlKey &&
+                          !event.shiftKey &&
+                          to === '/ordering'
+                        ) {
+                          requestOrderingFullscreen()
+                        }
+                        setNavigationOpen(false)
+                      }}
+                      className={({ isActive }) =>
+                        cn(
+                          'flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring',
+                          isActive
+                            ? 'bg-sidebar-accent text-sidebar-accent-foreground'
+                            : 'text-muted-foreground hover:bg-sidebar-accent/70 hover:text-sidebar-accent-foreground',
+                        )
                       }
-                      setNavigationOpen(false)
-                    }}
-                      className={({ isActive }) => cn(
-                        'flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring',
-                        isActive
-                          ? 'bg-sidebar-accent text-sidebar-accent-foreground'
-                          : 'text-muted-foreground hover:bg-sidebar-accent/70 hover:text-sidebar-accent-foreground',
-                      )}>
-                      <Icon aria-hidden="true" className="size-4 shrink-0" />
+                    >
+                      <Icon
+                        aria-hidden="true"
+                        className="size-4 shrink-0"
+                      />
                       {label}
                     </NavLink>
                   ))}
                 </nav>
-                <div className="flex flex-col gap-2 border-t border-sidebar-border p-3">
+                <div className="border-sidebar-border flex flex-col gap-2 border-t p-3">
                   <LanguageSwitcher />
-                  <Button variant="ghost" className="min-h-11 justify-start text-muted-foreground"
-                    disabled={logoutMutation.isPending} onClick={() => logoutMutation.mutate()}>
-                    <LogOut aria-hidden="true" className="size-4" />
+                  <Button
+                    variant="ghost"
+                    className="text-muted-foreground min-h-11 justify-start"
+                    disabled={logoutMutation.isPending}
+                    onClick={() => logoutMutation.mutate()}
+                  >
+                    <LogOut
+                      aria-hidden="true"
+                      className="size-4"
+                    />
                     {t`Sign out`}
                   </Button>
                   {logoutMutation.isError && (
-                    <p role="alert" className="px-2 text-sm text-destructive">
+                    <p
+                      role="alert"
+                      className="text-destructive px-2 text-sm"
+                    >
                       {t`Could not sign out. Please try again.`}
                     </p>
                   )}
@@ -116,8 +185,14 @@ export function StoreLayout({ children, immersive = false, fullscreenControl }: 
           {immersive && fullscreenControl}
         </div>
       </aside>
-      <main className={cn('min-w-0 flex-1 bg-muted/30',
-        immersive ? 'h-full overflow-hidden' : 'pt-[max(4rem,calc(env(safe-area-inset-top)+3.25rem))]')}>
+      <main
+        className={cn(
+          'min-w-0 flex-1 bg-muted/30',
+          immersive
+            ? 'h-full overflow-hidden'
+            : 'pt-[max(4rem,calc(env(safe-area-inset-top)+3.25rem))]',
+        )}
+      >
         {children}
       </main>
     </div>

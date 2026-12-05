@@ -26,7 +26,7 @@ const HEADERS: Record<keyof Person, string> = {
 const column = (key: keyof Person, withFooter: boolean, meta?: ColumnMeta): PersonColumn => ({
   accessorKey: key,
   header: HEADERS[key],
-  cell: (info) => String(info.getValue()),
+  cell: info => String(info.getValue()),
   footer: withFooter ? `Footer ${HEADERS[key]}` : undefined,
   enableColumnFilter: true,
   enableSorting: true,
@@ -45,7 +45,7 @@ export const TableFactory = {
     })),
 
   createColumns: (withFooter = false, meta?: ColumnMeta): PersonColumn[] =>
-    (['id', 'firstName', 'lastName', 'age', 'status', 'createdAt'] as const).map((key) =>
+    (['id', 'firstName', 'lastName', 'age', 'status', 'createdAt'] as const).map(key =>
       column(key, withFooter, meta),
     ),
 
@@ -56,7 +56,7 @@ export const TableFactory = {
         id: 'person',
         header: 'Person',
         footer: withFooter ? 'Footer Person' : undefined,
-        columns: (['id', 'firstName', 'lastName'] as const).map((key) => column(key, withFooter)),
+        columns: (['id', 'firstName', 'lastName'] as const).map(key => column(key, withFooter)),
       },
       column('age', withFooter),
       column('status', withFooter),

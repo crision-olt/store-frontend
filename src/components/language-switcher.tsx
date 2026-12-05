@@ -1,4 +1,5 @@
 import { useLingui } from '@lingui/react/macro'
+
 import {
   Select,
   SelectContent,
@@ -14,14 +15,20 @@ export function LanguageSwitcher() {
   return (
     <Select
       value={i18n.locale}
-      onValueChange={(value) => activateLocale(value as Locale)}
+      onValueChange={value => activateLocale(value as Locale)}
     >
-      <SelectTrigger aria-label={t`Language`} className="w-32">
+      <SelectTrigger
+        aria-label={t`Language`}
+        className="w-32"
+      >
         <SelectValue>{LOCALES[i18n.locale as Locale]}</SelectValue>
       </SelectTrigger>
       <SelectContent>
         {Object.entries(LOCALES).map(([code, label]) => (
-          <SelectItem key={code} value={code}>
+          <SelectItem
+            key={code}
+            value={code}
+          >
             {label}
           </SelectItem>
         ))}

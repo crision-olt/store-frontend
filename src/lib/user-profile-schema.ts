@@ -1,4 +1,5 @@
 import { z } from 'zod'
+
 import { userColors } from '@/features/users/domain/user-profile'
 
 export const userProfileSchema = z.object({

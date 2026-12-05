@@ -1,14 +1,17 @@
 import { z } from 'zod'
+
 import { resolveServiceUrl } from '@/lib/http'
 
 export type { Allergen } from '@/features/allergens/domain/allergen'
 
-const allergensSchema = z.array(z.object({
-  id: z.number().int().positive(),
-  code: z.string().min(1),
-  name: z.string().min(1),
-  nameEs: z.string().min(1),
-}))
+const allergensSchema = z.array(
+  z.object({
+    id: z.number().int().positive(),
+    code: z.string().min(1),
+    name: z.string().min(1),
+    nameEs: z.string().min(1),
+  }),
+)
 
 export class AllergensApiError extends Error {
   readonly status: number

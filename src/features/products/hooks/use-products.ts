@@ -1,8 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
-import type { EndpointQueryOptions } from '@/hooks/endpoint-options'
+
 import { listAllProductsUseCase } from '@/features/products/catalog'
 import type { ProductsQuery } from '@/features/products/domain/catalog-types'
+import type { EndpointQueryOptions } from '@/hooks/endpoint-options'
 import { queryKeys } from '@/lib/query-keys'
+
 import type { ProductListData } from './types'
 
 export function useProducts(

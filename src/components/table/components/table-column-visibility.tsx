@@ -6,7 +6,15 @@ import { DragDropProvider, type DragEndEvent } from '@dnd-kit/react'
 import { isSortableOperation, useSortable } from '@dnd-kit/react/sortable'
 import { useLingui } from '@lingui/react/macro'
 import type { RowData } from '@tanstack/react-table'
-import { CheckIcon, ChevronDownIcon, Columns3Icon, GripVerticalIcon, LockIcon, XIcon } from 'lucide-react'
+import {
+  CheckIcon,
+  ChevronDownIcon,
+  Columns3Icon,
+  GripVerticalIcon,
+  LockIcon,
+  XIcon,
+} from 'lucide-react'
+
 import type { DataColumn, DataTable } from '@/components/table/features'
 import { reorderTableColumns } from '@/components/table/utils'
 import { Button } from '@/components/ui/button'
@@ -26,7 +34,11 @@ const SENSORS = [
 ]
 const MODIFIERS = [RestrictToVerticalAxis]
 
-function ColumnOption<T extends RowData>({ column, index, label }: {
+function ColumnOption<T extends RowData>({
+  column,
+  index,
+  label,
+}: {
   column: DataColumn<T>
   index: number
   label: string
@@ -60,8 +72,8 @@ function ColumnOption<T extends RowData>({ column, index, label }: {
         disabled={locked}
         tabIndex={-1}
         aria-label={label}
-        onPointerDown={(event) => event.preventDefault()}
-        onCheckedChange={(visible) => column.toggleVisibility(visible)}
+        onPointerDown={event => event.preventDefault()}
+        onCheckedChange={visible => column.toggleVisibility(visible)}
         className={cn(
           'flex min-w-0 flex-1 items-center gap-3 self-stretch rounded-md pl-2.5 outline-none',
           locked ? 'text-muted-foreground' : 'cursor-pointer hover:bg-muted',
@@ -75,11 +87,19 @@ function ColumnOption<T extends RowData>({ column, index, label }: {
             locked && 'opacity-60',
           )}
         >
-          <Checkbox.Indicator><CheckIcon className="size-3" aria-hidden="true" /></Checkbox.Indicator>
+          <Checkbox.Indicator>
+            <CheckIcon
+              className="size-3"
+              aria-hidden="true"
+            />
+          </Checkbox.Indicator>
         </span>
-        <span className="min-w-0 flex-1 break-words py-2">{label}</span>
+        <span className="min-w-0 flex-1 py-2 break-words">{label}</span>
         {locked && (
-          <span className="flex shrink-0 items-center gap-1 text-xs" aria-hidden="true">
+          <span
+            className="flex shrink-0 items-center gap-1 text-xs"
+            aria-hidden="true"
+          >
             <LockIcon className="size-3" />
             {pinned ? t`Pinned` : t`Required`}
           </span>
@@ -91,7 +111,7 @@ function ColumnOption<T extends RowData>({ column, index, label }: {
         size="icon"
         disabled={pinned}
         aria-label={t`Reorder ${label}`}
-        className="size-11 shrink-0 touch-none cursor-grab active:cursor-grabbing"
+        className="size-11 shrink-0 cursor-grab touch-none active:cursor-grabbing"
       >
         <GripVerticalIcon aria-hidden="true" />
       </Button>
@@ -99,16 +119,22 @@ function ColumnOption<T extends RowData>({ column, index, label }: {
   )
 }
 
-export function TableColumnVisibility<T extends RowData>({ table, columnLabels, excludedColumnIds }: Props<T>) {
+export function TableColumnVisibility<T extends RowData>({
+  table,
+  columnLabels,
+  excludedColumnIds,
+}: Props<T>) {
   const { t } = useLingui()
   const leafColumns = table.getAllLeafColumns()
-  const pinnedColumns = (side: 'start' | 'end') => table.state.columnPinning[side]
-    .flatMap((id) => leafColumns.find((column) => column.id === id) ?? [])
+  const pinnedColumns = (side: 'start' | 'end') =>
+    table.state.columnPinning[side].flatMap(
+      id => leafColumns.find(column => column.id === id) ?? [],
+    )
   const columns = [
     ...pinnedColumns('start'),
-    ...leafColumns.filter((column) => !column.getIsPinned()),
+    ...leafColumns.filter(column => !column.getIsPinned()),
     ...pinnedColumns('end'),
-  ].filter((column) => !excludedColumnIds?.includes(column.id))
+  ].filter(column => !excludedColumnIds?.includes(column.id))
   const groupIndexes = new Map<string | undefined, number>()
 
   function handleDragEnd(event: DragEndEvent) {
@@ -116,12 +142,12 @@ export function TableColumnVisibility<T extends RowData>({ table, columnLabels, 
     if (event.canceled || !isSortableOperation(event.operation)) return
     const { source, target } = event.operation
     if (!source || !target) return
-    const activeColumn = leafColumns.find((column) => column.id === String(source.id))
-    const overColumn = leafColumns.find((column) => column.id === String(target.id))
+    const activeColumn = leafColumns.find(column => column.id === String(source.id))
+    const overColumn = leafColumns.find(column => column.id === String(target.id))
     if (!activeColumn || !overColumn) return
     if (activeColumn.getIsPinned() || overColumn.getIsPinned()) return
     if (activeColumn.parent?.id !== overColumn.parent?.id) return
-    const siblings = columns.filter((column) => column.parent?.id === activeColumn.parent?.id)
+    const siblings = columns.filter(column => column.parent?.id === activeColumn.parent?.id)
     const targetColumn = siblings[source.index]
     if (!targetColumn || targetColumn === activeColumn || targetColumn.getIsPinned()) return
     reorderTableColumns(table, activeColumn, targetColumn)
@@ -129,28 +155,56 @@ export function TableColumnVisibility<T extends RowData>({ table, columnLabels, 
 
   return (
     <Popover.Root>
-      <Popover.Trigger render={<Button variant="outline" size="sm" className="group" />}>
+      <Popover.Trigger
+        render={
+          <Button
+            variant="outline"
+            size="sm"
+            className="group"
+          />
+        }
+      >
         <Columns3Icon aria-hidden="true" />
         {t`Columns`}
-        <ChevronDownIcon aria-hidden="true" className="group-aria-expanded:rotate-180" />
+        <ChevronDownIcon
+          aria-hidden="true"
+          className="group-aria-expanded:rotate-180"
+        />
       </Popover.Trigger>
       <Popover.Portal>
-        <Popover.Positioner align="end" sideOffset={8} collisionPadding={16} className="isolate z-40">
-          <Popover.Popup className="max-h-(--available-height) w-[min(18rem,calc(100vw-2rem))] overflow-y-auto rounded-xl border bg-popover text-popover-foreground shadow-xl outline-none">
+        <Popover.Positioner
+          align="end"
+          sideOffset={8}
+          collisionPadding={16}
+          className="isolate z-40"
+        >
+          <Popover.Popup className="bg-popover text-popover-foreground max-h-(--available-height) w-[min(18rem,calc(100vw-2rem))] overflow-y-auto rounded-xl border shadow-xl outline-none">
             <div className="flex items-center justify-between gap-4 border-b px-4 py-3">
               <Popover.Title className="text-sm font-semibold">{t`Visible columns`}</Popover.Title>
-              <Popover.Close render={<Button variant="ghost" size="icon-sm" />} aria-label={t`Close column settings`}>
+              <Popover.Close
+                render={
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                  />
+                }
+                aria-label={t`Close column settings`}
+              >
                 <XIcon aria-hidden="true" />
               </Popover.Close>
             </div>
             <DragDropProvider
               sensors={SENSORS}
               modifiers={MODIFIERS}
-              plugins={(defaults) => [...defaults, Feedback.configure({ dropAnimation: null })]}
+              plugins={defaults => [...defaults, Feedback.configure({ dropAnimation: null })]}
               onDragEnd={handleDragEnd}
             >
-              <div role="list" data-testid="column-visibility-list" className="flex flex-col gap-0.5 p-1.5">
-                {columns.map((column) => {
+              <div
+                role="list"
+                data-testid="column-visibility-list"
+                className="flex flex-col gap-0.5 p-1.5"
+              >
+                {columns.map(column => {
                   const group = column.parent?.id
                   const index = groupIndexes.get(group) ?? 0
                   groupIndexes.set(group, index + 1)
@@ -159,16 +213,22 @@ export function TableColumnVisibility<T extends RowData>({ table, columnLabels, 
                       key={column.id}
                       column={column}
                       index={index}
-                      label={columnLabels?.[column.id]
-                        ?? (typeof column.columnDef.header === 'string' ? column.columnDef.header : column.id)}
+                      label={
+                        columnLabels?.[column.id] ??
+                        (typeof column.columnDef.header === 'string'
+                          ? column.columnDef.header
+                          : column.id)
+                      }
                     />
                   )
                 })}
               </div>
             </DragDropProvider>
-            <Popover.Description className="border-t px-4 py-3 text-xs text-muted-foreground">
+            <Popover.Description className="text-muted-foreground border-t px-4 py-3 text-xs">
               {t`Drag handles to reorder columns. Or focus a handle, press Space, then use the arrow keys.`}
-              {columns.some((column) => column.getIsPinned()) && <> {t`Pinned columns cannot be hidden or moved.`}</>}
+              {columns.some(column => column.getIsPinned()) && (
+                <> {t`Pinned columns cannot be hidden or moved.`}</>
+              )}
             </Popover.Description>
           </Popover.Popup>
         </Popover.Positioner>

@@ -1,5 +1,6 @@
 import type { RowData } from '@tanstack/react-table'
 import { flexRender } from '@tanstack/react-table'
+
 import type { DataHeader } from '@/components/table/features'
 import { useCellStyles } from '@/components/table/hooks/use-cell-styles'
 import { ALIGN_CLASSES, LINE_CLAMP_CLASSES } from '@/components/table/utils'
@@ -39,7 +40,10 @@ export const TableFooterCell = <T extends RowData>({
       }}
     >
       {footer.isPlaceholder ? null : (
-        <div data-slot="footer-cell-content" className={cn('empty:hidden', align, lineClamp)}>
+        <div
+          data-slot="footer-cell-content"
+          className={cn('empty:hidden', align, lineClamp)}
+        >
           {flexRender(footer.column.columnDef.footer, footer.getContext())}
         </div>
       )}

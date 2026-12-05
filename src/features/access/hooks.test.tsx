@@ -2,8 +2,10 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import type { PropsWithChildren } from 'react'
-import { useCreateRole, useDeletePermission, useRoles, useUpdateRole } from './hooks'
+
 import { queryKeys } from '@/lib/query-keys'
+
+import { useCreateRole, useDeletePermission, useRoles, useUpdateRole } from './hooks'
 
 const accessUseCaseMocks = vi.hoisted(() => ({
   listPermissions: vi.fn(),
@@ -56,8 +58,12 @@ describe('access endpoint hooks', () => {
     })
 
     expect(accessUseCaseMocks.updateRole).toHaveBeenCalledWith(3, role.name, [])
-    expect(client.getQueryCache().find({ queryKey: queryKeys.roles })?.state.isInvalidated).toBe(true)
-    expect(client.getQueryCache().find({ queryKey: queryKeys.users })?.state.isInvalidated).toBe(true)
+    expect(client.getQueryCache().find({ queryKey: queryKeys.roles })?.state.isInvalidated).toBe(
+      true,
+    )
+    expect(client.getQueryCache().find({ queryKey: queryKeys.users })?.state.isInvalidated).toBe(
+      true,
+    )
     client.clear()
   })
 
@@ -72,7 +78,9 @@ describe('access endpoint hooks', () => {
     })
 
     expect(accessUseCaseMocks.createRole).toHaveBeenCalledWith('reader', [])
-    expect(client.getQueryCache().find({ queryKey: queryKeys.roles })?.state.isInvalidated).toBe(true)
+    expect(client.getQueryCache().find({ queryKey: queryKeys.roles })?.state.isInvalidated).toBe(
+      true,
+    )
     client.clear()
   })
 
@@ -83,11 +91,17 @@ describe('access endpoint hooks', () => {
     accessUseCaseMocks.deletePermission.mockResolvedValue(undefined)
     const { result } = renderHook(() => useDeletePermission(), { wrapper: createWrapper(client) })
 
-    await act(async () => { await result.current.mutateAsync(2) })
+    await act(async () => {
+      await result.current.mutateAsync(2)
+    })
 
     expect(accessUseCaseMocks.deletePermission.mock.calls[0]?.[0]).toBe(2)
-    expect(client.getQueryCache().find({ queryKey: queryKeys.permissions })?.state.isInvalidated).toBe(true)
-    expect(client.getQueryCache().find({ queryKey: queryKeys.roles })?.state.isInvalidated).toBe(true)
+    expect(
+      client.getQueryCache().find({ queryKey: queryKeys.permissions })?.state.isInvalidated,
+    ).toBe(true)
+    expect(client.getQueryCache().find({ queryKey: queryKeys.roles })?.state.isInvalidated).toBe(
+      true,
+    )
     client.clear()
   })
 })

@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useCallback, useState, type ReactNode } from 'react'
+
 import { ResetSessionContext } from '@/providers/session-query-context'
 
 export function SessionQueryProvider({ children }: { children: ReactNode }) {
@@ -11,7 +12,10 @@ export function SessionQueryProvider({ children }: { children: ReactNode }) {
 
   return (
     <ResetSessionContext.Provider value={resetSession}>
-      <QueryClientProvider key={session.generation} client={session.client}>
+      <QueryClientProvider
+        key={session.generation}
+        client={session.client}
+      >
         {children}
       </QueryClientProvider>
     </ResetSessionContext.Provider>

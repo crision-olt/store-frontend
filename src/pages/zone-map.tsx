@@ -3,5 +3,11 @@ import { ZoneMapContent } from '@/components/restaurant/zone-map-editor/zone-map
 import { StoreLayout } from '@/components/store-layout'
 
 export function ZoneMapPage() {
-  return <RequireAuth><StoreLayout><ZoneMapContent /></StoreLayout></RequireAuth>
+  return (
+    <RequireAuth>
+      <StoreLayout>
+        <ZoneMapContent />
+      </StoreLayout>
+    </RequireAuth>
+  )
 }

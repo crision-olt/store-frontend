@@ -1,5 +1,6 @@
 import { useLingui } from '@lingui/react/macro'
 import type { Dispatch, FormEvent, SetStateAction } from 'react'
+
 import { CatalogImageField } from '@/components/products/catalog-image-field'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -36,23 +37,52 @@ export function CategoryCreateForm({
 
   return (
     <Card>
-      <CardHeader><CardTitle>{t`Create category`}</CardTitle></CardHeader>
+      <CardHeader>
+        <CardTitle>{t`Create category`}</CardTitle>
+      </CardHeader>
       <CardContent>
-        <form className="flex flex-col gap-3" onSubmit={onSubmit}>
+        <form
+          className="flex flex-col gap-3"
+          onSubmit={onSubmit}
+        >
           <Label htmlFor="category-name">{t`Category name (English)`}</Label>
-          <Input id="category-name" value={name} onChange={(event) => setName(event.target.value)} maxLength={100} required />
+          <Input
+            id="category-name"
+            value={name}
+            onChange={event => setName(event.target.value)}
+            maxLength={100}
+            required
+          />
           <Label htmlFor="category-name-es">{t`Category name (Spanish)`}</Label>
-          <Input id="category-name-es" value={nameEs} onChange={(event) => setNameEs(event.target.value)} maxLength={100} required />
-          <CatalogImageField id="category-image" label={t`Category image URL (optional)`}
-            value={imageUrl} onChange={setImageUrl} />
-          {isError && <p role="alert" className="text-sm text-destructive">
-            {getProductErrorStatus(error) === 409
-              ? t`This category already exists.`
-              : getProductErrorStatus(error) === 400
-                ? t`Check the names and use an HTTP or HTTPS image URL without credentials.`
-                : t`Could not create category. Please try again.`}
-          </p>}
-          <Button type="submit" disabled={!name.trim() || !nameEs.trim() || isPending}>{t`Create category`}</Button>
+          <Input
+            id="category-name-es"
+            value={nameEs}
+            onChange={event => setNameEs(event.target.value)}
+            maxLength={100}
+            required
+          />
+          <CatalogImageField
+            id="category-image"
+            label={t`Category image URL (optional)`}
+            value={imageUrl}
+            onChange={setImageUrl}
+          />
+          {isError && (
+            <p
+              role="alert"
+              className="text-destructive text-sm"
+            >
+              {getProductErrorStatus(error) === 409
+                ? t`This category already exists.`
+                : getProductErrorStatus(error) === 400
+                  ? t`Check the names and use an HTTP or HTTPS image URL without credentials.`
+                  : t`Could not create category. Please try again.`}
+            </p>
+          )}
+          <Button
+            type="submit"
+            disabled={!name.trim() || !nameEs.trim() || isPending}
+          >{t`Create category`}</Button>
         </form>
       </CardContent>
     </Card>

@@ -1,5 +1,6 @@
 import type { CellData, RowData, TableFeatures } from '@tanstack/react-table'
 import type { CSSProperties, FC } from 'react'
+
 import type { TableProps } from '@/components/table/components/table-container'
 import { TableContainer } from '@/components/table/components/table-container'
 import type { FilterComponentProps } from '@/components/table/filters'
@@ -10,7 +11,11 @@ export { TableFilters, type TableFilterField } from '@/components/table/componen
 export { TableColumnVisibility } from '@/components/table/components/table-column-visibility'
 
 declare module '@tanstack/react-table' {
-  interface ColumnMeta<TFeatures extends TableFeatures, TData extends RowData, TValue extends CellData = CellData> {
+  interface ColumnMeta<
+    TFeatures extends TableFeatures,
+    TData extends RowData,
+    TValue extends CellData = CellData,
+  > {
     // Optional property for text alignment, applies to header, row and footer column cells
     align?: 'center' | 'left' | 'right'
     // Optional property for line clamping (only header and footer cells)

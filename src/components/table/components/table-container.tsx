@@ -1,11 +1,9 @@
-import type { RowData } from '@tanstack/react-table'
 import { RestrictToHorizontalAxis } from '@dnd-kit/abstract/modifiers'
 import { Feedback, KeyboardSensor, PointerActivationConstraints, PointerSensor } from '@dnd-kit/dom'
 import { RestrictToElement } from '@dnd-kit/dom/modifiers'
 import type { DragEndEvent, DragOverEvent } from '@dnd-kit/react'
 import { DragDropProvider } from '@dnd-kit/react'
-import type { SortDirection } from '@tanstack/react-table'
-import type { DataRow, DataTable } from '@/components/table/features'
+import type { RowData, SortDirection } from '@tanstack/react-table'
 import type {
   ComponentProps,
   ComponentType,
@@ -15,11 +13,13 @@ import type {
   ReactNode,
 } from 'react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
+
 import { ColumnLayoutContext, computeColumnLayout } from '@/components/table/column-layout'
 import { TableBody } from '@/components/table/components/table-body'
 import { TableBodyVirtualized } from '@/components/table/components/table-body-virtualized'
 import { TableFooterCell } from '@/components/table/components/table-footer-cell'
 import { TableHeaderCell } from '@/components/table/components/table-header-cell'
+import type { DataRow, DataTable } from '@/components/table/features'
 import { useTableContext } from '@/components/table/providers/table-provider'
 import { hasFooter, hasHeaderBorderLeft, reorderTableColumns } from '@/components/table/utils'
 import {
@@ -202,7 +202,15 @@ export const TableContainer = <T extends RowData>({
   const layout = useMemo(
     () => computeColumnLayout(table, sizeMode, sizeRect.width),
     // oxlint-disable-next-line react-hooks/exhaustive-deps
-    [flatColumns, columnSizing, columnPinning, columnVisibility, columnOrder, sizeMode, sizeRect.width],
+    [
+      flatColumns,
+      columnSizing,
+      columnPinning,
+      columnVisibility,
+      columnOrder,
+      sizeMode,
+      sizeRect.width,
+    ],
   )
 
   /**
@@ -213,8 +221,10 @@ export const TableContainer = <T extends RowData>({
     const colSizes: { [key: string]: number | string } = { ['--total-size']: layout.totalSize }
     for (const header of flatHeaders) {
       const size = layout.sizes.get(header.column.id)
-      colSizes[`--header-${header.id}-size`] = sizeMode === 'auto' || size === undefined ? 'auto' : `${size}px`
-      colSizes[`--col-${header.column.id}-size`] = sizeMode === 'auto' || size === undefined ? 'auto' : `${size}px`
+      colSizes[`--header-${header.id}-size`] =
+        sizeMode === 'auto' || size === undefined ? 'auto' : `${size}px`
+      colSizes[`--col-${header.column.id}-size`] =
+        sizeMode === 'auto' || size === undefined ? 'auto' : `${size}px`
     }
     return colSizes
   }, [layout, flatHeaders, sizeMode])
@@ -230,8 +240,8 @@ export const TableContainer = <T extends RowData>({
         return
       }
       const headers = table.getFlatHeaders()
-      const sourceCol = headers.find((header) => header.column.id === String(source.id))
-      const overCol = headers.find((header) => header.column.id === String(target.id))
+      const sourceCol = headers.find(header => header.column.id === String(source.id))
+      const overCol = headers.find(header => header.column.id === String(target.id))
 
       if (!sourceCol || !overCol) {
         setPlaceholderOffset(undefined)
@@ -242,7 +252,11 @@ export const TableContainer = <T extends RowData>({
         return
       }
       const start = layout.allStarts.get(overCol.column.id) ?? 0
-      setPlaceholderOffset(event.operation.transform.x > 0 ? start + (layout.sizes.get(overCol.column.id) ?? 0) : start)
+      setPlaceholderOffset(
+        event.operation.transform.x > 0
+          ? start + (layout.sizes.get(overCol.column.id) ?? 0)
+          : start,
+      )
     },
     [table, layout],
   )
@@ -261,8 +275,8 @@ export const TableContainer = <T extends RowData>({
       if (!source || !target || source.id === target.id) return
 
       const columns = table.getAllFlatColumns()
-      const activeCol = columns.find((header) => header.id === String(source.id))
-      const overCol = columns.find((header) => header.id === String(target.id))
+      const activeCol = columns.find(header => header.id === String(source.id))
+      const overCol = columns.find(header => header.id === String(target.id))
 
       if (!activeCol || !overCol) return
       if (activeCol.depth !== overCol.depth) return
@@ -292,7 +306,7 @@ export const TableContainer = <T extends RowData>({
   return (
     <ColumnLayoutContext.Provider value={layout}>
       <DragDropProvider
-        plugins={(defaults) => [...defaults, Feedback.configure({ dropAnimation: null })]}
+        plugins={defaults => [...defaults, Feedback.configure({ dropAnimation: null })]}
         modifiers={modifiers}
         sensors={enableColumnOrdering ? COLUMN_ORDERING_SENSORS : NO_SENSORS}
         onDragOver={handleDragOver}
@@ -311,12 +325,16 @@ export const TableContainer = <T extends RowData>({
           ref={ref}
         >
           <div
-            className="h-full overflow-auto [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin]"
+            className="h-full [scrollbar-width:thin] [scrollbar-color:var(--border)_transparent] overflow-auto"
             data-testid={`${testId}-scroll-container`}
             ref={scrollRef}
           >
             {startSlot}
-            <div className="relative w-(--total-size)" data-testid={`${testId}-size-container`} ref={sizeRef}>
+            <div
+              className="relative w-(--total-size)"
+              data-testid={`${testId}-size-container`}
+              ref={sizeRef}
+            >
               <UiTable
                 {...tableProps}
                 containerClassName="overflow-visible"
@@ -330,12 +348,18 @@ export const TableContainer = <T extends RowData>({
                   )}
                 >
                   {table.getHeaderGroups().map((headerGroup, indexGroup) => (
-                    <UiTableRow key={`${headerGroup.id}-${indexGroup}`} className="border-0 hover:bg-transparent">
+                    <UiTableRow
+                      key={`${headerGroup.id}-${indexGroup}`}
+                      className="border-0 hover:bg-transparent"
+                    >
                       {headerGroup.headers.map((header, index) => (
                         <TableHeaderCell
                           key={`${header.column.id}-${index}`}
                           header={header}
-                          hasBorderLeft={hasHeaderBorderLeft(header, headerGroup.headers[index - 1])}
+                          hasBorderLeft={hasHeaderBorderLeft(
+                            header,
+                            headerGroup.headers[index - 1],
+                          )}
                           onSort={onSort}
                           onShowFilter={onShowFilter}
                           enableColumnOrdering={enableColumnOrdering}
@@ -374,15 +398,24 @@ export const TableContainer = <T extends RowData>({
                 )}
                 {showFooter && hasFooter<T>(table) && (
                   <UiTableFooter
-                    className={cn('border-t-0 bg-card font-bold', isFooterSticky && 'sticky bottom-0 z-3')}
+                    className={cn(
+                      'border-t-0 bg-card font-bold',
+                      isFooterSticky && 'sticky bottom-0 z-3',
+                    )}
                   >
-                    {table.getFooterGroups().map((footerGroup) => (
-                      <UiTableRow key={footerGroup.id} className="border-0 hover:bg-transparent">
+                    {table.getFooterGroups().map(footerGroup => (
+                      <UiTableRow
+                        key={footerGroup.id}
+                        className="border-0 hover:bg-transparent"
+                      >
                         {footerGroup.headers.map((header, index) => (
                           <TableFooterCell
                             key={header.id}
                             footer={header}
-                            hasBorderLeft={hasHeaderBorderLeft(header, footerGroup.headers[index - 1])}
+                            hasBorderLeft={hasHeaderBorderLeft(
+                              header,
+                              footerGroup.headers[index - 1],
+                            )}
                             testId={`${testId}-footer-cell-${header.id}`}
                           />
                         ))}
@@ -393,7 +426,7 @@ export const TableContainer = <T extends RowData>({
               </UiTable>
               {placeholderOffset !== undefined ? (
                 <div
-                  className="absolute top-0 z-4 h-full w-0.5 bg-foreground"
+                  className="bg-foreground absolute top-0 z-4 h-full w-0.5"
                   style={{ left: placeholderOffset + 'px' }}
                   data-testid={`${testId}-drag-placeholder`}
                 />

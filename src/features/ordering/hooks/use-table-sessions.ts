@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+
 import type { TableSession } from '@/features/ordering/domain/ordering'
 import { orderingUseCases } from '@/features/ordering/ordering'
 import type { EndpointQueryOptions } from '@/hooks/endpoint-options'

@@ -1,4 +1,5 @@
 import type { ColumnFiltersState } from '@tanstack/react-table'
+
 import type { ProductsQuery } from '@/lib/products-api'
 
 export type ProductFilterValues = {
@@ -23,16 +24,24 @@ function getStringValue(value: unknown): string {
 
 function getStringValues(value: unknown): string[] {
   if (typeof value === 'string') return [value]
-  return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : []
+  return Array.isArray(value)
+    ? value.filter((item): item is string => typeof item === 'string')
+    : []
 }
 
-export function columnFiltersToProductFilters(columnFilters: ColumnFiltersState): ProductFilterValues {
-  const getValue = (id: string) => columnFilters.find((filter) => filter.id === id)?.value
+export function columnFiltersToProductFilters(
+  columnFilters: ColumnFiltersState,
+): ProductFilterValues {
+  const getValue = (id: string) => columnFilters.find(filter => filter.id === id)?.value
   const price = getValue('price')
   const minPrice =
-    typeof price === 'object' && price !== null && 'minPrice' in price ? getStringValue(price.minPrice) : ''
+    typeof price === 'object' && price !== null && 'minPrice' in price
+      ? getStringValue(price.minPrice)
+      : ''
   const maxPrice =
-    typeof price === 'object' && price !== null && 'maxPrice' in price ? getStringValue(price.maxPrice) : ''
+    typeof price === 'object' && price !== null && 'maxPrice' in price
+      ? getStringValue(price.maxPrice)
+      : ''
 
   return {
     search: getStringValue(getValue('name')),

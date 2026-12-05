@@ -1,7 +1,8 @@
 import { z } from 'zod'
+
+import type { UserInput } from '@/features/users/domain/user'
 import { resolveServiceUrl } from '@/lib/http'
 import { userProfileSchema } from '@/lib/user-profile-schema'
-import type { UserInput } from '@/features/users/domain/user'
 
 const permissionSchema = z.object({ id: z.number().int().positive(), name: z.string() })
 const roleSchema = z.object({
@@ -35,16 +36,21 @@ export class AccessApiError extends Error {
 
 export function createAccessApi(serviceUrl: string) {
   async function request(path: string, body?: object, method?: 'PUT' | 'DELETE') {
-    const response = await fetch(resolveServiceUrl(serviceUrl, path), body === undefined && method === undefined
-      ? { credentials: 'include' }
-      : {
-          method: method ?? 'POST',
-          credentials: 'include',
-          ...(body === undefined ? {} : {
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(body),
-          }),
-        })
+    const response = await fetch(
+      resolveServiceUrl(serviceUrl, path),
+      body === undefined && method === undefined
+        ? { credentials: 'include' }
+        : {
+            method: method ?? 'POST',
+            credentials: 'include',
+            ...(body === undefined
+              ? {}
+              : {
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify(body),
+                }),
+          },
+    )
     if (!response.ok) throw new AccessApiError(response.status)
     return response.status === 204 ? undefined : response.json()
   }
@@ -93,6 +99,17 @@ export function createAccessApi(serviceUrl: string) {
 }
 
 export const {
-  listPermissions, listRoles, createPermission, createRole, updatePermission, deletePermission,
-  updateRole, deleteRole, listUsers, createUser, updateUser, blockUser, unblockUser,
+  listPermissions,
+  listRoles,
+  createPermission,
+  createRole,
+  updatePermission,
+  deletePermission,
+  updateRole,
+  deleteRole,
+  listUsers,
+  createUser,
+  updateUser,
+  blockUser,
+  unblockUser,
 } = createAccessApi(import.meta.env.AUTH_SERVICE_URL)

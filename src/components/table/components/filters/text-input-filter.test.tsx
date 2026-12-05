@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
 
 import '@/test/setup-dom'
-import type { DataHeader as Header } from '@/components/table/features'
 import { render, screen, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
-import { AppWrapper } from '@/test/utils'
 import { TextInputFilter } from '@/components/table/components/filters/text-input-filter'
+import type { DataHeader as Header } from '@/components/table/features'
 import type { FilterComponentProps } from '@/components/table/filters'
+import { AppWrapper } from '@/test/utils'
 
 let user: ReturnType<typeof userEvent.setup>
 

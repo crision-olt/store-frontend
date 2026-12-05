@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+
 import type { EndpointMutationOptions, EndpointQueryOptions } from '@/hooks/endpoint-options'
 import { mutationKeys, queryKeys } from '@/lib/query-keys'
+
 import { accessUseCases } from './access'
 
 type Role = Awaited<ReturnType<typeof accessUseCases.listRoles>>[number]
@@ -41,7 +43,9 @@ export function useCreatePermission(options?: EndpointMutationOptions<Permission
   })
 }
 
-export function useUpdatePermission(options?: EndpointMutationOptions<Permission, UpdatePermissionInput>) {
+export function useUpdatePermission(
+  options?: EndpointMutationOptions<Permission, UpdatePermissionInput>,
+) {
   const queryClient = useQueryClient()
 
   return useMutation({

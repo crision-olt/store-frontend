@@ -2,13 +2,14 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useLingui } from '@lingui/react/macro'
 import { useForm } from 'react-hook-form'
 import { useNavigate, useLocation } from 'react-router-dom'
-import { useRevalidateOnLocale } from '@/hooks/use-revalidate-on-locale'
+
 import { AuthCard } from '@/components/auth/auth-card'
 import { TextField } from '@/components/auth/text-field'
 import { Button } from '@/components/ui/button'
 import { FieldError, FieldGroup } from '@/components/ui/field'
-import { useLogin } from '@/features/auth/hooks'
 import { hasHttpStatus } from '@/features/auth/application/http-error'
+import { useLogin } from '@/features/auth/hooks'
+import { useRevalidateOnLocale } from '@/hooks/use-revalidate-on-locale'
 import { getLoginSchema, type LoginValues } from '@/lib/auth-schemas'
 import { getRedirectParam, buildLinkWithRedirect } from '@/lib/redirect'
 
@@ -50,10 +51,25 @@ export function LoginPage() {
       footerLink={buildLinkWithRedirect('/register', redirect)}
       footerLabel={t`Sign up`}
     >
-      <form onSubmit={handleSubmit(onSubmit)} noValidate>
+      <form
+        onSubmit={handleSubmit(onSubmit)}
+        noValidate
+      >
         <FieldGroup>
-          <TextField control={control} name="email" label={t`Email`} type="email" autoComplete="email" />
-          <TextField control={control} name="password" label={t`Password`} type="password" autoComplete="current-password" />
+          <TextField
+            control={control}
+            name="email"
+            label={t`Email`}
+            type="email"
+            autoComplete="email"
+          />
+          <TextField
+            control={control}
+            name="password"
+            label={t`Password`}
+            type="password"
+            autoComplete="current-password"
+          />
           {location.state?.blocked && !formState.errors.root && (
             <FieldError>{t`Your account has been blocked. Contact an administrator.`}</FieldError>
           )}
@@ -66,7 +82,10 @@ export function LoginPage() {
                   : t`Could not sign in. Please try again.`}
             </FieldError>
           )}
-          <Button type="submit" disabled={formState.isSubmitting}>
+          <Button
+            type="submit"
+            disabled={formState.isSubmitting}
+          >
             {formState.isSubmitting ? t`Signing in…` : t`Sign in`}
           </Button>
         </FieldGroup>

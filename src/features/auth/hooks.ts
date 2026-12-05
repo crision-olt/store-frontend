@@ -1,5 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useEffect } from 'react'
+
 import { authUseCases } from '@/features/auth/auth'
 import type { AuthUser, Credentials, Registration } from '@/features/auth/domain/auth'
 import type { EndpointMutationOptions, EndpointQueryOptions } from '@/hooks/endpoint-options'
@@ -40,8 +41,14 @@ export function useLogout(options?: EndpointMutationOptions<void>) {
 }
 
 export function useSessionEvents(onBlocked: () => void) {
-  useEffect(() => authUseCases.watchSession(() => {
-    authUseCases.logout().catch((error: unknown) => console.error('Blocked session logout failed', error))
-    onBlocked()
-  }), [onBlocked])
+  useEffect(
+    () =>
+      authUseCases.watchSession(() => {
+        authUseCases
+          .logout()
+          .catch((error: unknown) => console.error('Blocked session logout failed', error))
+        onBlocked()
+      }),
+    [onBlocked],
+  )
 }

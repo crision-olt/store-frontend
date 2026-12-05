@@ -1,8 +1,9 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import type { EndpointMutationOptions } from '@/hooks/endpoint-options'
+
 import { updateProductUseCase } from '@/features/products/catalog'
 import { createProductUseCase } from '@/features/products/create-product'
 import type { ProductInput } from '@/features/products/domain/product'
+import type { EndpointMutationOptions } from '@/hooks/endpoint-options'
 import { mutationKeys, queryKeys } from '@/lib/query-keys'
 
 export function useSaveProduct(
@@ -14,7 +15,9 @@ export function useSaveProduct(
     ...options,
     mutationKey: productId === undefined ? mutationKeys.createProduct : mutationKeys.updateProduct,
     mutationFn: (input: ProductInput) =>
-      productId === undefined ? createProductUseCase(input) : updateProductUseCase(productId, input),
+      productId === undefined
+        ? createProductUseCase(input)
+        : updateProductUseCase(productId, input),
     onSettled: async (...args) => {
       await queryClient.invalidateQueries({ queryKey: queryKeys.products })
       await options?.onSettled?.(...args)

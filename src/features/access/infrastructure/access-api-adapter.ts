@@ -1,3 +1,4 @@
+import type { AccessRepository } from '@/features/access/domain/access-repository'
 import {
   createPermission,
   createRole,
@@ -8,7 +9,6 @@ import {
   updatePermission,
   updateRole,
 } from '@/lib/access-api'
-import type { AccessRepository } from '@/features/access/domain/access-repository'
 
 export class AccessApiAdapter implements AccessRepository {
   listPermissions() {

@@ -4,9 +4,11 @@ import { i18n } from '@lingui/core'
 import { I18nProvider } from '@lingui/react'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import type { ReactNode } from 'react'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
+
 import { SessionQueryProvider } from '@/providers/session-query-provider'
+
 import { StoreLayout } from './store-layout'
 
 vi.mock('@/hooks/use-session-guard', () => ({ useSessionGuard: () => undefined }))
@@ -18,13 +20,65 @@ function renderLayout(path: string, fullscreenControl?: ReactNode) {
       <MemoryRouter initialEntries={[path]}>
         <SessionQueryProvider>
           <Routes>
-            <Route path="/products" element={<StoreLayout><div>Products content</div></StoreLayout>} />
-            <Route path="/ordering" element={<StoreLayout immersive fullscreenControl={fullscreenControl}><div>Ordering content</div></StoreLayout>} />
-            <Route path="/categories" element={<StoreLayout><div>Categories content</div></StoreLayout>} />
-            <Route path="/allergens" element={<StoreLayout><div>Allergens content</div></StoreLayout>} />
-            <Route path="/discounts" element={<StoreLayout><div>Discounts content</div></StoreLayout>} />
-            <Route path="/users" element={<StoreLayout><div>Users content</div></StoreLayout>} />
-            <Route path="/access" element={<StoreLayout><div>Access content</div></StoreLayout>} />
+            <Route
+              path="/products"
+              element={
+                <StoreLayout>
+                  <div>Products content</div>
+                </StoreLayout>
+              }
+            />
+            <Route
+              path="/ordering"
+              element={
+                <StoreLayout
+                  immersive
+                  fullscreenControl={fullscreenControl}
+                >
+                  <div>Ordering content</div>
+                </StoreLayout>
+              }
+            />
+            <Route
+              path="/categories"
+              element={
+                <StoreLayout>
+                  <div>Categories content</div>
+                </StoreLayout>
+              }
+            />
+            <Route
+              path="/allergens"
+              element={
+                <StoreLayout>
+                  <div>Allergens content</div>
+                </StoreLayout>
+              }
+            />
+            <Route
+              path="/discounts"
+              element={
+                <StoreLayout>
+                  <div>Discounts content</div>
+                </StoreLayout>
+              }
+            />
+            <Route
+              path="/users"
+              element={
+                <StoreLayout>
+                  <div>Users content</div>
+                </StoreLayout>
+              }
+            />
+            <Route
+              path="/access"
+              element={
+                <StoreLayout>
+                  <div>Access content</div>
+                </StoreLayout>
+              }
+            />
           </Routes>
         </SessionQueryProvider>
       </MemoryRouter>
@@ -50,10 +104,20 @@ describe('store navigation', () => {
     await user.click(trigger)
     const drawer = within(screen.getByRole('dialog', { name: 'Store' }))
     const links = drawer.getAllByRole('link')
-    for (const href of ['/products', '/categories', '/allergens', '/discounts', '/users', '/access']) {
-      expect(links.some((link) => link.getAttribute('href') === href)).toBe(true)
+    for (const href of [
+      '/products',
+      '/categories',
+      '/allergens',
+      '/discounts',
+      '/users',
+      '/access',
+    ]) {
+      expect(links.some(link => link.getAttribute('href') === href)).toBe(true)
     }
-    expect(links.find((link) => link.getAttribute('href') === path)).toHaveAttribute('aria-current', 'page')
+    expect(links.find(link => link.getAttribute('href') === path)).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
     expect(drawer.getByRole('button', { name: 'Sign out' })).toBeVisible()
     expect(drawer.getByRole('combobox', { name: 'Language' })).toBeVisible()
     await user.click(drawer.getByRole('button', { name: 'Close navigation' }))
@@ -79,7 +143,10 @@ describe('store navigation', () => {
   it('requests browser fullscreen from the ordering navigation gesture', async () => {
     const original = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'requestFullscreen')
     const request = vi.fn().mockResolvedValue(undefined)
-    Object.defineProperty(HTMLElement.prototype, 'requestFullscreen', { configurable: true, value: request })
+    Object.defineProperty(HTMLElement.prototype, 'requestFullscreen', {
+      configurable: true,
+      value: request,
+    })
     onTestFinished(() => {
       if (original) Object.defineProperty(HTMLElement.prototype, 'requestFullscreen', original)
       else Reflect.deleteProperty(HTMLElement.prototype, 'requestFullscreen')
@@ -97,6 +164,9 @@ describe('store navigation', () => {
     const maximize = screen.getByRole('button', { name: 'Maximize' })
     const navigation = screen.getByRole('button', { name: 'Open navigation' })
     expect(maximize.parentElement).toBe(navigation.parentElement)
-    expect(maximize.parentElement).toHaveClass('left-[max(0.75rem,env(safe-area-inset-left))]', 'gap-2')
+    expect(maximize.parentElement).toHaveClass(
+      'left-[max(0.75rem,env(safe-area-inset-left))]',
+      'gap-2',
+    )
   })
 })

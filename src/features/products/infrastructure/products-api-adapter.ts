@@ -1,3 +1,5 @@
+import type { ProductInput } from '@/features/products/domain/product'
+import type { ProductCatalogRepository } from '@/features/products/domain/product-catalog-repository'
 import {
   archiveProduct,
   createCategory,
@@ -10,8 +12,6 @@ import {
   updateProduct,
   updateSubcategory,
 } from '@/lib/products-api'
-import type { ProductCatalogRepository } from '@/features/products/domain/product-catalog-repository'
-import type { ProductInput } from '@/features/products/domain/product'
 
 export class ProductsApiAdapter implements ProductCatalogRepository {
   createProduct(input: ProductInput) {

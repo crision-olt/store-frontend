@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { render } from '@testing-library/react'
 import { useRef } from 'react'
+
 import '@/test/setup-dom'
 import { useHasEllipsis } from '@/components/table/hooks/use-has-ellipsis'
 
@@ -8,7 +9,10 @@ const Probe = ({ text }: { text: string }) => {
   const ref = useRef<HTMLDivElement | null>(null)
   const hasEllipsis = useHasEllipsis(ref)
   return (
-    <div ref={ref} data-ellipsis={hasEllipsis}>
+    <div
+      ref={ref}
+      data-ellipsis={hasEllipsis}
+    >
       {text}
     </div>
   )

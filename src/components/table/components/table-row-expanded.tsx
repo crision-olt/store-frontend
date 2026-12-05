@@ -1,6 +1,7 @@
 import type { RowData } from '@tanstack/react-table'
-import type { DataRow } from '@/components/table/features'
 import type { HTMLAttributes, ReactElement, Ref } from 'react'
+
+import type { DataRow } from '@/components/table/features'
 import { TableCell as UiTableCell, TableRow as UiTableRow } from '@/components/ui/table'
 import { cn } from '@/lib/utils'
 
@@ -27,7 +28,7 @@ export const TableRowExpanded = <T extends RowData>({
   >
     <UiTableCell
       data-testid={`${testId}-expanded-row-cell-${row.index}`}
-      className="box-border w-full bg-card p-0 text-left"
+      className="bg-card box-border w-full p-0 text-left"
       colSpan={row.getVisibleCells().length}
     >
       {renderSubComponent({ row })}

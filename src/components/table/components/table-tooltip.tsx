@@ -1,7 +1,8 @@
 import type { ReactElement, ReactNode } from 'react'
 import { useRef } from 'react'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+
 import { useHasEllipsis } from '@/components/table/hooks/use-has-ellipsis'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 
 type Props = {
   content: ReactNode
@@ -15,7 +16,16 @@ type Props = {
 // The tooltip is disabled instead of removed so the wrapped content is not remounted when it toggles.
 export const TableTooltip = ({ content, disabled, className, testId, children }: Props) => (
   <Tooltip disabled={disabled}>
-    <TooltipTrigger render={<div className={className} data-testid={testId} />}>{children}</TooltipTrigger>
+    <TooltipTrigger
+      render={
+        <div
+          className={className}
+          data-testid={testId}
+        />
+      }
+    >
+      {children}
+    </TooltipTrigger>
     <TooltipContent>{content}</TooltipContent>
   </Tooltip>
 )
@@ -50,7 +60,11 @@ export const EllipsisTooltip = ({
       testId={testId}
       disabled={disabled || !hasEllipsis || !children}
     >
-      <div className={ellipsisClassName} data-slot={ellipsisSlot} ref={ellipsisRef}>
+      <div
+        className={ellipsisClassName}
+        data-slot={ellipsisSlot}
+        ref={ellipsisRef}
+      >
         {children}
       </div>
     </TableTooltip>

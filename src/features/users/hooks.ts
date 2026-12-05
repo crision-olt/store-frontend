@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+
 import type { EndpointMutationOptions, EndpointQueryOptions } from '@/hooks/endpoint-options'
 import { mutationKeys, queryKeys } from '@/lib/query-keys'
+
 import { userUseCases } from './users'
 
 type User = Awaited<ReturnType<typeof userUseCases.listUsers>>[number]
@@ -30,7 +32,9 @@ export function useCreateUser(options?: EndpointMutationOptions<User, CreateUser
   })
 }
 
-export function useUpdateUser(options?: EndpointMutationOptions<User, { id: number; input: UpdateUserInput }>) {
+export function useUpdateUser(
+  options?: EndpointMutationOptions<User, { id: number; input: UpdateUserInput }>,
+) {
   const queryClient = useQueryClient()
 
   return useMutation({

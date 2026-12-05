@@ -1,9 +1,10 @@
 import type { RowData } from '@tanstack/react-table'
-import type { DataRow, DataTable } from '@/components/table/features'
 import type { ComponentType, MouseEventHandler, PropsWithChildren, ReactElement } from 'react'
 import { Fragment } from 'react'
+
 import { TableRow } from '@/components/table/components/table-row'
 import { TableRowExpanded } from '@/components/table/components/table-row-expanded'
+import type { DataRow, DataTable } from '@/components/table/features'
 import { useTableContext } from '@/components/table/providers/table-provider'
 import { TableBody as UiTableBody } from '@/components/ui/table'
 
@@ -31,7 +32,7 @@ export const TableBody = <T extends RowData>({
   const { tbodyRef } = useTableContext()
   return (
     <UiTableBody ref={tbodyRef}>
-      {table.getRowModel().rows.map((row) => (
+      {table.getRowModel().rows.map(row => (
         <Fragment key={row.id}>
           <RowProvider row={row}>
             <TableRow
@@ -43,7 +44,11 @@ export const TableBody = <T extends RowData>({
             />
           </RowProvider>
           {row.getIsExpanded() && renderSubComponent && (
-            <TableRowExpanded row={row} testId={testId} renderSubComponent={renderSubComponent} />
+            <TableRowExpanded
+              row={row}
+              testId={testId}
+              renderSubComponent={renderSubComponent}
+            />
           )}
         </Fragment>
       ))}

@@ -1,11 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import type { EndpointMutationOptions, EndpointQueryOptions } from '@/hooks/endpoint-options'
-import { listAllProductsUseCase } from '@/features/products/catalog'
-import { listOffersUseCase, saveOfferUseCase } from '@/features/offers/operations'
+
 import type { OfferInput } from '@/features/offers/domain/offer'
+import { listOffersUseCase, saveOfferUseCase } from '@/features/offers/operations'
+import { listAllProductsUseCase } from '@/features/products/catalog'
+import type { EndpointMutationOptions, EndpointQueryOptions } from '@/hooks/endpoint-options'
 import { mutationKeys, queryKeys } from '@/lib/query-keys'
 
-export function useOffers(options?: EndpointQueryOptions<Awaited<ReturnType<typeof listOffersUseCase>>>) {
+export function useOffers(
+  options?: EndpointQueryOptions<Awaited<ReturnType<typeof listOffersUseCase>>>,
+) {
   return useQuery({
     ...options,
     queryKey: queryKeys.offers,

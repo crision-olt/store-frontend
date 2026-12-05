@@ -5,7 +5,14 @@ export type CategoryInput = { name: string; nameEs: string; imageUrl?: string | 
 export type Subcategory = Category & { categoryId: number }
 export type ProductsPage = { data: Product[]; total: number; page: number; pageSize: number }
 
-export const SORTABLE_COLUMNS = ['name', 'sku', 'category', 'subcategory', 'price', 'created_at'] as const
+export const SORTABLE_COLUMNS = [
+  'name',
+  'sku',
+  'category',
+  'subcategory',
+  'price',
+  'created_at',
+] as const
 export type SortableColumn = (typeof SORTABLE_COLUMNS)[number]
 
 export type ProductsQuery = {

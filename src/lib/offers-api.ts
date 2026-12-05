@@ -1,6 +1,7 @@
 import { z } from 'zod'
-import { resolveServiceUrl } from '@/lib/http'
+
 import type { OfferInput } from '@/features/offers/domain/offer'
+import { resolveServiceUrl } from '@/lib/http'
 
 export type { Offer, OfferInput } from '@/features/offers/domain/offer'
 
@@ -37,9 +38,11 @@ export async function listOffers(signal: AbortSignal) {
 }
 
 export async function saveOffer(input: OfferInput, id?: number) {
-  return offerSchema.parse(await request(id === undefined ? '/offers' : `/offers/${id}`, {
-    method: id === undefined ? 'POST' : 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(input),
-  }))
+  return offerSchema.parse(
+    await request(id === undefined ? '/offers' : `/offers/${id}`, {
+      method: id === undefined ? 'POST' : 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(input),
+    }),
+  )
 }

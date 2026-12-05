@@ -1,28 +1,30 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 // @vitest-environment jsdom
 import { act, renderHook } from '@testing-library/react'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
+
 import '@/test/setup-dom'
 import { useResizeTables, useSaveZone } from '@/features/restaurant/hooks'
+import { mutationKeys, queryKeys } from '@/lib/query-keys'
 import { listTables, resizeTables } from '@/lib/tables-api'
 import { listZones, saveZone, ZonesApiError } from '@/lib/zones-api'
-import { mutationKeys, queryKeys } from '@/lib/query-keys'
 
-vi.mock('@/lib/tables-api', async (importOriginal) => ({
-  ...await importOriginal<typeof import('@/lib/tables-api')>(),
+vi.mock('@/lib/tables-api', async importOriginal => ({
+  ...(await importOriginal<typeof import('@/lib/tables-api')>()),
   listTables: vi.fn(),
   resizeTables: vi.fn(),
 }))
-vi.mock('@/lib/zones-api', async (importOriginal) => ({
-  ...await importOriginal<typeof import('@/lib/zones-api')>(),
+vi.mock('@/lib/zones-api', async importOriginal => ({
+  ...(await importOriginal<typeof import('@/lib/zones-api')>()),
   listZones: vi.fn(),
   saveZone: vi.fn(),
 }))
 
 function setup() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-  const wrapper = ({ children }: { children: ReactNode }) =>
+  const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={client}>{children}</QueryClientProvider>
+  )
   return { client, wrapper }
 }
 
@@ -39,7 +41,9 @@ it('updates the shared table cache and invalidates zones before the resize callb
   await act(() => result.current.mutateAsync({ count: 1, expectedCount: 2 }))
   expect(resizeTables).toHaveBeenCalledWith(1, 2)
   expect(onSuccess).toHaveBeenCalledOnce()
-  expect(client.getMutationCache().getAll()[0].options.mutationKey).toEqual(mutationKeys.resizeTables)
+  expect(client.getMutationCache().getAll()[0].options.mutationKey).toEqual(
+    mutationKeys.resizeTables,
+  )
   client.clear()
 })
 
@@ -50,7 +54,10 @@ it('refreshes both resource caches after a zone conflict without running success
   vi.mocked(listZones).mockResolvedValueOnce([zone])
   vi.mocked(listTables).mockResolvedValueOnce(tables)
   await client.fetchQuery({ queryKey: queryKeys.zones, queryFn: ({ signal }) => listZones(signal) })
-  await client.fetchQuery({ queryKey: queryKeys.tables, queryFn: ({ signal }) => listTables(signal) })
+  await client.fetchQuery({
+    queryKey: queryKeys.tables,
+    queryFn: ({ signal }) => listTables(signal),
+  })
   vi.mocked(listZones).mockResolvedValueOnce([])
   vi.mocked(listTables).mockResolvedValueOnce([])
   const conflict = new ZonesApiError(409)

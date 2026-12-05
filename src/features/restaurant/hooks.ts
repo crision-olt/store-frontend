@@ -1,7 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { restaurantUseCases } from '@/features/restaurant/restaurant'
+
 import { hasHttpStatus } from '@/features/restaurant/application/http-error'
-import type { RestaurantTable, TableInput, Zone, ZoneInput, ZoneMap } from '@/features/restaurant/domain/restaurant'
+import type {
+  RestaurantTable,
+  TableInput,
+  Zone,
+  ZoneInput,
+  ZoneMap,
+} from '@/features/restaurant/domain/restaurant'
+import { restaurantUseCases } from '@/features/restaurant/restaurant'
 import type { EndpointMutationOptions, EndpointQueryOptions } from '@/hooks/endpoint-options'
 import { mutationKeys, queryKeys } from '@/lib/query-keys'
 
@@ -36,18 +43,21 @@ export function useSaveZoneMap(id: number) {
   return useMutation({
     mutationKey: mutationKeys.saveZoneMap,
     mutationFn: (input: ZoneMap) => restaurantUseCases.saveZoneMap(id, input),
-    onSuccess: (saved) => client.setQueryData(queryKeys.zoneMap(id), saved),
+    onSuccess: saved => client.setQueryData(queryKeys.zoneMap(id), saved),
   })
 }
 type ResizeTablesInput = { count: number; expectedCount: number }
 type SaveTableInput = { number: number; input: TableInput }
 
-export function useResizeTables(options?: EndpointMutationOptions<RestaurantTable[], ResizeTablesInput>) {
+export function useResizeTables(
+  options?: EndpointMutationOptions<RestaurantTable[], ResizeTablesInput>,
+) {
   const client = useQueryClient()
   return useMutation({
     ...options,
     mutationKey: mutationKeys.resizeTables,
-    mutationFn: ({ count, expectedCount }: ResizeTablesInput) => restaurantUseCases.resizeTables(count, expectedCount),
+    mutationFn: ({ count, expectedCount }: ResizeTablesInput) =>
+      restaurantUseCases.resizeTables(count, expectedCount),
     onSuccess: (...args) => {
       client.setQueryData(queryKeys.tables, args[0])
       void client.invalidateQueries({ queryKey: queryKeys.zones })
@@ -64,14 +74,18 @@ export function useSaveTable(options?: EndpointMutationOptions<RestaurantTable, 
     mutationFn: ({ number, input }: SaveTableInput) => restaurantUseCases.saveTable(number, input),
     onSuccess: (...args) => {
       const updated = args[0]
-      client.setQueryData<RestaurantTable[]>(queryKeys.tables, (previous) =>
-        previous?.map((table) => table.number === updated.number ? updated : table))
+      client.setQueryData<RestaurantTable[]>(queryKeys.tables, previous =>
+        previous?.map(table => (table.number === updated.number ? updated : table)),
+      )
       return options?.onSuccess?.(...args)
     },
   })
 }
 
-export function useSaveZone(id: number | undefined, options?: EndpointMutationOptions<Zone, ZoneInput>) {
+export function useSaveZone(
+  id: number | undefined,
+  options?: EndpointMutationOptions<Zone, ZoneInput>,
+) {
   const client = useQueryClient()
   return useMutation({
     ...options,
@@ -81,11 +95,11 @@ export function useSaveZone(id: number | undefined, options?: EndpointMutationOp
       const saved = args[0]
       await client.cancelQueries({ queryKey: queryKeys.zones })
       client.setQueryData<Zone[]>(queryKeys.zones, (previous = []) => {
-        const updated = previous.map((zone) => {
+        const updated = previous.map(zone => {
           if (zone.id === saved.id) return saved
           return saved.isBase && zone.isBase ? { ...zone, isBase: false } : zone
         })
-        return previous.some((zone) => zone.id === saved.id) ? updated : [...updated, saved]
+        return previous.some(zone => zone.id === saved.id) ? updated : [...updated, saved]
       })
       await options?.onSuccess?.(...args)
       void client.invalidateQueries({ queryKey: queryKeys.zones })

@@ -1,5 +1,6 @@
-import { createCreateProductUseCase } from './create-product'
 import type { ProductInput } from '@/features/products/domain/product'
+
+import { createCreateProductUseCase } from './create-product'
 
 const input: ProductInput = {
   name: ' Blue Mug ',

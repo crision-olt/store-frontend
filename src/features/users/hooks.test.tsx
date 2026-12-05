@@ -2,8 +2,10 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, renderHook } from '@testing-library/react'
 import type { PropsWithChildren } from 'react'
-import { useCreateUser } from './hooks'
+
 import { queryKeys } from '@/lib/query-keys'
+
+import { useCreateUser } from './hooks'
 
 const userUseCaseMocks = vi.hoisted(() => ({
   listUsers: vi.fn(),
@@ -37,21 +39,28 @@ describe('user endpoint hooks', () => {
     client.setQueryData(queryKeys.users, [])
     userUseCaseMocks.createUser.mockResolvedValue(user)
     const { result } = renderHook(
-      () => useCreateUser({
-        onSuccess: async () => {
-          expect(client.getQueryCache().find({ queryKey: queryKeys.users })?.state.isInvalidated).toBe(false)
-          events.push('callback')
-        },
-      }),
+      () =>
+        useCreateUser({
+          onSuccess: async () => {
+            expect(
+              client.getQueryCache().find({ queryKey: queryKeys.users })?.state.isInvalidated,
+            ).toBe(false)
+            events.push('callback')
+          },
+        }),
       { wrapper: createWrapper(client) },
     )
 
-    await act(async () => { await result.current.mutateAsync(input) })
+    await act(async () => {
+      await result.current.mutateAsync(input)
+    })
 
     expect(userUseCaseMocks.createUser).toHaveBeenCalledTimes(1)
     expect(userUseCaseMocks.createUser.mock.calls[0]?.[0]).toEqual(input)
     expect(events).toEqual(['callback'])
-    expect(client.getQueryCache().find({ queryKey: queryKeys.users })?.state.isInvalidated).toBe(true)
+    expect(client.getQueryCache().find({ queryKey: queryKeys.users })?.state.isInvalidated).toBe(
+      true,
+    )
     client.clear()
   })
 })

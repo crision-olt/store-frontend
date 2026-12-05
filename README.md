@@ -31,16 +31,16 @@ and displaying permissions is not the same as enforcing authorization.
 
 ## Design decisions at a glance
 
-| Decision | Benefit | Cost or limitation |
-| --- | --- | --- |
-| Separate domain/application code from React and HTTP. | Business rules can be tested and reused without rendering UI. | More modules; simple operations can remain thin delegations. |
-| Put endpoint setup and invalidation in feature hooks. | Consumers share cache behavior instead of repeating it. | Related resources still need deliberate invalidation rules. |
-| Centralize resource/method identifiers as typed constants. | Named keys preserve consistent literal values without changing the compiler setup. | Prefix matching must be distinguished from exact matching. |
-| Fetch every matching product page, then virtualize rows. | The table and export operate on a complete filtered result. | Network and memory costs still grow with the number of matches. |
-| Project pending creations from mutation state. | Immediate feedback without inserting invented records into server data. | Pending rows need separate identity, recovery, and export rules. |
-| Push blocked-session events and replace invalidated session caches. | Cleanup need not wait for another request, and late results stay in the old cache. | SSE requires deployment support; resetting a session discards unsaved state. |
-| Calculate offer percentages in integer cents. | Currency rounding is explicit rather than accumulated through floating-point operations. | Conversion and rounding rules must stay consistent with the service. |
-| Separate translated UI messages from bilingual catalog fields. | Interface language can change without rewriting database records. | Both message catalogs and translated business data need maintenance. |
+| Decision                                                            | Benefit                                                                                  | Cost or limitation                                                           |
+| ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Separate domain/application code from React and HTTP.               | Business rules can be tested and reused without rendering UI.                            | More modules; simple operations can remain thin delegations.                 |
+| Put endpoint setup and invalidation in feature hooks.               | Consumers share cache behavior instead of repeating it.                                  | Related resources still need deliberate invalidation rules.                  |
+| Centralize resource/method identifiers as typed constants.          | Named keys preserve consistent literal values without changing the compiler setup.       | Prefix matching must be distinguished from exact matching.                   |
+| Fetch every matching product page, then virtualize rows.            | The table and export operate on a complete filtered result.                              | Network and memory costs still grow with the number of matches.              |
+| Project pending creations from mutation state.                      | Immediate feedback without inserting invented records into server data.                  | Pending rows need separate identity, recovery, and export rules.             |
+| Push blocked-session events and replace invalidated session caches. | Cleanup need not wait for another request, and late results stay in the old cache.       | SSE requires deployment support; resetting a session discards unsaved state. |
+| Calculate offer percentages in integer cents.                       | Currency rounding is explicit rather than accumulated through floating-point operations. | Conversion and rounding rules must stay consistent with the service.         |
+| Separate translated UI messages from bilingual catalog fields.      | Interface language can change without rewriting database records.                        | Both message catalogs and translated business data need maintenance.         |
 
 ## Local development
 
@@ -165,15 +165,15 @@ The application combines feature-oriented boundaries with shared technical folde
 Business code is grouped under [src/features](./src/features); reusable presentation,
 routing, and platform code remain outside those features.
 
-| Layer | Location | Owns | Does not own |
-| --- | --- | --- | --- |
-| Presentation | [pages](./src/pages), [components](./src/components) | Rendering, form interaction, dialogs, navigation, and user-facing messages. | HTTP requests and duplicated cache keys. |
-| Server-state hooks | `src/features/<feature>/hooks.ts` and, for some features, `hooks/` | Query/mutation setup, cache identity, invalidation, and cache updates. | Domain rules and JSX. |
-| Application | `src/features/<feature>/application` | Feature operations, input normalization, and orchestration through repository contracts. | React state and concrete HTTP clients. |
-| Domain | `src/features/<feature>/domain` | Feature types, repository interfaces, pricing, and validation rules independent of React. | TanStack Query, browser APIs, and network requests. |
-| Infrastructure | `src/features/<feature>/infrastructure`, `src/lib/*-api.ts` | Repository implementations, HTTP, response validation, and transport errors. | Dialog state and translated UI messages. |
-| Composition | Feature entry points such as [users.ts](./src/features/users/users.ts) | Constructing adapters and injecting them into application operations. | New business rules. |
-| Shared platform | [providers](./src/providers), [hooks](./src/hooks), [UI primitives](./src/components/ui) | Session/query setup and reusable application/UI behavior. | Feature-specific business decisions. |
+| Layer              | Location                                                                                 | Owns                                                                                      | Does not own                                        |
+| ------------------ | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| Presentation       | [pages](./src/pages), [components](./src/components)                                     | Rendering, form interaction, dialogs, navigation, and user-facing messages.               | HTTP requests and duplicated cache keys.            |
+| Server-state hooks | `src/features/<feature>/hooks.ts` and, for some features, `hooks/`                       | Query/mutation setup, cache identity, invalidation, and cache updates.                    | Domain rules and JSX.                               |
+| Application        | `src/features/<feature>/application`                                                     | Feature operations, input normalization, and orchestration through repository contracts.  | React state and concrete HTTP clients.              |
+| Domain             | `src/features/<feature>/domain`                                                          | Feature types, repository interfaces, pricing, and validation rules independent of React. | TanStack Query, browser APIs, and network requests. |
+| Infrastructure     | `src/features/<feature>/infrastructure`, `src/lib/*-api.ts`                              | Repository implementations, HTTP, response validation, and transport errors.              | Dialog state and translated UI messages.            |
+| Composition        | Feature entry points such as [users.ts](./src/features/users/users.ts)                   | Constructing adapters and injecting them into application operations.                     | New business rules.                                 |
+| Shared platform    | [providers](./src/providers), [hooks](./src/hooks), [UI primitives](./src/components/ui) | Session/query setup and reusable application/UI behavior.                                 | Feature-specific business decisions.                |
 
 The runtime request path goes outward toward HTTP, but application dependencies
 point toward contracts:
@@ -230,12 +230,12 @@ hierarchy. Shared building blocks live in `components/ui`; application component
 are grouped by feature and composed into pages. The labels below describe their
 role, not a requirement to create `atoms`, `molecules`, or `organisms` folders.
 
-| Level | Responsibility | Example |
-| --- | --- | --- |
-| Primitives (atoms) | Provide reusable controls and styling without feature-specific decisions. | [Button](./src/components/ui/button.tsx), [Badge](./src/components/ui/badge.tsx), and [Select](./src/components/ui/select.tsx). |
-| Composed controls (molecules) | Combine primitives for a focused interaction. | [PermissionMultiSelect](./src/components/access/permission-multiselect.tsx) combines Select and Badge, receives permissions and selected IDs, and reports changes through a callback. |
-| Feature sections (organisms) | Assemble controls into a cohesive domain interaction. | [ProductForm](./src/components/products/product-form.tsx) handles product fields; [OrderingContent](./src/components/ordering/ordering-page/ordering-content.tsx) coordinates ordering controls and the map. |
-| Layouts and pages | Supply the shared shell and compose the screen with its page-level behavior. | [StoreLayout](./src/components/store-layout.tsx) provides the shell; [OrderingPage](./src/pages/ordering.tsx) composes it with authentication, fullscreen handling, and ordering content. |
+| Level                         | Responsibility                                                               | Example                                                                                                                                                                                                      |
+| ----------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Primitives (atoms)            | Provide reusable controls and styling without feature-specific decisions.    | [Button](./src/components/ui/button.tsx), [Badge](./src/components/ui/badge.tsx), and [Select](./src/components/ui/select.tsx).                                                                              |
+| Composed controls (molecules) | Combine primitives for a focused interaction.                                | [PermissionMultiSelect](./src/components/access/permission-multiselect.tsx) combines Select and Badge, receives permissions and selected IDs, and reports changes through a callback.                        |
+| Feature sections (organisms)  | Assemble controls into a cohesive domain interaction.                        | [ProductForm](./src/components/products/product-form.tsx) handles product fields; [OrderingContent](./src/components/ordering/ordering-page/ordering-content.tsx) coordinates ordering controls and the map. |
+| Layouts and pages             | Supply the shared shell and compose the screen with its page-level behavior. | [StoreLayout](./src/components/store-layout.tsx) provides the shell; [OrderingPage](./src/pages/ordering.tsx) composes it with authentication, fullscreen handling, and ordering content.                    |
 
 These are useful descriptions rather than mutually exclusive rules: a feature
 section may also coordinate data or local state. Shared UI files can expose
@@ -284,13 +284,13 @@ related compound parts together, as [Select](./src/components/ui/select.tsx) doe
 
 ### Server state and local interaction state are different
 
-| State | Owner | Example |
-| --- | --- | --- |
-| Data fetched from the service | TanStack Query through endpoint hooks. | Users, roles, product lists, and zones. |
-| Request lifecycle | Query/mutation results. | Pending, fetching, error, and mutation variables. |
-| Temporary interaction state | The relevant page, form, or table. | Open dialog, selected editor, filters, and confirmation state. |
-| Cross-session cache lifecycle | [SessionQueryProvider](./src/providers/session-query-provider.tsx). | Replacing the query client after session invalidation. |
-| Language preference | [i18n.ts](./src/i18n.ts). | The persisted locale. |
+| State                         | Owner                                                               | Example                                                        |
+| ----------------------------- | ------------------------------------------------------------------- | -------------------------------------------------------------- |
+| Data fetched from the service | TanStack Query through endpoint hooks.                              | Users, roles, product lists, and zones.                        |
+| Request lifecycle             | Query/mutation results.                                             | Pending, fetching, error, and mutation variables.              |
+| Temporary interaction state   | The relevant page, form, or table.                                  | Open dialog, selected editor, filters, and confirmation state. |
+| Cross-session cache lifecycle | [SessionQueryProvider](./src/providers/session-query-provider.tsx). | Replacing the query client after session invalidation.         |
+| Language preference           | [i18n.ts](./src/i18n.ts).                                           | The persisted locale.                                          |
 
 The application does not need a second global store containing copies of query
 results. A page coordinates interaction state while hooks coordinate server state.
@@ -717,14 +717,14 @@ Because routing uses `BrowserRouter`, the static host must serve the SPA entry
 point for application paths such as `/products` and `/users`, not return a file
 404 on direct navigation.
 
-| Requirement | Why it matters |
-| --- | --- |
-| Set `AUTH_SERVICE_URL` at frontend build time. | Vite embeds it in the generated JavaScript. |
-| Set service `AUTH_FRONTEND_URL` to the browser origin. | Credentialed CORS must allow the actual frontend origin. |
-| Use compatible sites/hostnames for frontend and service. | The service uses a `SameSite=Lax` session cookie. |
-| Use HTTPS in production. | The service marks production cookies `Secure`. |
-| Preserve streaming for `/auth/events`. | Proxies must not buffer or prematurely close the SSE response. |
-| Apply the service's current migrations and seeds. | The frontend expects the matching catalog, roles, and session-related schema. |
+| Requirement                                              | Why it matters                                                                |
+| -------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Set `AUTH_SERVICE_URL` at frontend build time.           | Vite embeds it in the generated JavaScript.                                   |
+| Set service `AUTH_FRONTEND_URL` to the browser origin.   | Credentialed CORS must allow the actual frontend origin.                      |
+| Use compatible sites/hostnames for frontend and service. | The service uses a `SameSite=Lax` session cookie.                             |
+| Use HTTPS in production.                                 | The service marks production cookies `Secure`.                                |
+| Preserve streaming for `/auth/events`.                   | Proxies must not buffer or prematurely close the SSE response.                |
+| Apply the service's current migrations and seeds.        | The frontend expects the matching catalog, roles, and session-related schema. |
 
 The companion service stores SSE streams per instance. With multiple service
 instances, immediate push delivery has that deployment limitation; protected
@@ -789,13 +789,28 @@ Touch dragging, scrolling, and selection still need verification on a real phone
 
 ### Checks and what they establish
 
-| Command | Checks |
-| --- | --- |
-| `pnpm test` | Vitest unit and interaction tests. |
-| `pnpm exec vitest run <test-files>` | A focused selection of tests. |
-| `pnpm lint` | Import-alias checks and Oxlint. |
-| `pnpm build` | Strict TypeScript checks and the production Vite build. |
-| `pnpm extract` | Extract/refresh Lingui message catalogs after changing UI copy. |
+| Command                             | Checks                                                                       |
+| ----------------------------------- | ---------------------------------------------------------------------------- |
+| `pnpm test`                         | Vitest unit and interaction tests.                                           |
+| `pnpm exec vitest run <test-files>` | A focused selection of tests.                                                |
+| `pnpm lint`                         | Import-alias checks and Oxlint.                                              |
+| `pnpm format`                       | Format supported files with Oxfmt; pass paths after `--` to limit the scope. |
+| `pnpm format:check -- <paths>`      | Check formatting for selected files.                                         |
+| `pnpm build`                        | Strict TypeScript checks and the production Vite build.                      |
+| `pnpm extract`                      | Extract/refresh Lingui message catalogs after changing UI copy.              |
+
+Oxlint rejects unnecessary `else` branches after returns and redundant ternaries.
+It warns on nested ternaries, duplicate imports, inconsistent type-only imports,
+useless JSX fragments, and nested component definitions that can remount during
+rendering. These warnings support incremental cleanup without enabling noisy
+rule categories project-wide.
+
+Oxfmt follows the existing single-quote, no-semicolon style, keeps single-parameter
+arrow functions concise, sorts imports into built-in, package, `@/`, relative and
+style groups, sorts Tailwind utility classes, and places JSX attributes on separate
+lines. It wraps code at 100 columns. Formatting is being adopted incrementally;
+use `format:check` with changed paths until existing source files have been
+formatted.
 
 Tests cover different boundaries: pure domain calculations, application operations
 with repository doubles, API response/error handling, hooks and cache effects, and

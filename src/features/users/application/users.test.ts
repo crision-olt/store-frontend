@@ -1,9 +1,10 @@
-import { createUserUseCases } from './users'
 import { UsersApiAdapter } from '@/features/users/infrastructure/users-api-adapter'
 import { AccessApiError, listUsers } from '@/lib/access-api'
 
-vi.mock('@/lib/access-api', async (importOriginal) => ({
-  ...await importOriginal<typeof import('@/lib/access-api')>(),
+import { createUserUseCases } from './users'
+
+vi.mock('@/lib/access-api', async importOriginal => ({
+  ...(await importOriginal<typeof import('@/lib/access-api')>()),
   listUsers: vi.fn(),
 }))
 
@@ -11,8 +12,11 @@ describe('user use cases', () => {
   it('delegates user management operations to the repository', async () => {
     const role = { id: 3, name: 'reader', permissions: [] }
     const user = {
-      id: 5, email: 'member@example.com', created_at: '2026-01-01T00:00:00.000Z',
-      blocked: false, role: { id: role.id, name: role.name },
+      id: 5,
+      email: 'member@example.com',
+      created_at: '2026-01-01T00:00:00.000Z',
+      blocked: false,
+      role: { id: role.id, name: role.name },
     }
     const repository = {
       listUsers: vi.fn().mockResolvedValue([user]),
@@ -42,7 +46,6 @@ describe('user use cases', () => {
     const error = new AccessApiError(401)
     vi.mocked(listUsers).mockRejectedValueOnce(error)
 
-    await expect(new UsersApiAdapter().listUsers())
-      .rejects.toBe(error)
+    await expect(new UsersApiAdapter().listUsers()).rejects.toBe(error)
   })
 })

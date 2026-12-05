@@ -16,7 +16,7 @@ export function useRevalidateOnLocale<T extends FieldValues>({
   useEffect(() => {
     if (previous.current === i18n.locale) return
     previous.current = i18n.locale
-    const fields = Object.keys(errors).filter((name) => name !== 'root')
+    const fields = Object.keys(errors).filter(name => name !== 'root')
     if (fields.length) void trigger(fields as never)
   }, [i18n.locale, trigger, errors])
 }

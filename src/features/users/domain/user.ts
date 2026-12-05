@@ -1,4 +1,5 @@
 import type { Role } from '@/features/access/domain/access'
+
 import type { UserProfile } from './user-profile'
 
 export type User = UserProfile & {

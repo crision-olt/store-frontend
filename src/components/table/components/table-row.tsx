@@ -1,12 +1,16 @@
 import type { RowData } from '@tanstack/react-table'
-import type { DataRow } from '@/components/table/features'
 import type { HTMLAttributes, MouseEventHandler, Ref } from 'react'
+
 import { TableRowCell } from '@/components/table/components/table-row-cell'
+import type { DataRow } from '@/components/table/features'
 import { hasCellBorderLeft } from '@/components/table/utils'
 import { TableRow as UiTableRow } from '@/components/ui/table'
 import { cn } from '@/lib/utils'
 
-export type TableRowProps<T extends RowData> = Omit<HTMLAttributes<HTMLTableRowElement>, 'onClick'> & {
+export type TableRowProps<T extends RowData> = Omit<
+  HTMLAttributes<HTMLTableRowElement>,
+  'onClick'
+> & {
   ref?: Ref<HTMLTableRowElement>
   row: DataRow<T>
   testId: string

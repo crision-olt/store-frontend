@@ -1,13 +1,8 @@
 import type { ReactNode } from 'react'
-import { LanguageSwitcher } from '@/components/language-switcher'
 import { Link } from 'react-router-dom'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
+
+import { LanguageSwitcher } from '@/components/language-switcher'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 
 type Props = {
   title: string
@@ -27,7 +22,7 @@ export function AuthCard({
   children,
 }: Props) {
   return (
-    <main className="relative flex min-h-svh items-center justify-center bg-muted/30 p-4">
+    <main className="bg-muted/30 relative flex min-h-svh items-center justify-center p-4">
       <div className="absolute top-4 right-4 flex gap-2">
         <LanguageSwitcher />
       </div>
@@ -38,9 +33,12 @@ export function AuthCard({
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           {children}
-          <p className="text-center text-sm text-muted-foreground">
+          <p className="text-muted-foreground text-center text-sm">
             {footerText}{' '}
-            <Link to={footerLink} className="underline underline-offset-4">
+            <Link
+              to={footerLink}
+              className="underline underline-offset-4"
+            >
               {footerLabel}
             </Link>
           </p>

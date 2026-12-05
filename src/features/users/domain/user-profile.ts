@@ -13,7 +13,7 @@ export const userColors = {
 export type UserProfile = {
   firstName: string
   lastName: string
-  color: typeof userColors[keyof typeof userColors]
+  color: (typeof userColors)[keyof typeof userColors]
 }
 
 export const getUserName = ({ firstName, lastName }: Pick<UserProfile, 'firstName' | 'lastName'>) =>

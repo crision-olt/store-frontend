@@ -17,7 +17,7 @@ export const Service = {
   Ordering: 'ordering',
 } as const
 
-export type Service = typeof Service[keyof typeof Service]
+export type Service = (typeof Service)[keyof typeof Service]
 
 export const HttpMethod = {
   GET: 'GET',
@@ -26,7 +26,7 @@ export const HttpMethod = {
   DELETE: 'DELETE',
 } as const
 
-export type HttpMethod = typeof HttpMethod[keyof typeof HttpMethod]
+export type HttpMethod = (typeof HttpMethod)[keyof typeof HttpMethod]
 
 export const queryKeys = {
   users: [Service.Users, HttpMethod.GET],
@@ -38,7 +38,8 @@ export const queryKeys = {
   offerCatalog: [Service.Products, HttpMethod.GET, 'offer-catalog'],
   categories: [Service.Categories, HttpMethod.GET],
   subcategories: [Service.Subcategories, HttpMethod.GET],
-  subcategoryList: (category: string) => [Service.Subcategories, HttpMethod.GET, { category }] as const,
+  subcategoryList: (category: string) =>
+    [Service.Subcategories, HttpMethod.GET, { category }] as const,
   allergens: [Service.Allergens, HttpMethod.GET],
   offers: [Service.Offers, HttpMethod.GET],
   discounts: [Service.Discounts, HttpMethod.GET],
@@ -49,7 +50,8 @@ export const queryKeys = {
   orderingStaff: [Service.Ordering, HttpMethod.GET, 'staff'],
   tableSessions: [Service.Ordering, HttpMethod.GET, 'sessions'],
   invoices: [Service.Ordering, HttpMethod.GET, 'invoices'],
-  invoiceList: (before?: number) => [Service.Ordering, HttpMethod.GET, 'invoices', { before }] as const,
+  invoiceList: (before?: number) =>
+    [Service.Ordering, HttpMethod.GET, 'invoices', { before }] as const,
 } as const
 
 export const mutationKeys = {

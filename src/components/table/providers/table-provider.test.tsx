@@ -1,16 +1,15 @@
 // @vitest-environment jsdom
 
 import '@/test/setup-dom'
+import { useTable } from '@tanstack/react-table'
+import { renderHook } from '@testing-library/react'
 import type { ReactNode } from 'react'
 
-import { useTable } from '@tanstack/react-table'
+import { Table } from '@/components/table'
 import { tableFeatureSet, type DataColumnDef as ColumnDef } from '@/components/table/features'
-import { renderHook } from '@testing-library/react'
-
+import { TableProvider, useTableContext } from '@/components/table/providers/table-provider'
 import { TableFactory, type Person } from '@/test/factory/table'
 import { AppWrapper } from '@/test/utils'
-import { Table } from '@/components/table'
-import { TableProvider, useTableContext } from '@/components/table/providers/table-provider'
 
 const Wrapper = ({
   data,
@@ -34,7 +33,10 @@ const Wrapper = ({
 
   return (
     <AppWrapper>
-      <Table<Person> table={table} feedbackState={children} />
+      <Table<Person>
+        table={table}
+        feedbackState={children}
+      />
     </AppWrapper>
   )
 }
@@ -86,7 +88,10 @@ describe('TableProvider', () => {
 
     const { result, rerender } = renderHook(() => useTableContext(), {
       wrapper: ({ children }) => (
-        <Wrapper data={data} columns={columns}>
+        <Wrapper
+          data={data}
+          columns={columns}
+        >
           {children}
         </Wrapper>
       ),

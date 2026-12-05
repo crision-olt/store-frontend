@@ -1,6 +1,7 @@
 import type { RowData } from '@tanstack/react-table'
-import type { DataColumn, DataTable } from '@/components/table/features'
 import { createContext, useContext } from 'react'
+
+import type { DataColumn, DataTable } from '@/components/table/features'
 import { isNotEmptyArray } from '@/utils/is-not-empty-array'
 
 // Same defaults as TanStack Table's column sizing
@@ -39,19 +40,23 @@ export const computeColumnLayout = <T extends RowData>(
   const columnSizing = table.state.columnSizing
   const flatColumns = table.getAllFlatColumns()
   const computed = new Map<string, number | undefined>()
-  const fillColumn = sizeMode === 'full' && width > 0
-    ? flatColumns.find((column) =>
-        column.columns.length === 0 && column.getIsVisible() && column.columnDef.meta?.fillRemainingWidth,
-      )
-    : undefined
+  const fillColumn =
+    sizeMode === 'full' && width > 0
+      ? flatColumns.find(
+          column =>
+            column.columns.length === 0 &&
+            column.getIsVisible() &&
+            column.columnDef.meta?.fillRemainingWidth,
+        )
+      : undefined
   let totalSize = 'auto'
 
   if (sizeMode !== 'auto' && width > 0) {
-    const columns = flatColumns.filter((column) => column.getIsVisible())
+    const columns = flatColumns.filter(column => column.getIsVisible())
     // Pixel widths are subtracted from the table width; percentages are applied to what is left
     let totalWidth = width
 
-    columns.forEach((column) => {
+    columns.forEach(column => {
       const meta = column.columnDef.meta
       if (meta?.width) {
         const metaWidth = Number.parseFloat(meta.width)
@@ -63,11 +68,14 @@ export const computeColumnLayout = <T extends RowData>(
       totalWidth -= column.columnDef.size ?? 0
     })
 
-    columns.forEach((column) => {
+    columns.forEach(column => {
       const meta = column.columnDef.meta
       const metaWidth = meta?.width ? Number.parseFloat(meta.width) : Number.NaN
       if (!Number.isNaN(metaWidth)) {
-        computed.set(column.id, meta?.width?.endsWith('%') ? (totalWidth * metaWidth) / 100 : metaWidth)
+        computed.set(
+          column.id,
+          meta?.width?.endsWith('%') ? (totalWidth * metaWidth) / 100 : metaWidth,
+        )
       } else if (column.columnDef.size) {
         computed.set(column.id, column.columnDef.size)
       }
@@ -78,15 +86,17 @@ export const computeColumnLayout = <T extends RowData>(
       totalSize = '100%'
       if (columnsWidth > 0 && width > columnsWidth) {
         const factor = width / columnsWidth
-        columns.forEach((column) => {
-          if (column !== fillColumn) computed.set(column.id, (computed.get(column.id) ?? 0) * factor)
+        columns.forEach(column => {
+          if (column !== fillColumn)
+            computed.set(column.id, (computed.get(column.id) ?? 0) * factor)
         })
       }
     }
   }
 
   const leafSize = (column: DataColumn<T>) => {
-    const size = columnSizing[column.id] ?? computed.get(column.id) ?? column.columnDef.size ?? DEFAULT_SIZE
+    const size =
+      columnSizing[column.id] ?? computed.get(column.id) ?? column.columnDef.size ?? DEFAULT_SIZE
     return Math.min(
       Math.max(column.columnDef.minSize ?? DEFAULT_MIN_SIZE, size),
       column.columnDef.maxSize ?? DEFAULT_MAX_SIZE,
@@ -94,7 +104,7 @@ export const computeColumnLayout = <T extends RowData>(
   }
 
   const visibleLeaves = fillColumn
-    ? flatColumns.filter((column) => column.columns.length === 0 && column.getIsVisible())
+    ? flatColumns.filter(column => column.columns.length === 0 && column.getIsVisible())
     : []
   const remainingWidth = fillColumn
     ? Math.max(0, width - visibleLeaves.reduce((acc, column) => acc + leafSize(column), 0))
@@ -110,7 +120,7 @@ export const computeColumnLayout = <T extends RowData>(
         ? resolvedLeafSize(column)
         : column
             .getLeafColumns()
-            .filter((leaf) => leaf.getIsVisible())
+            .filter(leaf => leaf.getIsVisible())
             .reduce((acc, leaf) => acc + resolvedLeafSize(leaf), 0),
     )
   }
@@ -141,7 +151,7 @@ export const computeColumnLayout = <T extends RowData>(
   // A group column starts where its first leaf starts and ends where its last leaf ends
   for (const column of flatColumns) {
     if (column.columns.length === 0) continue
-    const leaves = column.getLeafColumns().filter((leaf) => leaf.getIsVisible())
+    const leaves = column.getLeafColumns().filter(leaf => leaf.getIsVisible())
     if (!isNotEmptyArray(leaves)) continue
     starts.set(column.id, starts.get(leaves[0].id) ?? 0)
     allStarts.set(column.id, allStarts.get(leaves[0].id) ?? 0)
@@ -150,7 +160,9 @@ export const computeColumnLayout = <T extends RowData>(
 
   // In fixed mode the table is exactly as wide as its visible columns
   if (sizeMode === 'fixed' && width > 0) {
-    const leaves = flatColumns.filter((column) => column.columns.length === 0 && column.getIsVisible())
+    const leaves = flatColumns.filter(
+      column => column.columns.length === 0 && column.getIsVisible(),
+    )
     totalSize = `${leaves.reduce((acc, column) => acc + (sizes.get(column.id) ?? 0), 0)}px`
   }
 

@@ -39,7 +39,7 @@ export const TableProvider: FC<PropsWithChildren> = ({ children }) => {
   useEffect(() => {
     if (!sizeRef.current) return
 
-    const observer = new ResizeObserver((entries) => {
+    const observer = new ResizeObserver(entries => {
       const entry = entries[0]
       if (entry) {
         setSizeRect(entry.contentRect)
@@ -58,7 +58,7 @@ export const TableProvider: FC<PropsWithChildren> = ({ children }) => {
 
     // Only the edges are stored: scrolling between them must not re-render the table
     const update = () =>
-      setScrollEdges((current) => {
+      setScrollEdges(current => {
         const next = readScrollEdges(scrollEl)
         return next.atStart === current.atStart && next.atEnd === current.atEnd ? current : next
       })
@@ -75,7 +75,10 @@ export const TableProvider: FC<PropsWithChildren> = ({ children }) => {
     }
   }, [])
 
-  const value = useMemo(() => ({ ref, scrollRef, sizeRef, tbodyRef, sizeRect, scrollEdges }), [sizeRect, scrollEdges])
+  const value = useMemo(
+    () => ({ ref, scrollRef, sizeRef, tbodyRef, sizeRect, scrollEdges }),
+    [sizeRect, scrollEdges],
+  )
   return <TableContext.Provider value={value}>{children}</TableContext.Provider>
 }
 

@@ -1,7 +1,12 @@
+import type {
+  RestaurantRepository,
+  TableInput,
+  ZoneInput,
+  ZoneMap,
+} from '@/features/restaurant/domain/restaurant'
 import { listTables, resizeTables, saveTable } from '@/lib/tables-api'
-import { listZones, saveZone } from '@/lib/zones-api'
 import { loadZoneMap, saveZoneMap } from '@/lib/zone-maps-api'
-import type { RestaurantRepository, TableInput, ZoneInput, ZoneMap } from '@/features/restaurant/domain/restaurant'
+import { listZones, saveZone } from '@/lib/zones-api'
 
 export class RestaurantApiAdapter implements RestaurantRepository {
   listTables(signal: AbortSignal) {

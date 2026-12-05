@@ -1,25 +1,36 @@
+import { i18n } from '@lingui/core'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import {
+  useTable,
+  type ColumnFiltersState,
+  type SortingState,
+  type Updater,
+} from '@tanstack/react-table'
+import '@testing-library/jest-dom/vitest'
+
+import '@/test/setup-dom'
 // @vitest-environment jsdom
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import { i18n } from '@lingui/core'
 import userEvent from '@testing-library/user-event'
-import '@testing-library/jest-dom/vitest'
-import '@/test/setup-dom'
 import { useState, type ReactNode } from 'react'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter } from 'react-router-dom'
 
-import { useTable, type ColumnFiltersState, type SortingState, type Updater } from '@tanstack/react-table'
-import type { Category, Product, Subcategory } from '@/lib/products-api'
-import { archiveProduct, listAllProducts, ProductsApiError, updateProduct } from '@/lib/products-api'
-import { defineBoundingClientRect, defineClientDimensions } from '@/test/dom'
-import { AppWrapper } from '@/test/utils'
-import { ProductsTable } from '@/components/products/products-table'
-import { downloadExcel } from '@/lib/exports-api'
 import { DownloadProductsButton } from '@/components/products/download-products-button'
+import { ProductsTable } from '@/components/products/products-table'
 import { useProductColumns } from '@/components/products/products-table-columns'
 import { tableFeatureSet } from '@/components/table/features'
-import { ProductsPage } from '@/pages/products'
+import { downloadExcel } from '@/lib/exports-api'
+import type { Category, Product, Subcategory } from '@/lib/products-api'
+import {
+  archiveProduct,
+  listAllProducts,
+  ProductsApiError,
+  updateProduct,
+} from '@/lib/products-api'
 import { queryKeys } from '@/lib/query-keys'
+import { ProductsPage } from '@/pages/products'
+import { defineBoundingClientRect, defineClientDimensions } from '@/test/dom'
+import { AppWrapper } from '@/test/utils'
 
 vi.mock('@/components/auth/require-auth', () => ({
   RequireAuth: ({ children }: { children: ReactNode }) => children,
@@ -28,13 +39,13 @@ vi.mock('@/components/store-layout', () => ({
   StoreLayout: ({ children }: { children: ReactNode }) => <main>{children}</main>,
 }))
 
-vi.mock('@/lib/exports-api', async (importOriginal) => ({
-  ...await importOriginal<typeof import('@/lib/exports-api')>(),
+vi.mock('@/lib/exports-api', async importOriginal => ({
+  ...(await importOriginal<typeof import('@/lib/exports-api')>()),
   downloadExcel: vi.fn(),
 }))
 
-vi.mock('@/lib/products-api', async (importOriginal) => ({
-  ...await importOriginal<typeof import('@/lib/products-api')>(),
+vi.mock('@/lib/products-api', async importOriginal => ({
+  ...(await importOriginal<typeof import('@/lib/products-api')>()),
   listCategories: vi.fn(async () => categories),
   listSubcategories: vi.fn(async () => subcategories),
   archiveProduct: vi.fn(),
@@ -45,8 +56,8 @@ vi.mock('@/lib/products-api', async (importOriginal) => ({
 defineBoundingClientRect()
 defineClientDimensions()
 
-vi.mock('@/lib/allergens-api', async (importOriginal) => ({
-  ...await importOriginal<typeof import('@/lib/allergens-api')>(),
+vi.mock('@/lib/allergens-api', async importOriginal => ({
+  ...(await importOriginal<typeof import('@/lib/allergens-api')>()),
   listAllergens: vi.fn().mockResolvedValue([
     { id: 3, code: 'eggs', name: 'Eggs', nameEs: 'Huevos' },
     { id: 7, code: 'milk', name: 'Milk', nameEs: 'Leche' },
@@ -103,7 +114,12 @@ const renderProductsTable = (props: Partial<typeof defaultProps> = {}, content?:
       <AppWrapper>
         <QueryClientProvider client={client}>
           <MemoryRouter initialEntries={['/products']}>
-            {content ?? <ProductsTable {...defaultProps} {...props} />}
+            {content ?? (
+              <ProductsTable
+                {...defaultProps}
+                {...props}
+              />
+            )}
           </MemoryRouter>
         </QueryClientProvider>
       </AppWrapper>,
@@ -134,28 +150,40 @@ describe('ProductsTable', () => {
     }
     await user.keyboard('{Escape}')
     await user.click(screen.getByRole('button', { name: 'Download Excel' }))
-    await waitFor(() => expect(downloadExcel).toHaveBeenCalledExactlyOnceWith({
-      headers: ['Name', 'Category', 'Price'],
-      rows: [
-        ['Second', 'Accessories', 20],
-        ['Demo product', 'Accessories', 12.5],
-      ],
-    }, expect.stringMatching(/^Products_\d{13}\.xlsx$/)))
+    await waitFor(() =>
+      expect(downloadExcel).toHaveBeenCalledExactlyOnceWith(
+        {
+          headers: ['Name', 'Category', 'Price'],
+          rows: [
+            ['Second', 'Accessories', 20],
+            ['Demo product', 'Accessories', 12.5],
+          ],
+        },
+        expect.stringMatching(/^Products_\d{13}\.xlsx$/),
+      ),
+    )
     expect(onColumnFiltersChange).not.toHaveBeenCalled()
     expect(onSortingChange).not.toHaveBeenCalled()
   })
 
   test('prevents duplicate downloads and allows retrying after a failed export', async () => {
     let reject!: (error: Error) => void
-    vi.mocked(downloadExcel).mockImplementationOnce(() => new Promise((_resolve, rejectPromise) => {
-      reject = rejectPromise
-    })).mockResolvedValue(undefined)
+    vi.mocked(downloadExcel)
+      .mockImplementationOnce(
+        () =>
+          new Promise((_resolve, rejectPromise) => {
+            reject = rejectPromise
+          }),
+      )
+      .mockResolvedValue(undefined)
     const user = userEvent.setup()
     renderProductsTable()
     await user.click(screen.getByRole('button', { name: 'Download Excel' }))
     expect(screen.getByRole('button', { name: 'Preparing Excel…' })).toBeDisabled()
     await act(async () => reject(new Error('Connection lost')))
-    expect(await screen.findByRole('alert')).toHaveTextContent('Could not download Excel. Please try again.')
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Could not download Excel. Please try again.',
+    )
     await user.click(screen.getByRole('button', { name: 'Download Excel' }))
     await waitFor(() => expect(downloadExcel).toHaveBeenCalledTimes(2))
     await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument())
@@ -166,8 +194,11 @@ describe('ProductsTable', () => {
       const table = useTable({
         features: tableFeatureSet,
         columns: useProductColumns({
-          categories: [], subcategories: [], onCategoryChange: vi.fn(),
-          onEditProduct: vi.fn(), onArchiveProduct: vi.fn(),
+          categories: [],
+          subcategories: [],
+          onCategoryChange: vi.fn(),
+          onEditProduct: vi.fn(),
+          onArchiveProduct: vi.fn(),
         }),
         data: [{ ...product, id: -1, name: 'Unsaved', isPending: true }, product],
         initialState: {
@@ -176,22 +207,36 @@ describe('ProductsTable', () => {
           columnPinning: { start: ['name'], end: [] },
         },
       })
-      return <DownloadProductsButton table={table} disabled={false} />
+      return (
+        <DownloadProductsButton
+          table={table}
+          disabled={false}
+        />
+      )
     }
     vi.mocked(downloadExcel).mockResolvedValue()
     renderProductsTable({}, <ReorderedDownload />)
     await userEvent.click(screen.getByRole('button', { name: 'Download Excel' }))
-    await waitFor(() => expect(downloadExcel).toHaveBeenCalledExactlyOnceWith({
-      headers: ['Name', 'Price', 'Category'],
-      rows: [['Demo product', 12.5, 'Accessories']],
-    }, expect.stringMatching(/^Products_\d{13}\.xlsx$/)))
+    await waitFor(() =>
+      expect(downloadExcel).toHaveBeenCalledExactlyOnceWith(
+        {
+          headers: ['Name', 'Price', 'Category'],
+          rows: [['Demo product', 12.5, 'Accessories']],
+        },
+        expect.stringMatching(/^Products_\d{13}\.xlsx$/),
+      ),
+    )
   })
 
   test('waits for changed page filters and their results before exporting', async () => {
     let finish!: (products: Product[]) => void
-    vi.mocked(listAllProducts).mockImplementation((query) => query?.search
-      ? new Promise((resolve) => { finish = resolve })
-      : Promise.resolve([product]))
+    vi.mocked(listAllProducts).mockImplementation(query =>
+      query?.search
+        ? new Promise(resolve => {
+            finish = resolve
+          })
+        : Promise.resolve([product]),
+    )
     vi.mocked(downloadExcel).mockResolvedValue()
     renderProductsTable({}, <ProductsPage />)
     const user = userEvent.setup()
@@ -200,22 +245,31 @@ describe('ProductsTable', () => {
     await user.click(screen.getByRole('button', { name: 'Filters' }))
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'Target' } })
     expect(button).toBeDisabled()
-    await waitFor(() => expect(listAllProducts).toHaveBeenLastCalledWith(
-      expect.objectContaining({ search: 'Target' }), expect.anything(),
-    ))
+    await waitFor(() =>
+      expect(listAllProducts).toHaveBeenLastCalledWith(
+        expect.objectContaining({ search: 'Target' }),
+        expect.anything(),
+      ),
+    )
     expect(button).toBeDisabled()
     await act(async () => finish([{ ...product, name: 'Target product' }]))
     await waitFor(() => expect(button).toBeEnabled())
     await user.click(button)
-    await waitFor(() => expect(downloadExcel).toHaveBeenCalledWith(
-      expect.objectContaining({
-        rows: [['Target product', 'DEMO-1', 'Accessories', null, 12.5, product.created_at]],
-      }),
-      expect.stringMatching(/^Products_\d{13}\.xlsx$/),
-    ))
+    await waitFor(() =>
+      expect(downloadExcel).toHaveBeenCalledWith(
+        expect.objectContaining({
+          rows: [['Target product', 'DEMO-1', 'Accessories', null, 12.5, product.created_at]],
+        }),
+        expect.stringMatching(/^Products_\d{13}\.xlsx$/),
+      ),
+    )
     await user.click(screen.getByRole('button', { name: /Filters/ }))
-    fireEvent.change(screen.getByRole('spinbutton', { name: 'Minimum price' }), { target: { value: '30' } })
-    fireEvent.change(screen.getByRole('spinbutton', { name: 'Maximum price' }), { target: { value: '20' } })
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'Minimum price' }), {
+      target: { value: '30' },
+    })
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'Maximum price' }), {
+      target: { value: '20' },
+    })
     expect(button).toBeDisabled()
   })
 
@@ -224,21 +278,28 @@ describe('ProductsTable', () => {
     { isFetching: true },
     { products: [] },
     { isExportDisabled: true },
-  ])('does not export an empty, loading or outdated table: %o', (props) => {
+  ])('does not export an empty, loading or outdated table: %o', props => {
     renderProductsTable(props)
     expect(screen.getByRole('button', { name: 'Download Excel' })).toBeDisabled()
     expect(downloadExcel).not.toHaveBeenCalled()
   })
 
   test('keeps an image removal when retrying a failed product edit', async () => {
-    vi.mocked(updateProduct).mockRejectedValueOnce(new ProductsApiError(409))
+    vi.mocked(updateProduct)
+      .mockRejectedValueOnce(new ProductsApiError(409))
       .mockResolvedValueOnce({ ...product, imageUrl: null })
     const user = userEvent.setup()
-    renderProductsTable({ products: [{ ...product, imageUrl: 'https://images.example.test/product.webp' }], categories, subcategories })
+    renderProductsTable({
+      products: [{ ...product, imageUrl: 'https://images.example.test/product.webp' }],
+      categories,
+      subcategories,
+    })
     await user.click(screen.getByRole('button', { name: 'Edit product Demo product' }))
     await user.clear(await screen.findByLabelText('Product image URL (optional)'))
     await user.click(screen.getByRole('button', { name: 'Save' }))
-    expect(await screen.findByRole('alert')).toHaveTextContent('A product with this SKU already exists.')
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'A product with this SKU already exists.',
+    )
     await user.click(screen.getByRole('button', { name: 'Save' }))
     await waitFor(() => expect(updateProduct).toHaveBeenCalledTimes(2))
     expect(vi.mocked(updateProduct).mock.calls[1][1].imageUrl).toBeNull()
@@ -278,9 +339,12 @@ describe('ProductsTable', () => {
     globalThis.ResizeObserver = class extends NativeResizeObserver {
       constructor(callback: ResizeObserverCallback) {
         super(callback)
-        this.observe = (target) => {
+        this.observe = target => {
           if (target.getAttribute('data-testid') === 'table-size-container') {
-            callback([{ target, contentRect: new DOMRect(0, 0, 1050, 40) } as ResizeObserverEntry], this)
+            callback(
+              [{ target, contentRect: new DOMRect(0, 0, 1050, 40) } as ResizeObserverEntry],
+              this,
+            )
           }
         }
       }
@@ -291,9 +355,13 @@ describe('ProductsTable', () => {
       globalThis.ResizeObserver = NativeResizeObserver
     }
     const container = screen.getByTestId('table-container')
-    const width = (id: string) => Number.parseFloat(container.style.getPropertyValue(`--col-${id}-size`))
-    const totalWidth = () => ['name', 'sku', 'category', 'subcategory', 'price', 'created_at', 'actions']
-      .reduce((sum, id) => sum + width(id), 0)
+    const width = (id: string) =>
+      Number.parseFloat(container.style.getPropertyValue(`--col-${id}-size`))
+    const totalWidth = () =>
+      ['name', 'sku', 'category', 'subcategory', 'price', 'created_at', 'actions'].reduce(
+        (sum, id) => sum + width(id),
+        0,
+      )
     const initialSkuWidth = width('sku')
     const resizer = screen.getByTestId('table-header-cell-sku-resizer')
 
@@ -309,16 +377,37 @@ describe('ProductsTable', () => {
 
   test('opens one prefilled editor and saves the chosen product with compatible category selections', async () => {
     let finish!: () => void
-    vi.mocked(updateProduct).mockImplementation((id, input) => new Promise((resolve) => {
-      finish = () => resolve({
-        ...product, ...input, id, categoryName: 'Hardware', categoryNameEs: 'Ferretería',
-        subcategoryName: 'Tools', subcategoryNameEs: 'Herramientas',
-      })
-    }))
+    vi.mocked(updateProduct).mockImplementation(
+      (id, input) =>
+        new Promise(resolve => {
+          finish = () =>
+            resolve({
+              ...product,
+              ...input,
+              id,
+              categoryName: 'Hardware',
+              categoryNameEs: 'Ferretería',
+              subcategoryName: 'Tools',
+              subcategoryNameEs: 'Herramientas',
+            })
+        }),
+    )
     const user = userEvent.setup()
     const { client } = renderProductsTable({
-      products: [product, { ...product, id: 7, name: 'Target product', subcategoryId: 2, subcategoryName: 'Cases', subcategoryNameEs: 'Fundas', imageUrl: 'https://images.example.test/product.webp' }],
-      categories, subcategories,
+      products: [
+        product,
+        {
+          ...product,
+          id: 7,
+          name: 'Target product',
+          subcategoryId: 2,
+          subcategoryName: 'Cases',
+          subcategoryNameEs: 'Fundas',
+          imageUrl: 'https://images.example.test/product.webp',
+        },
+      ],
+      categories,
+      subcategories,
     })
     const invalidate = vi.spyOn(client, 'invalidateQueries')
     await user.click(screen.getByRole('button', { name: 'Edit product Target product' }))
@@ -327,7 +416,9 @@ describe('ProductsTable', () => {
     expect(screen.getByLabelText('Name (Spanish)')).toHaveValue('Producto demo')
     expect(screen.getByLabelText('SKU')).toHaveValue('DEMO-1')
     expect(screen.getByLabelText('Description (optional)')).toHaveValue('A sample product')
-    expect(screen.getByLabelText('Product image URL (optional)')).toHaveValue('https://images.example.test/product.webp')
+    expect(screen.getByLabelText('Product image URL (optional)')).toHaveValue(
+      'https://images.example.test/product.webp',
+    )
     await user.clear(screen.getByLabelText('Product image URL (optional)'))
     expect(screen.getByLabelText('Price')).toHaveValue(12.5)
     expect(screen.queryByLabelText('Stock')).not.toBeInTheDocument()
@@ -336,7 +427,9 @@ describe('ProductsTable', () => {
     await user.click(milk)
     expect(milk).not.toBeChecked()
     expect(screen.getByRole('combobox', { name: 'Category' })).toHaveTextContent('Accessories')
-    expect(screen.getByRole('combobox', { name: 'Subcategory (optional)' })).toHaveTextContent('Cases')
+    expect(screen.getByRole('combobox', { name: 'Subcategory (optional)' })).toHaveTextContent(
+      'Cases',
+    )
     await user.clear(screen.getByLabelText('Name (English)'))
     await user.type(screen.getByLabelText('Name (English)'), 'Updated product')
     await user.clear(screen.getByLabelText('Name (Spanish)'))
@@ -346,21 +439,32 @@ describe('ProductsTable', () => {
     await user.clear(screen.getByLabelText('Description (optional)'))
     await user.click(screen.getByRole('combobox', { name: 'Category' }))
     await user.click(await screen.findByRole('option', { name: 'Hardware' }))
-    expect(screen.getByRole('combobox', { name: 'Subcategory (optional)' })).toHaveTextContent('None')
+    expect(screen.getByRole('combobox', { name: 'Subcategory (optional)' })).toHaveTextContent(
+      'None',
+    )
     await user.click(screen.getByRole('combobox', { name: 'Subcategory (optional)' }))
     expect(screen.queryByRole('option', { name: 'Cases' })).not.toBeInTheDocument()
     await user.click(await screen.findByRole('option', { name: 'Tools' }))
     fireEvent.change(screen.getByLabelText('Price'), { target: { value: '0' } })
     await user.click(screen.getByRole('button', { name: 'Save' }))
     expect(updateProduct).toHaveBeenCalledExactlyOnceWith(7, {
-      name: 'Updated product', nameEs: 'Producto actualizado', sku: 'NEW-1', description: null,
-      categoryId: 3, subcategoryId: 4, price: 0, allergenIds: [], imageUrl: null,
+      name: 'Updated product',
+      nameEs: 'Producto actualizado',
+      sku: 'NEW-1',
+      description: null,
+      categoryId: 3,
+      subcategoryId: 4,
+      price: 0,
+      allergenIds: [],
+      imageUrl: null,
     })
     expect(screen.getByRole('button', { name: 'Saving…' })).toBeDisabled()
     await user.keyboard('{Escape}')
     expect(screen.getByRole('dialog', { name: 'Edit product' })).toBeInTheDocument()
     finish()
-    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Edit product' })).not.toBeInTheDocument())
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: 'Edit product' })).not.toBeInTheDocument(),
+    )
     expect(invalidate).toHaveBeenCalledWith({ queryKey: queryKeys.products })
   })
 
@@ -413,13 +517,18 @@ describe('ProductsTable', () => {
     const edit = screen.getByRole('button', { name: 'Edit product Demo product' })
     const row = screen.getByRole('row', { name: /Demo product/ })
     expect(within(row).getAllByRole('cell').at(-1)).toContainElement(edit)
-    expect(within(row).getByRole('cell', { name: /Demo product\s*A sample product/ })).not.toContainElement(edit)
+    expect(
+      within(row).getByRole('cell', { name: /Demo product\s*A sample product/ }),
+    ).not.toContainElement(edit)
   })
 
   test('pins the product name header and cells while leaving other columns unpinned', () => {
     renderProductsTable()
 
-    expect(screen.getByTestId('table-header-cell-name')).toHaveStyle({ position: 'sticky', left: '0px' })
+    expect(screen.getByTestId('table-header-cell-name')).toHaveStyle({
+      position: 'sticky',
+      left: '0px',
+    })
     expect(screen.getByRole('cell', { name: /Demo product/ })).toHaveStyle({
       position: 'sticky',
       left: '0px',
@@ -436,18 +545,26 @@ describe('ProductsTable', () => {
     const popup = screen.getByRole('dialog', { name: 'Visible columns' })
     expect(within(popup).getAllByRole('checkbox')).toHaveLength(6)
     expect(within(popup).queryByRole('checkbox', { name: /actions/i })).not.toBeInTheDocument()
-    expect(within(popup).queryByRole('button', { name: /Reorder actions/i })).not.toBeInTheDocument()
+    expect(
+      within(popup).queryByRole('button', { name: /Reorder actions/i }),
+    ).not.toBeInTheDocument()
     for (const name of ['Name', 'SKU', 'Category', 'Subcategory', 'Price', 'Created']) {
       expect(within(popup).getByRole('checkbox', { name })).toBeChecked()
     }
-    expect(within(popup).getByRole('checkbox', { name: 'Name' })).toHaveAttribute('aria-disabled', 'true')
+    expect(within(popup).getByRole('checkbox', { name: 'Name' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    )
 
     await user.click(within(popup).getByRole('checkbox', { name: 'SKU' }))
     expect(screen.queryByTestId('table-header-cell-sku')).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Edit product Demo product' })).toBeVisible()
     expect(screen.queryByRole('cell', { name: 'DEMO-1' })).not.toBeInTheDocument()
     expect(within(popup).getByRole('checkbox', { name: 'SKU' })).not.toBeChecked()
-    expect(screen.getByTestId('table-header-cell-name')).toHaveStyle({ position: 'sticky', left: '0px' })
+    expect(screen.getByTestId('table-header-cell-name')).toHaveStyle({
+      position: 'sticky',
+      left: '0px',
+    })
 
     await user.click(within(popup).getByRole('checkbox', { name: 'SKU' }))
     expect(screen.getByTestId('table-header-cell-sku')).toBeVisible()
@@ -458,7 +575,9 @@ describe('ProductsTable', () => {
     const { container } = renderProductsTable()
 
     for (const columnId of ['name', 'category', 'subcategory', 'price']) {
-      expect(screen.queryByTestId(`table-header-cell-${columnId}-filter-button`)).not.toBeInTheDocument()
+      expect(
+        screen.queryByTestId(`table-header-cell-${columnId}-filter-button`),
+      ).not.toBeInTheDocument()
     }
 
     const toggle = screen.getByRole('button', { name: 'Filters' })
@@ -467,14 +586,13 @@ describe('ProductsTable', () => {
     fireEvent.click(toggle)
 
     expect(toggle).toHaveAttribute('aria-expanded', 'true')
-    expect(screen.getByRole('searchbox')).toHaveAttribute(
-      'placeholder',
-      'Name, SKU or description',
-    )
+    expect(screen.getByRole('searchbox')).toHaveAttribute('placeholder', 'Name, SKU or description')
     const dropdown = screen.getByRole('dialog', { name: 'Product filters' })
     expect(dropdown).toContainElement(screen.getByRole('searchbox'))
     expect(container).not.toContainElement(dropdown)
-    expect(screen.getByTestId('table-header-cell-name')).not.toContainElement(screen.getByRole('searchbox'))
+    expect(screen.getByTestId('table-header-cell-name')).not.toContainElement(
+      screen.getByRole('searchbox'),
+    )
   })
 
   test('dismisses the dropdown without clearing filters and restores keyboard focus', async () => {
@@ -482,18 +600,24 @@ describe('ProductsTable', () => {
     renderProductsTable({ columnFilters: [{ id: 'name', value: 'Demo' }] })
 
     await user.keyboard('{Escape}')
-    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Product filters' })).not.toBeInTheDocument())
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: 'Product filters' })).not.toBeInTheDocument(),
+    )
     const toggle = screen.getByRole('button', { name: /Filters/ })
     await waitFor(() => expect(toggle).toHaveFocus())
     expect(screen.getByRole('group', { name: 'Active filters' })).toHaveTextContent('Demo')
 
     await user.click(toggle)
     await user.click(screen.getByText('Demo product'))
-    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Product filters' })).not.toBeInTheDocument())
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: 'Product filters' })).not.toBeInTheDocument(),
+    )
 
     await user.click(toggle)
     await user.click(screen.getByRole('button', { name: 'Close filter' }))
-    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Product filters' })).not.toBeInTheDocument())
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: 'Product filters' })).not.toBeInTheDocument(),
+    )
     expect(onColumnFiltersChange).not.toHaveBeenCalled()
   })
 
@@ -524,14 +648,18 @@ describe('ProductsTable', () => {
     render(
       <AppWrapper>
         <QueryClientProvider client={new QueryClient()}>
-          <MemoryRouter><FilteredTable /></MemoryRouter>
+          <MemoryRouter>
+            <FilteredTable />
+          </MemoryRouter>
         </QueryClientProvider>
       </AppWrapper>,
     )
 
     fireEvent.click(screen.getByRole('button', { name: 'Filters' }))
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'Demo' } })
-    fireEvent.change(screen.getByRole('spinbutton', { name: 'Minimum price' }), { target: { value: '0' } })
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'Minimum price' }), {
+      target: { value: '0' },
+    })
     fireEvent.click(screen.getByRole('button', { name: /Filters/ }))
 
     expect(screen.queryByRole('searchbox')).not.toBeInTheDocument()
@@ -549,15 +677,24 @@ describe('ProductsTable', () => {
     expect(summary).not.toHaveTextContent('Demo')
     fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }))
     expect(screen.queryByRole('group', { name: 'Active filters' })).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Filters' })).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.getByRole('button', { name: 'Filters' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    )
   })
 
   test('shows a readable summary for an existing price filter', async () => {
-    renderProductsTable({ columnFilters: [{ id: 'price', value: { minPrice: '', maxPrice: '25' } }] })
+    renderProductsTable({
+      columnFilters: [{ id: 'price', value: { minPrice: '', maxPrice: '25' } }],
+    })
 
-    await waitFor(() => expect(screen.getByRole('dialog', { name: 'Product filters' })).toBeVisible())
+    await waitFor(() =>
+      expect(screen.getByRole('dialog', { name: 'Product filters' })).toBeVisible(),
+    )
     fireEvent.click(screen.getByRole('button', { name: /Filters/ }))
-    expect(screen.getByRole('group', { name: 'Active filters' })).toHaveTextContent('Price: Max: 25')
+    expect(screen.getByRole('group', { name: 'Active filters' })).toHaveTextContent(
+      'Price: Max: 25',
+    )
     expect(screen.queryByRole('dialog', { name: 'Product filters' })).not.toBeInTheDocument()
   })
 
@@ -577,17 +714,24 @@ describe('ProductsTable', () => {
     const updater = onColumnFiltersChange.mock.calls[0]?.[0]
     expect(typeof updater).toBe('function')
     if (typeof updater === 'function') {
-      expect(updater([
-        { id: 'category', value: ['1'] },
-        { id: 'subcategory', value: ['2'] },
-        { id: 'name', value: 'Demo' },
-      ])).toEqual([{ id: 'name', value: 'Demo' }])
+      expect(
+        updater([
+          { id: 'category', value: ['1'] },
+          { id: 'subcategory', value: ['2'] },
+          { id: 'name', value: 'Demo' },
+        ]),
+      ).toEqual([{ id: 'name', value: 'Demo' }])
     }
   })
 
   test.each([
     ['category', 'Filter by category', ['1', '3'], ['Accessories', 'Hardware']],
-    ['subcategory', 'Filter by subcategory', ['2', '4'], ['Cases (Accessories)', 'Tools (Hardware)']],
+    [
+      'subcategory',
+      'Filter by subcategory',
+      ['2', '4'],
+      ['Cases (Accessories)', 'Tools (Hardware)'],
+    ],
   ])('displays multiple selected values for the %s filter', (columnId, label, selected, labels) => {
     renderProductsTable({
       columnFilters: [{ id: String(columnId), value: selected }],
@@ -606,7 +750,12 @@ describe('ProductsTable', () => {
 
   test('keeps the loading state while an archive mutation is pending', async () => {
     let finish!: () => void
-    vi.mocked(archiveProduct).mockImplementation(() => new Promise((resolve) => { finish = resolve }))
+    vi.mocked(archiveProduct).mockImplementation(
+      () =>
+        new Promise(resolve => {
+          finish = resolve
+        }),
+    )
     const user = userEvent.setup()
     renderProductsTable({ isLoading: true })
 

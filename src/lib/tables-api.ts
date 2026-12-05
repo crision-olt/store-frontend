@@ -1,4 +1,5 @@
 import { z } from 'zod'
+
 import { resolveServiceUrl } from '@/lib/http'
 import { queryKeys } from '@/lib/query-keys'
 
@@ -38,17 +39,21 @@ export async function listTables(signal: AbortSignal) {
 }
 
 export async function resizeTables(count: number, expectedCount: number) {
-  return z.array(tableSchema).parse(await request('/tables', {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ count, expectedCount }),
-  }))
+  return z.array(tableSchema).parse(
+    await request('/tables', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ count, expectedCount }),
+    }),
+  )
 }
 
 export async function saveTable(number: number, input: TableInput) {
-  return tableSchema.parse(await request(`/tables/${number}`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(input),
-  }))
+  return tableSchema.parse(
+    await request(`/tables/${number}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(input),
+    }),
+  )
 }

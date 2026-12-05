@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+
 import type { StaffMember } from '@/features/ordering/domain/ordering'
 
 const IDLE_TIMEOUT = 60_000
@@ -33,7 +34,8 @@ export function useOrderingStaffSelection() {
     document.addEventListener('visibilitychange', checkDeadline)
     return () => {
       clearTimeout(timer)
-      for (const event of activityEvents) window.removeEventListener(event, activity, { capture: true })
+      for (const event of activityEvents)
+        window.removeEventListener(event, activity, { capture: true })
       window.removeEventListener('focus', checkDeadline)
       document.removeEventListener('visibilitychange', checkDeadline)
     }

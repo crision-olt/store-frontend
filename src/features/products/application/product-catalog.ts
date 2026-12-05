@@ -1,6 +1,6 @@
-import type { ProductCatalogRepository } from '@/features/products/domain/product-catalog-repository'
-import type { ProductInput } from '@/features/products/domain/product'
 import type { CategoryInput, ProductsQuery } from '@/features/products/domain/catalog-types'
+import type { ProductInput } from '@/features/products/domain/product'
+import type { ProductCatalogRepository } from '@/features/products/domain/product-catalog-repository'
 
 export function createProductCatalogUseCases(repository: ProductCatalogRepository) {
   return {

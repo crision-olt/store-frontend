@@ -3,8 +3,8 @@
 import '@/test/setup-dom'
 import { render, screen } from '@testing-library/react'
 
-import { AppWrapper } from '@/test/utils'
 import { TableLoading } from '@/components/table/components/table-loading'
+import { AppWrapper } from '@/test/utils'
 
 describe('TableLoading', () => {
   test('should render correctly', () => {

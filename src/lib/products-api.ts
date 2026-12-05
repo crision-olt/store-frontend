@@ -1,11 +1,22 @@
 import { z } from 'zod'
-import { resolveServiceUrl } from '@/lib/http'
+
+import {
+  SORTABLE_COLUMNS,
+  type CategoryInput,
+  type ProductsQuery,
+} from '@/features/products/domain/catalog-types'
 import type { Product, ProductInput } from '@/features/products/domain/product'
-import { SORTABLE_COLUMNS, type CategoryInput, type ProductsQuery } from '@/features/products/domain/catalog-types'
+import { resolveServiceUrl } from '@/lib/http'
 import { isImageUrl } from '@/lib/image-url'
 
 export type { Product, ProductInput } from '@/features/products/domain/product'
-export type { Category, ProductsPage, ProductsQuery, SortableColumn, Subcategory } from '@/features/products/domain/catalog-types'
+export type {
+  Category,
+  ProductsPage,
+  ProductsQuery,
+  SortableColumn,
+  Subcategory,
+} from '@/features/products/domain/catalog-types'
 
 const productSchema = z.object({
   id: z.number(),
@@ -97,14 +108,18 @@ export function createProductsApi(serviceUrl: string) {
       return productSchema.parse(await write('PUT', `/products/${id}`, input))
     },
     listProducts,
-    async listAllProducts(query: Omit<ProductsQuery, 'page' | 'pageSize'> = {}, signal?: AbortSignal) {
+    async listAllProducts(
+      query: Omit<ProductsQuery, 'page' | 'pageSize'> = {},
+      signal?: AbortSignal,
+    ) {
       const products: Product[] = []
       let page = 1
       while (true) {
         const result = await listProducts({ ...query, page, pageSize: 100 }, signal)
         products.push(...result.data)
         if (products.length >= result.total) return products
-        if (result.data.length === 0) throw new Error('Product listing ended before all products were returned')
+        if (result.data.length === 0)
+          throw new Error('Product listing ended before all products were returned')
         page += 1
       }
     },
@@ -130,5 +145,16 @@ export function createProductsApi(serviceUrl: string) {
   }
 }
 
-export const { archiveProduct, createProduct, updateProduct, listProducts, listAllProducts, listCategories, listSubcategories, createCategory, updateCategory, createSubcategory, updateSubcategory } =
-  createProductsApi(import.meta.env.AUTH_SERVICE_URL)
+export const {
+  archiveProduct,
+  createProduct,
+  updateProduct,
+  listProducts,
+  listAllProducts,
+  listCategories,
+  listSubcategories,
+  createCategory,
+  updateCategory,
+  createSubcategory,
+  updateSubcategory,
+} = createProductsApi(import.meta.env.AUTH_SERVICE_URL)

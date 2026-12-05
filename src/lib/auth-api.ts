@@ -1,7 +1,8 @@
 import { z } from 'zod'
+
+import type { Registration } from '@/features/auth/domain/auth'
 import type { LoginValues } from '@/lib/auth-schemas'
 import { resolveServiceUrl } from '@/lib/http'
-import type { Registration } from '@/features/auth/domain/auth'
 
 const userSchema = z.object({
   id: z.number(),
@@ -26,8 +27,11 @@ export function createAuthApi(serviceUrl: string) {
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        email: values.email, password: values.password,
-        ...(path === '/auth/register' && values.firstName !== undefined ? { firstName: values.firstName } : {}),
+        email: values.email,
+        password: values.password,
+        ...(path === '/auth/register' && values.firstName !== undefined
+          ? { firstName: values.firstName }
+          : {}),
       }),
     })
     if (!response.ok) throw new AuthApiError(response.status)
@@ -46,7 +50,9 @@ export function createAuthApi(serviceUrl: string) {
     },
     // The server pushes a "blocked" event when an administrator blocks this account.
     watchSession(onBlocked: () => void) {
-      const source = new EventSource(resolveServiceUrl(serviceUrl, '/auth/events'), { withCredentials: true })
+      const source = new EventSource(resolveServiceUrl(serviceUrl, '/auth/events'), {
+        withCredentials: true,
+      })
       source.addEventListener('blocked', () => {
         source.close()
         onBlocked()
@@ -63,4 +69,6 @@ export function createAuthApi(serviceUrl: string) {
   }
 }
 
-export const { login, registerUser, getCurrentUser, watchSession, logout } = createAuthApi(import.meta.env.AUTH_SERVICE_URL)
+export const { login, registerUser, getCurrentUser, watchSession, logout } = createAuthApi(
+  import.meta.env.AUTH_SERVICE_URL,
+)

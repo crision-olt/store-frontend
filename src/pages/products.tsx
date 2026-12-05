@@ -3,15 +3,16 @@ import { keepPreviousData } from '@tanstack/react-query'
 import type { ColumnFiltersState, SortingState } from '@tanstack/react-table'
 import { useCallback, useState } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
+
 import { RequireAuth } from '@/components/auth/require-auth'
-import { ProductsTable } from '@/components/products/products-table'
 import { CreateProductDialog } from '@/components/products/create-product-dialog'
+import { ProductsTable } from '@/components/products/products-table'
 import { StoreLayout } from '@/components/store-layout'
 import { Button } from '@/components/ui/button'
-import { useDebouncedValue } from '@/hooks/use-debounced-value'
-import { useCategories, useProducts, useSubcategories } from '@/features/products/hooks'
 import { getProductErrorStatus } from '@/features/products/application/error-status'
 import type { ProductsQuery, SortableColumn } from '@/features/products/domain/catalog-types'
+import { useCategories, useProducts, useSubcategories } from '@/features/products/hooks'
+import { useDebouncedValue } from '@/hooks/use-debounced-value'
 import {
   columnFiltersToProductFilters,
   hasInvalidPriceRange,
@@ -46,63 +47,85 @@ function ProductsContent() {
   const subcategories = useSubcategories(undefined, { retry: false })
   const clearSubcategoryFilter = useCallback(
     () =>
-      setColumnFilters((current) =>
-        current.some((filter) => filter.id === 'subcategory')
-          ? current.filter((filter) => filter.id !== 'subcategory')
+      setColumnFilters(current =>
+        current.some(filter => filter.id === 'subcategory')
+          ? current.filter(filter => filter.id !== 'subcategory')
           : current,
       ),
     [],
   )
 
   if (getProductErrorStatus(products.error) === 401) {
-    return <Navigate to={buildLinkWithRedirect('/login', location.pathname + location.search)} replace />
+    return (
+      <Navigate
+        to={buildLinkWithRedirect('/login', location.pathname + location.search)}
+        replace
+      />
+    )
   }
 
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-6 p-4 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-col gap-1">
-            <h1 className="text-2xl font-semibold tracking-tight">{t`Products`}</h1>
-            <p className="text-sm text-muted-foreground">{t`Browse and filter the product catalog.`}</p>
-          </div>
-          <CreateProductDialog />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-col gap-1">
+          <h1 className="text-2xl font-semibold tracking-tight">{t`Products`}</h1>
+          <p className="text-muted-foreground text-sm">{t`Browse and filter the product catalog.`}</p>
         </div>
+        <CreateProductDialog />
+      </div>
 
-        {(categories.isError || subcategories.isError) && (
-          <p role="alert" className="text-sm text-destructive">{t`Could not load categories. Please try again.`}</p>
-        )}
+      {(categories.isError || subcategories.isError) && (
+        <p
+          role="alert"
+          className="text-destructive text-sm"
+        >{t`Could not load categories. Please try again.`}</p>
+      )}
 
-        {hasInvalidPriceRange(filters) && (
-          <p role="alert" className="text-sm text-destructive">
-            {t`Enter a valid price range: the minimum cannot exceed the maximum.`}
-          </p>
-        )}
+      {hasInvalidPriceRange(filters) && (
+        <p
+          role="alert"
+          className="text-destructive text-sm"
+        >
+          {t`Enter a valid price range: the minimum cannot exceed the maximum.`}
+        </p>
+      )}
 
-        {products.isError && (
-          <div role="alert" className="flex items-center justify-between gap-4 rounded-lg border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">
-            <span>{t`Could not load products. Please try again.`}</span>
-            <Button variant="outline" size="sm" onClick={() => products.refetch()}>
-              {t`Try again`}
-            </Button>
-          </div>
-        )}
-
-        <div className="flex flex-col gap-2">
-          <ProductsTable
-            products={products.data}
-            isLoading={products.isPending && !products.isError}
-            isFetching={products.isFetching}
-            isExportDisabled={products.isError || hasInvalidPriceRange(filters)
-              || JSON.stringify(toProductsQuery(filters)) !== JSON.stringify(toProductsQuery(appliedFilters))}
-            sorting={sorting}
-            onSortingChange={setSorting}
-            columnFilters={columnFilters}
-            onColumnFiltersChange={setColumnFilters}
-            categories={categories.data ?? []}
-            subcategories={subcategories.data ?? []}
-            onCategoryChange={clearSubcategoryFilter}
-          />
+      {products.isError && (
+        <div
+          role="alert"
+          className="border-destructive/30 bg-destructive/10 text-destructive flex items-center justify-between gap-4 rounded-lg border p-4 text-sm"
+        >
+          <span>{t`Could not load products. Please try again.`}</span>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => products.refetch()}
+          >
+            {t`Try again`}
+          </Button>
         </div>
+      )}
+
+      <div className="flex flex-col gap-2">
+        <ProductsTable
+          products={products.data}
+          isLoading={products.isPending && !products.isError}
+          isFetching={products.isFetching}
+          isExportDisabled={
+            products.isError ||
+            hasInvalidPriceRange(filters) ||
+            JSON.stringify(toProductsQuery(filters)) !==
+              JSON.stringify(toProductsQuery(appliedFilters))
+          }
+          sorting={sorting}
+          onSortingChange={setSorting}
+          columnFilters={columnFilters}
+          onColumnFiltersChange={setColumnFilters}
+          categories={categories.data ?? []}
+          subcategories={subcategories.data ?? []}
+          onCategoryChange={clearSubcategoryFilter}
+        />
+      </div>
     </div>
   )
 }
@@ -110,7 +133,9 @@ function ProductsContent() {
 export function ProductsPage() {
   return (
     <RequireAuth>
-      <StoreLayout><ProductsContent /></StoreLayout>
+      <StoreLayout>
+        <ProductsContent />
+      </StoreLayout>
     </RequireAuth>
   )
 }

@@ -1,9 +1,10 @@
-import { createAccessUseCases } from './access'
 import { AccessApiAdapter } from '@/features/access/infrastructure/access-api-adapter'
 import { AccessApiError, listRoles } from '@/lib/access-api'
 
-vi.mock('@/lib/access-api', async (importOriginal) => ({
-  ...await importOriginal<typeof import('@/lib/access-api')>(),
+import { createAccessUseCases } from './access'
+
+vi.mock('@/lib/access-api', async importOriginal => ({
+  ...(await importOriginal<typeof import('@/lib/access-api')>()),
   listRoles: vi.fn(),
 }))
 
@@ -42,7 +43,6 @@ describe('access use cases', () => {
     const error = new AccessApiError(401)
     vi.mocked(listRoles).mockRejectedValueOnce(error)
 
-    await expect(new AccessApiAdapter().listRoles())
-      .rejects.toBe(error)
+    await expect(new AccessApiAdapter().listRoles()).rejects.toBe(error)
   })
 })

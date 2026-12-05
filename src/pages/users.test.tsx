@@ -6,9 +6,11 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
+
+import { userUseCases } from '@/features/users/users'
 import { queryKeys } from '@/lib/query-keys'
 import { defineBoundingClientRect, defineClientDimensions } from '@/test/dom'
-import { userUseCases } from '@/features/users/users'
+
 import { UsersPage } from './users'
 
 vi.mock('@/hooks/use-session-guard', () => ({ useSessionGuard: () => undefined }))
@@ -19,11 +21,36 @@ defineClientDimensions()
 function renderUsersPage() {
   i18n.loadAndActivate({ locale: 'en', messages: {} })
   const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } })
-  client.setQueryData(queryKeys.currentUser, { id: 1, email: 'admin@example.com', created_at: '2026-01-01' })
-  client.setQueryData(queryKeys.roles, [{ id: 3, name: 'reader', permissions: [] }, { id: 4, name: 'manager', permissions: [] }])
+  client.setQueryData(queryKeys.currentUser, {
+    id: 1,
+    email: 'admin@example.com',
+    created_at: '2026-01-01',
+  })
+  client.setQueryData(queryKeys.roles, [
+    { id: 3, name: 'reader', permissions: [] },
+    { id: 4, name: 'manager', permissions: [] },
+  ])
   client.setQueryData(queryKeys.users, [
-    { id: 7, email: 'member@example.com', firstName: 'Alex', lastName: 'Rivera', color: '#000000', created_at: '2026-01-01T00:00:00.000Z', blocked: false, role: { id: 3, name: 'reader' } },
-    { id: 8, email: 'fired@example.com', firstName: 'Sam', lastName: '', color: '#476b9e', created_at: '2026-01-01T00:00:00.000Z', blocked: true, role: { id: 4, name: 'manager' } },
+    {
+      id: 7,
+      email: 'member@example.com',
+      firstName: 'Alex',
+      lastName: 'Rivera',
+      color: '#000000',
+      created_at: '2026-01-01T00:00:00.000Z',
+      blocked: false,
+      role: { id: 3, name: 'reader' },
+    },
+    {
+      id: 8,
+      email: 'fired@example.com',
+      firstName: 'Sam',
+      lastName: '',
+      color: '#476b9e',
+      created_at: '2026-01-01T00:00:00.000Z',
+      blocked: true,
+      role: { id: 4, name: 'manager' },
+    },
   ])
   render(
     <I18nProvider i18n={i18n}>
@@ -86,7 +113,11 @@ describe('users page', () => {
 
     await waitFor(() => {
       expect(updateUser).toHaveBeenCalledWith(7, {
-        email: 'updated@example.com', roleId: 3, firstName: 'Taylor', lastName: '', color: '#735a8e',
+        email: 'updated@example.com',
+        roleId: 3,
+        firstName: 'Taylor',
+        lastName: '',
+        color: '#735a8e',
       })
     })
     updateUser.mockRestore()

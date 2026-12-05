@@ -1,3 +1,4 @@
+import type { UserInput, UserRepository } from '@/features/users/domain/user'
 import {
   blockUser,
   createUser,
@@ -6,7 +7,6 @@ import {
   unblockUser,
   updateUser,
 } from '@/lib/access-api'
-import type { UserInput, UserRepository } from '@/features/users/domain/user'
 
 export class UsersApiAdapter implements UserRepository {
   listUsers() {

@@ -53,7 +53,11 @@ export type TableFeatureSet = typeof tableFeatureSet
 /** Table instance returned by `useTable({ features: tableFeatureSet, ... })`. */
 export type DataTable<TData extends RowData> = ReactTable<TableFeatureSet, TData>
 export type DataRow<TData extends RowData> = Row<TableFeatureSet, TData>
-export type DataCell<TData extends RowData, TValue extends CellData = CellData> = Cell<TableFeatureSet, TData, TValue>
+export type DataCell<TData extends RowData, TValue extends CellData = CellData> = Cell<
+  TableFeatureSet,
+  TData,
+  TValue
+>
 export type DataHeader<TData extends RowData, TValue extends CellData = CellData> = Header<
   TableFeatureSet,
   TData,

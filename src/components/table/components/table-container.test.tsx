@@ -1,35 +1,45 @@
 // @vitest-environment jsdom
 
 import '@/test/setup-dom'
-import { type ReactNode, useState } from 'react'
-
 import type { DragDropProvider, DragDropManager } from '@dnd-kit/react'
 import type { ColumnOrderState, TableState } from '@tanstack/react-table'
-import type { DataColumnDef as ColumnDef, DataRow as Row, TableFeatureSet } from '@/components/table/features'
 import { useTable } from '@tanstack/react-table'
-import { tableFeatureSet } from '@/components/table/features'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { type ReactNode, useState } from 'react'
 
-import { TableFactory, type Person } from '@/test/factory/table'
-import { defineBoundingClientRect, defineClientDimensions } from '@/test/dom'
-import { AppWrapper } from '@/test/utils'
 import { Table } from '@/components/table'
 import type { TableProps } from '@/components/table/components/table-container'
+import type {
+  DataColumnDef as ColumnDef,
+  DataRow as Row,
+  TableFeatureSet,
+} from '@/components/table/features'
+import { tableFeatureSet } from '@/components/table/features'
+import { defineBoundingClientRect, defineClientDimensions } from '@/test/dom'
+import { TableFactory, type Person } from '@/test/factory/table'
+import { AppWrapper } from '@/test/utils'
 
 defineBoundingClientRect()
 defineClientDimensions()
 
-type Operation = Parameters<NonNullable<React.ComponentProps<typeof DragDropProvider>['onDragOver']>>[0]['operation']
+type Operation = Parameters<
+  NonNullable<React.ComponentProps<typeof DragDropProvider>['onDragOver']>
+>[0]['operation']
 let capturedOnDragOver: React.ComponentProps<typeof DragDropProvider>['onDragOver']
 let capturedOnDragEnd: React.ComponentProps<typeof DragDropProvider>['onDragEnd']
 const manager = undefined as unknown as DragDropManager
 
-vi.mock('@dnd-kit/react', async (importActual) => {
+vi.mock('@dnd-kit/react', async importActual => {
   // eslint-disable-next-line typescript/consistent-type-imports typescript/no-explicit-any
   const actual = (await importActual<typeof import('@dnd-kit/react')>()) as Record<string, any>
   return {
     ...actual,
-    DragDropProvider: ({ children, onDragOver, onDragEnd, ...rest }: React.ComponentProps<typeof DragDropProvider>) => {
+    DragDropProvider: ({
+      children,
+      onDragOver,
+      onDragEnd,
+      ...rest
+    }: React.ComponentProps<typeof DragDropProvider>) => {
       capturedOnDragOver = onDragOver
       capturedOnDragEnd = onDragEnd
       return <actual.DragDropProvider {...rest}>{children}</actual.DragDropProvider>
@@ -105,7 +115,7 @@ const DndWrapper = ({
   onShowFilter?: TableProps<Person>['onShowFilter']
 }) => {
   const [columnOrder, setColumnOrder] = useState<ColumnOrderState>(
-    columns.map((c) => (c as { accessorKey: string }).accessorKey),
+    columns.map(c => (c as { accessorKey: string }).accessorKey),
   )
 
   const table = useTable({
@@ -165,7 +175,11 @@ const ExpandableWrapper = ({
 
   return (
     <AppWrapper>
-      <Table<Person> table={table} isVirtualized={isVirtualized} renderSubComponent={renderSubComponent} />
+      <Table<Person>
+        table={table}
+        isVirtualized={isVirtualized}
+        renderSubComponent={renderSubComponent}
+      />
     </AppWrapper>
   )
 }
@@ -184,7 +198,7 @@ const NestedRowWrapper = ({
     data,
     columns,
     initialState: { expanded: { '0': true } },
-    getSubRows: (row) => row.subRows,
+    getSubRows: row => row.subRows,
     columnResizeMode: 'onChange',
     enableColumnResizing: false,
     defaultColumn: {
@@ -194,12 +208,21 @@ const NestedRowWrapper = ({
 
   return (
     <AppWrapper>
-      <Table<PersonWithSubRows> table={table} isVirtualized={isVirtualized} />
+      <Table<PersonWithSubRows>
+        table={table}
+        isVirtualized={isVirtualized}
+      />
     </AppWrapper>
   )
 }
 
-const NestedDndWrapper = ({ data, columns }: { data: Person[]; columns: ColumnDef<Person, ColumnTypes>[] }) => {
+const NestedDndWrapper = ({
+  data,
+  columns,
+}: {
+  data: Person[]
+  columns: ColumnDef<Person, ColumnTypes>[]
+}) => {
   const [columnOrder, setColumnOrder] = useState<ColumnOrderState>([
     'id',
     'firstName',
@@ -224,7 +247,11 @@ const NestedDndWrapper = ({ data, columns }: { data: Person[]; columns: ColumnDe
 
   return (
     <AppWrapper>
-      <Table<Person> table={table} isVirtualized={false} enableColumnOrdering={true} />
+      <Table<Person>
+        table={table}
+        isVirtualized={false}
+        enableColumnOrdering={true}
+      />
     </AppWrapper>
   )
 }
@@ -233,7 +260,13 @@ describe('Table', () => {
   test('should render correctly', () => {
     const data = TableFactory.createData(5)
     const columns = TableFactory.createColumns()
-    render(<Wrapper data={data} columns={columns} isVirtualized={false} />)
+    render(
+      <Wrapper
+        data={data}
+        columns={columns}
+        isVirtualized={false}
+      />,
+    )
 
     expect(screen.getByTestId('table')).toBeInTheDocument()
 
@@ -253,7 +286,13 @@ describe('Table', () => {
   test('should render correctly with footer', () => {
     const data = TableFactory.createData(1)
     const columnsWithFooter = TableFactory.createColumns(true)
-    render(<Wrapper data={data} columns={columnsWithFooter} isVirtualized={false} />)
+    render(
+      <Wrapper
+        data={data}
+        columns={columnsWithFooter}
+        isVirtualized={false}
+      />,
+    )
 
     expect(screen.getByTestId('table')).toBeInTheDocument()
 
@@ -266,7 +305,13 @@ describe('Table', () => {
   test('should render correctly with nested columns', () => {
     const data = TableFactory.createData(1)
     const columnsWithFooter = TableFactory.createWithNestedColumns(true)
-    render(<Wrapper data={data} columns={columnsWithFooter} isVirtualized={false} />)
+    render(
+      <Wrapper
+        data={data}
+        columns={columnsWithFooter}
+        isVirtualized={false}
+      />,
+    )
     expect(screen.getByTestId('table')).toBeInTheDocument()
   })
 
@@ -274,7 +319,13 @@ describe('Table', () => {
     test('should sort correctly', () => {
       const data = TableFactory.createData(1)
       const columns = TableFactory.createColumns()
-      render(<Wrapper data={data} columns={columns} isVirtualized={false} />)
+      render(
+        <Wrapper
+          data={data}
+          columns={columns}
+          isVirtualized={false}
+        />,
+      )
       expect(screen.getByTestId('table')).toBeInTheDocument()
       const noSortingButton = screen.getByTestId('table-header-cell-id-sort-button-false')
       fireEvent.click(noSortingButton)
@@ -290,7 +341,13 @@ describe('Table', () => {
       test('should render correctly with align left', () => {
         const data = TableFactory.createData(1)
         const columnsAlignLeft = TableFactory.createColumns(true, { align: 'left' })
-        render(<Wrapper data={data} columns={columnsAlignLeft} isVirtualized={false} />)
+        render(
+          <Wrapper
+            data={data}
+            columns={columnsAlignLeft}
+            isVirtualized={false}
+          />,
+        )
         expect(screen.getByTestId('table-header-cell-id')).toHaveClass('text-left')
         expect(screen.getByTestId('table-row-cell-0-id')).toHaveClass('text-left')
         expect(screen.getByTestId('table-footer-cell-id')).toHaveClass('text-left')
@@ -299,7 +356,13 @@ describe('Table', () => {
       test('should render correctly with align center', () => {
         const data = TableFactory.createData(1)
         const columnsAlignCenter = TableFactory.createColumns(true, { align: 'center' })
-        render(<Wrapper data={data} columns={columnsAlignCenter} isVirtualized={false} />)
+        render(
+          <Wrapper
+            data={data}
+            columns={columnsAlignCenter}
+            isVirtualized={false}
+          />,
+        )
         expect(screen.getByTestId('table-header-cell-id')).toHaveClass('text-center')
         expect(screen.getByTestId('table-row-cell-0-id')).toHaveClass('text-center')
         expect(screen.getByTestId('table-footer-cell-id')).toHaveClass('text-center')
@@ -308,7 +371,13 @@ describe('Table', () => {
       test('should render correctly with align right', () => {
         const data = TableFactory.createData(1)
         const columnsAlignRight = TableFactory.createColumns(true, { align: 'right' })
-        render(<Wrapper data={data} columns={columnsAlignRight} isVirtualized={false} />)
+        render(
+          <Wrapper
+            data={data}
+            columns={columnsAlignRight}
+            isVirtualized={false}
+          />,
+        )
         expect(screen.getByTestId('table-header-cell-id')).toHaveClass('text-right')
         expect(screen.getByTestId('table-row-cell-0-id')).toHaveClass('text-right')
         expect(screen.getByTestId('table-footer-cell-id')).toHaveClass('text-right')
@@ -319,7 +388,13 @@ describe('Table', () => {
       test('should render correctly with className', () => {
         const data = TableFactory.createData(1)
         const columnsAlignLeft = TableFactory.createColumns(true, { className: 'test-class' })
-        render(<Wrapper data={data} columns={columnsAlignLeft} isVirtualized={false} />)
+        render(
+          <Wrapper
+            data={data}
+            columns={columnsAlignLeft}
+            isVirtualized={false}
+          />,
+        )
         expect(screen.getByTestId('table-header-cell-id')).toHaveClass('test-class')
         expect(screen.getByTestId('table-row-cell-0-id')).toHaveClass('test-class')
         expect(screen.getByTestId('table-footer-cell-id')).toHaveClass('test-class')
@@ -330,22 +405,44 @@ describe('Table', () => {
       test('should render correctly with LineClamp 1', () => {
         const data = TableFactory.createData(1)
         const columnsAlignLeft = TableFactory.createColumns(true, { lineClamp: 1 })
-        render(<Wrapper data={data} columns={columnsAlignLeft} isVirtualized={false} />)
-        expect(screen.getByTestId('table-header-cell-id').querySelector('.line-clamp-1')).toBeInTheDocument()
+        render(
+          <Wrapper
+            data={data}
+            columns={columnsAlignLeft}
+            isVirtualized={false}
+          />,
+        )
+        expect(
+          screen.getByTestId('table-header-cell-id').querySelector('.line-clamp-1'),
+        ).toBeInTheDocument()
       })
 
       test('should render correctly with LineClamp 2', () => {
         const data = TableFactory.createData(1)
         const columnsAlignLeft = TableFactory.createColumns(true, { lineClamp: 2 })
-        render(<Wrapper data={data} columns={columnsAlignLeft} isVirtualized={false} />)
-        expect(screen.getByTestId('table-header-cell-id').querySelector('.line-clamp-2')).toBeInTheDocument()
+        render(
+          <Wrapper
+            data={data}
+            columns={columnsAlignLeft}
+            isVirtualized={false}
+          />,
+        )
+        expect(
+          screen.getByTestId('table-header-cell-id').querySelector('.line-clamp-2'),
+        ).toBeInTheDocument()
       })
 
       test('should show filter button when column can filter', () => {
         const data = TableFactory.createData(3)
         const columns = TableFactory.createColumns(false, { showFilter: true })
 
-        render(<Wrapper data={data} columns={columns} isVirtualized={false} />)
+        render(
+          <Wrapper
+            data={data}
+            columns={columns}
+            isVirtualized={false}
+          />,
+        )
         expect(screen.getByTestId('table-header-cell-id-filter-button')).toBeInTheDocument()
       })
 
@@ -353,7 +450,13 @@ describe('Table', () => {
         test('should render correctly with textEllipsis true', () => {
           const data = TableFactory.createData(1)
           const columnsAlignLeft = TableFactory.createColumns(true, { textEllipsis: true })
-          render(<Wrapper data={data} columns={columnsAlignLeft} isVirtualized={false} />)
+          render(
+            <Wrapper
+              data={data}
+              columns={columnsAlignLeft}
+              isVirtualized={false}
+            />,
+          )
           expect(screen.getByTestId('table-row-cell-0-id')).toHaveClass('text-ellipsis')
         })
       })
@@ -364,7 +467,13 @@ describe('Table', () => {
         const data = TableFactory.createData(3)
         const columns = TableFactory.createColumns(false, { showFilter: true })
 
-        render(<Wrapper data={data} columns={columns} isVirtualized={false} />)
+        render(
+          <Wrapper
+            data={data}
+            columns={columns}
+            isVirtualized={false}
+          />,
+        )
 
         const filterButton = screen.getByTestId('table-header-cell-id-filter-button')
 
@@ -395,7 +504,13 @@ describe('Table', () => {
           },
         ]
 
-        render(<Wrapper data={data} columns={columns} isVirtualized={false} />)
+        render(
+          <Wrapper
+            data={data}
+            columns={columns}
+            isVirtualized={false}
+          />,
+        )
 
         expect(screen.getByTestId('table-header-cell-id-filter-button')).toBeInTheDocument()
       })
@@ -411,7 +526,13 @@ describe('Table', () => {
           },
         ]
 
-        render(<Wrapper data={data} columns={columns} isVirtualized={false} />)
+        render(
+          <Wrapper
+            data={data}
+            columns={columns}
+            isVirtualized={false}
+          />,
+        )
 
         expect(screen.queryByTestId('table-header-cell-id-filter-button')).not.toBeInTheDocument()
       })
@@ -428,11 +549,25 @@ describe('Table', () => {
           },
         }
 
-        const { rerender } = render(<Wrapper data={data} columns={columns} state={state} isVirtualized={true} />)
-        rerender(<Wrapper data={data} columns={columns} state={state} isVirtualized={true} />)
+        const { rerender } = render(
+          <Wrapper
+            data={data}
+            columns={columns}
+            state={state}
+            isVirtualized={true}
+          />,
+        )
+        rerender(
+          <Wrapper
+            data={data}
+            columns={columns}
+            state={state}
+            isVirtualized={true}
+          />,
+        )
 
         let left = 0
-        state.columnPinning?.start?.forEach((columnId) => {
+        state.columnPinning?.start?.forEach(columnId => {
           expect(screen.getByTestId(`table-header-cell-${columnId}`)).toHaveStyle({
             left: `${left}px`,
             position: 'sticky',
@@ -442,7 +577,7 @@ describe('Table', () => {
         })
 
         let right = 0
-        state.columnPinning?.end?.reverse().forEach((columnId) => {
+        state.columnPinning?.end?.reverse().forEach(columnId => {
           expect(screen.getByTestId(`table-header-cell-${columnId}`)).toHaveStyle({
             right: `${right}px`,
             position: 'sticky',
@@ -457,7 +592,13 @@ describe('Table', () => {
       test('should render correctly virtualized', () => {
         const data = TableFactory.createData(5)
         const columns = TableFactory.createColumns()
-        render(<Wrapper data={data} columns={columns} isVirtualized={true} />)
+        render(
+          <Wrapper
+            data={data}
+            columns={columns}
+            isVirtualized={true}
+          />,
+        )
 
         expect(screen.getByTestId('table')).toBeInTheDocument()
 
@@ -469,7 +610,9 @@ describe('Table', () => {
         // Only two rows in the DOM since the overscan is 1 by default
         for (let i = 0; i <= 1; i++) {
           for (const column of columns) {
-            expect(screen.getByTestId(`table-row-cell-${i}-${column.accessorKey}`)).toBeInTheDocument()
+            expect(
+              screen.getByTestId(`table-row-cell-${i}-${column.accessorKey}`),
+            ).toBeInTheDocument()
           }
         }
       })
@@ -480,7 +623,14 @@ describe('Table', () => {
     test('should render with enableColumnOrdering and show orderable header cells', () => {
       const data = TableFactory.createData(3)
       const columns = TableFactory.createColumns()
-      render(<DndWrapper data={data} columns={columns} isVirtualized={false} enableColumnOrdering={true} />)
+      render(
+        <DndWrapper
+          data={data}
+          columns={columns}
+          isVirtualized={false}
+          enableColumnOrdering={true}
+        />,
+      )
 
       expect(screen.getByTestId('table')).toBeInTheDocument()
       for (const column of columns) {
@@ -491,7 +641,14 @@ describe('Table', () => {
     test('should reorder columns when dragging a header to a different position', async () => {
       const data = TableFactory.createData(3)
       const columns = TableFactory.createColumns()
-      render(<DndWrapper data={data} columns={columns} isVirtualized={false} enableColumnOrdering={true} />)
+      render(
+        <DndWrapper
+          data={data}
+          columns={columns}
+          isVirtualized={false}
+          enableColumnOrdering={true}
+        />,
+      )
 
       const firstHeader = screen.getByTestId('table-header-cell-id')
       const secondHeader = screen.getByTestId('table-header-cell-firstName')
@@ -512,21 +669,42 @@ describe('Table', () => {
     test('should render with sizeMode auto', () => {
       const data = TableFactory.createData(2)
       const columns = TableFactory.createColumns()
-      render(<DndWrapper data={data} columns={columns} isVirtualized={false} sizeMode="auto" />)
+      render(
+        <DndWrapper
+          data={data}
+          columns={columns}
+          isVirtualized={false}
+          sizeMode="auto"
+        />,
+      )
       expect(screen.getByTestId('table')).toBeInTheDocument()
     })
 
     test('should render with sizeMode fixed', () => {
       const data = TableFactory.createData(2)
       const columns = TableFactory.createColumns()
-      render(<DndWrapper data={data} columns={columns} isVirtualized={false} sizeMode="fixed" />)
+      render(
+        <DndWrapper
+          data={data}
+          columns={columns}
+          isVirtualized={false}
+          sizeMode="fixed"
+        />,
+      )
       expect(screen.getByTestId('table')).toBeInTheDocument()
     })
 
     test('should render with custom className', () => {
       const data = TableFactory.createData(2)
       const columns = TableFactory.createColumns()
-      render(<DndWrapper data={data} columns={columns} isVirtualized={false} className="custom-table-class" />)
+      render(
+        <DndWrapper
+          data={data}
+          columns={columns}
+          isVirtualized={false}
+          className="custom-table-class"
+        />,
+      )
       expect(screen.getByTestId('table-container')).toHaveClass('custom-table-class')
     })
 
@@ -549,14 +727,28 @@ describe('Table', () => {
     test('should not show drag placeholder when not dragging', () => {
       const data = TableFactory.createData(2)
       const columns = TableFactory.createColumns()
-      render(<DndWrapper data={data} columns={columns} isVirtualized={false} enableColumnOrdering={true} />)
+      render(
+        <DndWrapper
+          data={data}
+          columns={columns}
+          isVirtualized={false}
+          enableColumnOrdering={true}
+        />,
+      )
       expect(screen.queryByTestId('table-drag-placeholder')).not.toBeInTheDocument()
     })
 
     test('should handle pointer events on headers without crashing', async () => {
       const data = TableFactory.createData(3)
       const columns = TableFactory.createColumns()
-      render(<DndWrapper data={data} columns={columns} isVirtualized={false} enableColumnOrdering={true} />)
+      render(
+        <DndWrapper
+          data={data}
+          columns={columns}
+          isVirtualized={false}
+          enableColumnOrdering={true}
+        />,
+      )
 
       const header = screen.getByTestId('table-header-cell-id')
 
@@ -572,14 +764,28 @@ describe('Table', () => {
     test('should render with columns using width in meta', () => {
       const data = TableFactory.createData(2)
       const columns = TableFactory.createColumns(false, { width: '100px' })
-      render(<DndWrapper data={data} columns={columns} isVirtualized={false} sizeMode="full" />)
+      render(
+        <DndWrapper
+          data={data}
+          columns={columns}
+          isVirtualized={false}
+          sizeMode="full"
+        />,
+      )
       expect(screen.getByTestId('table')).toBeInTheDocument()
     })
 
     test('should render with columns using percentage width in meta', () => {
       const data = TableFactory.createData(2)
       const columns = TableFactory.createColumns(false, { width: '10%' })
-      render(<DndWrapper data={data} columns={columns} isVirtualized={false} sizeMode="full" />)
+      render(
+        <DndWrapper
+          data={data}
+          columns={columns}
+          isVirtualized={false}
+          sizeMode="full"
+        />,
+      )
       expect(screen.getByTestId('table')).toBeInTheDocument()
     })
 
@@ -587,7 +793,14 @@ describe('Table', () => {
       test('should clear placeholder when source is missing', () => {
         const data = TableFactory.createData(3)
         const columns = TableFactory.createColumns()
-        render(<DndWrapper data={data} columns={columns} isVirtualized={false} enableColumnOrdering={true} />)
+        render(
+          <DndWrapper
+            data={data}
+            columns={columns}
+            isVirtualized={false}
+            enableColumnOrdering={true}
+          />,
+        )
         act(() => {
           capturedOnDragOver?.(
             {
@@ -606,13 +819,24 @@ describe('Table', () => {
       test('should clear placeholder when source and target are the same', () => {
         const data = TableFactory.createData(3)
         const columns = TableFactory.createColumns()
-        render(<DndWrapper data={data} columns={columns} isVirtualized={false} enableColumnOrdering={true} />)
+        render(
+          <DndWrapper
+            data={data}
+            columns={columns}
+            isVirtualized={false}
+            enableColumnOrdering={true}
+          />,
+        )
 
         act(() => {
           capturedOnDragOver?.(
             {
               preventDefault: vi.fn(),
-              operation: { source: { id: 'id' }, target: { id: 'id' }, transform: { x: 0 } } as Operation,
+              operation: {
+                source: { id: 'id' },
+                target: { id: 'id' },
+                transform: { x: 0 },
+              } as Operation,
               defaultPrevented: false,
               cancelable: false,
             },
@@ -626,7 +850,14 @@ describe('Table', () => {
       test('should clear placeholder when source column is not found', () => {
         const data = TableFactory.createData(3)
         const columns = TableFactory.createColumns()
-        render(<DndWrapper data={data} columns={columns} isVirtualized={false} enableColumnOrdering={true} />)
+        render(
+          <DndWrapper
+            data={data}
+            columns={columns}
+            isVirtualized={false}
+            enableColumnOrdering={true}
+          />,
+        )
 
         act(() => {
           capturedOnDragOver?.(
@@ -650,7 +881,14 @@ describe('Table', () => {
       test('should show placeholder when dragging to a valid target (positive x)', () => {
         const data = TableFactory.createData(3)
         const columns = TableFactory.createColumns()
-        render(<DndWrapper data={data} columns={columns} isVirtualized={false} enableColumnOrdering={true} />)
+        render(
+          <DndWrapper
+            data={data}
+            columns={columns}
+            isVirtualized={false}
+            enableColumnOrdering={true}
+          />,
+        )
 
         act(() => {
           capturedOnDragOver?.(
@@ -674,7 +912,14 @@ describe('Table', () => {
       test('should show placeholder when dragging to a valid target (negative x)', () => {
         const data = TableFactory.createData(3)
         const columns = TableFactory.createColumns()
-        render(<DndWrapper data={data} columns={columns} isVirtualized={false} enableColumnOrdering={true} />)
+        render(
+          <DndWrapper
+            data={data}
+            columns={columns}
+            isVirtualized={false}
+            enableColumnOrdering={true}
+          />,
+        )
 
         act(() => {
           capturedOnDragOver?.(
@@ -698,7 +943,12 @@ describe('Table', () => {
       test('should clear placeholder when dragging between headers of different depths', () => {
         const data = TableFactory.createData(3)
         const columns = TableFactory.createWithNestedColumns()
-        render(<NestedDndWrapper data={data} columns={columns} />)
+        render(
+          <NestedDndWrapper
+            data={data}
+            columns={columns}
+          />,
+        )
 
         act(() => {
           capturedOnDragOver?.(
@@ -725,7 +975,14 @@ describe('Table', () => {
       test('should clear placeholder on drag end', () => {
         const data = TableFactory.createData(3)
         const columns = TableFactory.createColumns()
-        render(<DndWrapper data={data} columns={columns} isVirtualized={false} enableColumnOrdering={true} />)
+        render(
+          <DndWrapper
+            data={data}
+            columns={columns}
+            isVirtualized={false}
+            enableColumnOrdering={true}
+          />,
+        )
 
         // First show placeholder via dragOver
         act(() => {
@@ -766,7 +1023,14 @@ describe('Table', () => {
       test('should not reorder when drag is canceled', () => {
         const data = TableFactory.createData(3)
         const columns = TableFactory.createColumns()
-        render(<DndWrapper data={data} columns={columns} isVirtualized={false} enableColumnOrdering={true} />)
+        render(
+          <DndWrapper
+            data={data}
+            columns={columns}
+            isVirtualized={false}
+            enableColumnOrdering={true}
+          />,
+        )
 
         act(() => {
           capturedOnDragEnd?.(
@@ -788,7 +1052,14 @@ describe('Table', () => {
       test('should not reorder when source and target are the same', () => {
         const data = TableFactory.createData(3)
         const columns = TableFactory.createColumns()
-        render(<DndWrapper data={data} columns={columns} isVirtualized={false} enableColumnOrdering={true} />)
+        render(
+          <DndWrapper
+            data={data}
+            columns={columns}
+            isVirtualized={false}
+            enableColumnOrdering={true}
+          />,
+        )
 
         act(() => {
           capturedOnDragEnd?.(
@@ -810,7 +1081,14 @@ describe('Table', () => {
       test('should not reorder when source is missing', () => {
         const data = TableFactory.createData(3)
         const columns = TableFactory.createColumns()
-        render(<DndWrapper data={data} columns={columns} isVirtualized={false} enableColumnOrdering={true} />)
+        render(
+          <DndWrapper
+            data={data}
+            columns={columns}
+            isVirtualized={false}
+            enableColumnOrdering={true}
+          />,
+        )
 
         act(() => {
           capturedOnDragEnd?.(
@@ -833,7 +1111,14 @@ describe('Table', () => {
         const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
         const data = TableFactory.createData(3)
         const columns = TableFactory.createColumns()
-        render(<DndWrapper data={data} columns={columns} isVirtualized={false} enableColumnOrdering={true} />)
+        render(
+          <DndWrapper
+            data={data}
+            columns={columns}
+            isVirtualized={false}
+            enableColumnOrdering={true}
+          />,
+        )
 
         act(() => {
           capturedOnDragEnd?.(
@@ -856,10 +1141,19 @@ describe('Table', () => {
       test('should reorder columns when dragging from left to right', () => {
         const data = TableFactory.createData(3)
         const columns = TableFactory.createColumns()
-        render(<DndWrapper data={data} columns={columns} isVirtualized={false} enableColumnOrdering={true} />)
+        render(
+          <DndWrapper
+            data={data}
+            columns={columns}
+            isVirtualized={false}
+            enableColumnOrdering={true}
+          />,
+        )
 
         // Get initial header order
-        const headersBefore = screen.getAllByTestId(/^table-header-cell-(?!.*sort|.*filter|.*ellipsis)/)
+        const headersBefore = screen.getAllByTestId(
+          /^table-header-cell-(?!.*sort|.*filter|.*ellipsis)/,
+        )
         const firstHeaderBefore = headersBefore[0].getAttribute('data-testid')
 
         act(() => {
@@ -879,14 +1173,23 @@ describe('Table', () => {
         // Table should still render after reorder
         expect(screen.getByTestId('table')).toBeInTheDocument()
         // The first header should have changed
-        const headersAfter = screen.getAllByTestId(/^table-header-cell-(?!.*sort|.*filter|.*ellipsis)/)
+        const headersAfter = screen.getAllByTestId(
+          /^table-header-cell-(?!.*sort|.*filter|.*ellipsis)/,
+        )
         expect(headersAfter[0].getAttribute('data-testid')).not.toBe(firstHeaderBefore)
       })
 
       test('should reorder columns when dragging from right to left', () => {
         const data = TableFactory.createData(3)
         const columns = TableFactory.createColumns()
-        render(<DndWrapper data={data} columns={columns} isVirtualized={false} enableColumnOrdering={true} />)
+        render(
+          <DndWrapper
+            data={data}
+            columns={columns}
+            isVirtualized={false}
+            enableColumnOrdering={true}
+          />,
+        )
 
         act(() => {
           capturedOnDragEnd?.(
@@ -908,9 +1211,14 @@ describe('Table', () => {
       test('should move a column group together with its columns', () => {
         const data = TableFactory.createData(2)
         const columns = TableFactory.createWithNestedColumns()
-        render(<NestedDndWrapper data={data} columns={columns} />)
+        render(
+          <NestedDndWrapper
+            data={data}
+            columns={columns}
+          />,
+        )
         const leafHeaders = () =>
-          [...document.querySelectorAll('thead tr:last-child th')].map((th) =>
+          [...document.querySelectorAll('thead tr:last-child th')].map(th =>
             th.getAttribute('data-testid')?.replace('table-header-cell-', ''),
           )
         expect(leafHeaders()).toEqual(['id', 'firstName', 'lastName', 'age', 'status', 'createdAt'])
@@ -933,7 +1241,12 @@ describe('Table', () => {
       test('should reorder the columns of a group without leaving it', () => {
         const data = TableFactory.createData(2)
         const columns = TableFactory.createWithNestedColumns()
-        render(<NestedDndWrapper data={data} columns={columns} />)
+        render(
+          <NestedDndWrapper
+            data={data}
+            columns={columns}
+          />,
+        )
 
         act(() => {
           capturedOnDragEnd?.(
@@ -946,7 +1259,7 @@ describe('Table', () => {
           )
         })
 
-        const leafHeaders = [...document.querySelectorAll('thead tr:last-child th')].map((th) =>
+        const leafHeaders = [...document.querySelectorAll('thead tr:last-child th')].map(th =>
           th.getAttribute('data-testid')?.replace('table-header-cell-', ''),
         )
         expect(leafHeaders).toEqual(['lastName', 'id', 'firstName', 'age', 'status', 'createdAt'])
@@ -955,7 +1268,12 @@ describe('Table', () => {
       test('should not reorder when dragging between columns of different depths', () => {
         const data = TableFactory.createData(3)
         const columns = TableFactory.createWithNestedColumns()
-        render(<NestedDndWrapper data={data} columns={columns} />)
+        render(
+          <NestedDndWrapper
+            data={data}
+            columns={columns}
+          />,
+        )
 
         act(() => {
           capturedOnDragEnd?.(
@@ -1004,35 +1322,70 @@ describe('Table', () => {
       test('should calculate column sizes in fixed mode with populated size rect', () => {
         const data = TableFactory.createData(2)
         const columns = TableFactory.createColumns()
-        render(<DndWrapper data={data} columns={columns} isVirtualized={false} sizeMode="fixed" />)
+        render(
+          <DndWrapper
+            data={data}
+            columns={columns}
+            isVirtualized={false}
+            sizeMode="fixed"
+          />,
+        )
         expect(screen.getByTestId('table')).toBeInTheDocument()
       })
 
       test('should calculate column sizes in full mode with populated size rect', () => {
         const data = TableFactory.createData(2)
         const columns = TableFactory.createColumns()
-        render(<DndWrapper data={data} columns={columns} isVirtualized={false} sizeMode="full" />)
+        render(
+          <DndWrapper
+            data={data}
+            columns={columns}
+            isVirtualized={false}
+            sizeMode="full"
+          />,
+        )
         expect(screen.getByTestId('table')).toBeInTheDocument()
       })
 
       test('should calculate column sizes with pixel width in meta', () => {
         const data = TableFactory.createData(2)
         const columns = TableFactory.createColumns(false, { width: '100px' })
-        render(<DndWrapper data={data} columns={columns} isVirtualized={false} sizeMode="full" />)
+        render(
+          <DndWrapper
+            data={data}
+            columns={columns}
+            isVirtualized={false}
+            sizeMode="full"
+          />,
+        )
         expect(screen.getByTestId('table')).toBeInTheDocument()
       })
 
       test('should calculate column sizes with percentage width in meta', () => {
         const data = TableFactory.createData(2)
         const columns = TableFactory.createColumns(false, { width: '50%' })
-        render(<DndWrapper data={data} columns={columns} isVirtualized={false} sizeMode="full" />)
+        render(
+          <DndWrapper
+            data={data}
+            columns={columns}
+            isVirtualized={false}
+            sizeMode="full"
+          />,
+        )
         expect(screen.getByTestId('table')).toBeInTheDocument()
       })
 
       test('should calculate column sizes with invalid width string in meta', () => {
         const data = TableFactory.createData(2)
         const columns = TableFactory.createColumns(false, { width: 'invalid' })
-        render(<DndWrapper data={data} columns={columns} isVirtualized={false} sizeMode="full" />)
+        render(
+          <DndWrapper
+            data={data}
+            columns={columns}
+            isVirtualized={false}
+            sizeMode="full"
+          />,
+        )
         expect(screen.getByTestId('table')).toBeInTheDocument()
       })
     })
@@ -1082,8 +1435,17 @@ describe('Table', () => {
         ...parent,
         subRows: [{ ...childData[i % childData.length]! }],
       }))
-      const columns = TableFactory.createColumns() as unknown as ColumnDef<PersonWithSubRows, ColumnTypes>[]
-      render(<NestedRowWrapper data={nestedData} columns={columns} isVirtualized={false} />)
+      const columns = TableFactory.createColumns() as unknown as ColumnDef<
+        PersonWithSubRows,
+        ColumnTypes
+      >[]
+      render(
+        <NestedRowWrapper
+          data={nestedData}
+          columns={columns}
+          isVirtualized={false}
+        />,
+      )
       expect(screen.getByTestId('table')).toBeInTheDocument()
       // Parent row 1 is visible
       expect(screen.getByTestId('table-row-1')).toBeInTheDocument()
@@ -1098,8 +1460,17 @@ describe('Table', () => {
         ...parent,
         subRows: [{ ...childData[i % childData.length]! }],
       }))
-      const columns = TableFactory.createColumns() as unknown as ColumnDef<PersonWithSubRows, ColumnTypes>[]
-      render(<NestedRowWrapper data={nestedData} columns={columns} isVirtualized={true} />)
+      const columns = TableFactory.createColumns() as unknown as ColumnDef<
+        PersonWithSubRows,
+        ColumnTypes
+      >[]
+      render(
+        <NestedRowWrapper
+          data={nestedData}
+          columns={columns}
+          isVirtualized={true}
+        />,
+      )
       expect(screen.getByTestId('table')).toBeInTheDocument()
       // Parent row 0 and its child are both within the virtual window
       expect(screen.getAllByTestId('table-row-0')).toHaveLength(2)
@@ -1112,7 +1483,14 @@ describe('Table', () => {
       const columns = TableFactory.createColumns()
       // Row at index 0 is sticky; since startIndex=0 and 0>=0, rangeExtractor lines 84-85 are reached
       const isRowSticky = (row: Row<Person>) => row.index === 0
-      render(<Wrapper data={data} columns={columns} isVirtualized={true} isRowSticky={isRowSticky} />)
+      render(
+        <Wrapper
+          data={data}
+          columns={columns}
+          isVirtualized={true}
+          isRowSticky={isRowSticky}
+        />,
+      )
       expect(screen.getByTestId('table')).toBeInTheDocument()
       // Sticky row 0 is rendered and receives the sticky style position
       const stickyRow = screen.getByTestId('table-row-0')
@@ -1126,7 +1504,12 @@ describe('Table', () => {
       const initialData = TableFactory.createData(3)
 
       const { rerender } = render(
-        <Wrapper data={initialData} columns={columns} isVirtualized={true} onChangeRenderedRows={mockOnChange} />,
+        <Wrapper
+          data={initialData}
+          columns={columns}
+          isVirtualized={true}
+          onChangeRenderedRows={mockOnChange}
+        />,
       )
 
       // Re-render with different data so the virtualizer updates the tbody DOM,
@@ -1149,7 +1532,13 @@ describe('Table', () => {
   })
 
   describe('Column ordering without an initial column order', () => {
-    const EmptyOrderWrapper = ({ data, columns }: { data: Person[]; columns: ColumnDef<Person, ColumnTypes>[] }) => {
+    const EmptyOrderWrapper = ({
+      data,
+      columns,
+    }: {
+      data: Person[]
+      columns: ColumnDef<Person, ColumnTypes>[]
+    }) => {
       const [columnOrder, setColumnOrder] = useState<ColumnOrderState>([])
       const table = useTable({
         features: tableFeatureSet,
@@ -1160,13 +1549,22 @@ describe('Table', () => {
       })
       return (
         <AppWrapper>
-          <Table<Person> table={table} isVirtualized={false} enableColumnOrdering />
+          <Table<Person>
+            table={table}
+            isVirtualized={false}
+            enableColumnOrdering
+          />
         </AppWrapper>
       )
     }
 
     test('keeps every column when the column order state starts empty', () => {
-      render(<EmptyOrderWrapper data={TableFactory.createData(1)} columns={TableFactory.createColumns()} />)
+      render(
+        <EmptyOrderWrapper
+          data={TableFactory.createData(1)}
+          columns={TableFactory.createColumns()}
+        />,
+      )
 
       act(() => {
         capturedOnDragEnd?.(
@@ -1179,7 +1577,7 @@ describe('Table', () => {
         )
       })
 
-      const headers = [...document.querySelectorAll('thead th')].map((th) =>
+      const headers = [...document.querySelectorAll('thead th')].map(th =>
         th.getAttribute('data-testid')?.replace('table-header-cell-', ''),
       )
       expect(headers).toEqual(['firstName', 'lastName', 'id', 'age', 'status', 'createdAt'])
@@ -1192,18 +1590,33 @@ describe('Table', () => {
       const second = vi.fn()
       const columns = TableFactory.createColumns()
       const { rerender } = render(
-        <Wrapper data={TableFactory.createData(3)} columns={columns} isVirtualized onChangeRenderedRows={first} />,
+        <Wrapper
+          data={TableFactory.createData(3)}
+          columns={columns}
+          isVirtualized
+          onChangeRenderedRows={first}
+        />,
       )
 
       await act(async () => {
         rerender(
-          <Wrapper data={TableFactory.createData(3)} columns={columns} isVirtualized onChangeRenderedRows={second} />,
+          <Wrapper
+            data={TableFactory.createData(3)}
+            columns={columns}
+            isVirtualized
+            onChangeRenderedRows={second}
+          />,
         )
       })
       first.mockClear()
       await act(async () => {
         rerender(
-          <Wrapper data={TableFactory.createData(5)} columns={columns} isVirtualized onChangeRenderedRows={second} />,
+          <Wrapper
+            data={TableFactory.createData(5)}
+            columns={columns}
+            isVirtualized
+            onChangeRenderedRows={second}
+          />,
         )
       })
 
@@ -1230,17 +1643,29 @@ describe('Table', () => {
 
     test('focuses the filter input when it is opened', async () => {
       const columns = TableFactory.createColumns(false, { showFilter: true })
-      render(<Wrapper data={TableFactory.createData(3)} columns={columns} />)
+      render(
+        <Wrapper
+          data={TableFactory.createData(3)}
+          columns={columns}
+        />,
+      )
 
       fireEvent.click(screen.getByTestId('table-header-cell-id-filter-button'))
 
-      await waitFor(() => expect(document.activeElement).toBe(screen.getByTestId('table-filter-input')))
+      await waitFor(() =>
+        expect(document.activeElement).toBe(screen.getByTestId('table-filter-input')),
+      )
     })
   })
 
   describe('Sort button accessibility', () => {
     test('keeps the unsorted sort button in the tab order', () => {
-      render(<Wrapper data={TableFactory.createData(1)} columns={TableFactory.createColumns()} />)
+      render(
+        <Wrapper
+          data={TableFactory.createData(1)}
+          columns={TableFactory.createColumns()}
+        />,
+      )
 
       const button = screen.getByTestId('table-header-cell-id-sort-button-false')
       expect(button).not.toHaveClass('hidden')
@@ -1250,14 +1675,21 @@ describe('Table', () => {
 
   describe('Group borders', () => {
     test('draws a left border where the column group changes', () => {
-      render(<Wrapper data={TableFactory.createData(1)} columns={TableFactory.createWithNestedColumns(true)} />)
+      render(
+        <Wrapper
+          data={TableFactory.createData(1)}
+          columns={TableFactory.createWithNestedColumns(true)}
+        />,
+      )
 
       expect(screen.getByTestId('table-row-cell-0-firstName')).not.toHaveClass('border-l')
       expect(screen.getByTestId('table-row-cell-0-age')).toHaveClass('border-l')
       expect(screen.getByTestId('table-row-cell-0-status')).not.toHaveClass('border-l')
       const headerRow = document.querySelectorAll('thead tr')[1]
       expect(headerRow.querySelector('[data-testid=table-header-cell-age]')).toHaveClass('border-l')
-      expect(headerRow.querySelector('[data-testid=table-header-cell-lastName]')).not.toHaveClass('border-l')
+      expect(headerRow.querySelector('[data-testid=table-header-cell-lastName]')).not.toHaveClass(
+        'border-l',
+      )
     })
   })
 
@@ -1275,7 +1707,12 @@ describe('Table', () => {
             }
           : column,
       )
-      render(<Wrapper data={TableFactory.createData(1)} columns={columns} />)
+      render(
+        <Wrapper
+          data={TableFactory.createData(1)}
+          columns={columns}
+        />,
+      )
       const scroller = screen.getByTestId('table-scroll-container')
       Object.defineProperty(scroller, 'scrollWidth', { configurable: true, value: 3000 })
       const scrollTo = (left: number) =>
