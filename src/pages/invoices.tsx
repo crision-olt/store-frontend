@@ -10,6 +10,7 @@ import { useInvoices } from '@/features/ordering/hooks'
 import { hasHttpStatus } from '@/features/restaurant/application/http-error'
 import { useOrderFormatting } from '@/hooks/use-order-formatting'
 import { buildLinkWithRedirect } from '@/lib/redirect'
+import { isNotEmptyArray } from '@/utils/is-not-empty-array'
 import { isNotNil } from '@/utils/is-not-nil'
 
 function InvoicesContent() {
@@ -42,7 +43,7 @@ function InvoicesContent() {
         </div>
       ) : !invoices.data ? (
         <p>{t`Loading invoices…`}</p>
-      ) : invoices.data.length === 0 ? (
+      ) : !isNotEmptyArray(invoices.data) ? (
         <p>{t`No invoices found.`}</p>
       ) : (
         <ul className="space-y-3">

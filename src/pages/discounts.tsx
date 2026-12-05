@@ -13,6 +13,7 @@ import type { Discount } from '@/features/discounts/domain/discount'
 import { useDiscounts, useSaveDiscount } from '@/features/discounts/hooks'
 import { localizedName } from '@/lib/localized-name'
 import { buildLinkWithRedirect } from '@/lib/redirect'
+import { isNotEmptyArray } from '@/utils/is-not-empty-array'
 
 const formatMoney = (locale: string) =>
   new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR' })
@@ -90,7 +91,7 @@ function DiscountsContent() {
               <CardTitle>{t`Saved discounts`}</CardTitle>
             </CardHeader>
             <CardContent>
-              {discounts.data.length === 0 ? (
+              {!isNotEmptyArray(discounts.data) ? (
                 <p className="text-muted-foreground text-sm">{t`No discounts yet.`}</p>
               ) : (
                 <ul

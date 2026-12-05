@@ -19,6 +19,7 @@ import {
   useRoles,
 } from '@/features/access/hooks'
 import { buildLinkWithRedirect } from '@/lib/redirect'
+import { isNotEmptyArray } from '@/utils/is-not-empty-array'
 
 function AccessContent() {
   const { t } = useLingui()
@@ -139,7 +140,7 @@ function AccessContent() {
                     onClick={() => permissions.refetch()}
                   >{t`Try again`}</Button>
                 )}
-                {permissions.isSuccess && permissions.data.length === 0 && (
+                {permissions.isSuccess && !isNotEmptyArray(permissions.data) && (
                   <p className="text-muted-foreground text-sm">{t`No permissions yet.`}</p>
                 )}
                 {permissions.data && (
@@ -176,7 +177,7 @@ function AccessContent() {
           <CardContent>
             {permissions.isPending ? (
               <p>{t`Loading permissions…`}</p>
-            ) : permissions.isError ? null : permissions.data.length === 0 ? (
+            ) : permissions.isError ? null : !isNotEmptyArray(permissions.data) ? (
               <p className="text-muted-foreground text-sm">{t`No permissions yet.`}</p>
             ) : (
               <PermissionList permissions={permissions.data} />
@@ -203,7 +204,7 @@ function AccessContent() {
                   onClick={() => roles.refetch()}
                 >{t`Try again`}</Button>
               </div>
-            ) : roles.data.length === 0 ? (
+            ) : !isNotEmptyArray(roles.data) ? (
               <p className="text-muted-foreground text-sm">{t`No roles yet.`}</p>
             ) : (
               <RoleList

@@ -5,6 +5,7 @@ import { OrderItemsTable, type OrderControls } from '@/components/ordering/order
 import type { OrderItem, TableSession } from '@/features/ordering/domain/ordering'
 import { useOrderFormatting } from '@/hooks/use-order-formatting'
 import { localizedName } from '@/lib/localized-name'
+import { isNotEmptyArray } from '@/utils/is-not-empty-array'
 import { isNotNil } from '@/utils/is-not-nil'
 
 export function OrderReceipt({
@@ -105,7 +106,7 @@ export function OrderReceipt({
             <dd>{format.money(session.balanceCents)}</dd>
           </div>
         </dl>
-        {session.payments.length > 0 && (
+        {isNotEmptyArray(session.payments) && (
           <section className="space-y-2">
             <h3 className="font-medium">{t`Payments`}</h3>
             <ul className="space-y-2 text-sm">

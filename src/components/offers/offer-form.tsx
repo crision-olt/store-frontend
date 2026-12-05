@@ -21,6 +21,7 @@ import {
 import type { Product } from '@/features/products/domain/product'
 import { localizedName } from '@/lib/localized-name'
 import { isNil } from '@/utils/is-nil'
+import { isNotEmptyArray } from '@/utils/is-not-empty-array'
 import { isNotNil } from '@/utils/is-not-nil'
 
 const formatMoney = (locale: string) =>
@@ -75,7 +76,7 @@ export function OfferForm({
     name.trim().length > 0 &&
     nameEs.trim().length > 0 &&
     selected.size > 0 &&
-    unavailable.length === 0 &&
+    !isNotEmptyArray(unavailable) &&
     validAmount &&
     validThreshold
   const money = formatMoney(i18n.locale)
@@ -206,12 +207,12 @@ export function OfferForm({
                     <span className="shrink-0 tabular-nums">{money.format(product.price)}</span>
                   </label>
                 ))}
-                {visible.length === 0 && (
+                {!isNotEmptyArray(visible) && (
                   <p className="text-muted-foreground p-3 text-sm">{t`No matching products.`}</p>
                 )}
               </div>
               <p className="text-muted-foreground mt-2 text-sm">{t`Selected products: ${selected.size} of 100`}</p>
-              {unavailable.length > 0 && (
+              {isNotEmptyArray(unavailable) && (
                 <div className="mt-2 flex flex-wrap items-center gap-2">
                   <p
                     role="alert"
@@ -250,12 +251,15 @@ export function OfferForm({
                 </p>
               </div>
             )}
-            {isNotNil(threshold) && validThreshold && validAmount && unavailable.length === 0 && (
-              <p className="bg-muted rounded-md px-3 py-2 text-sm">
-                {t`Qualifies with any ${threshold} different products from the selected list.`}
-              </p>
-            )}
-            {isNil(threshold) && selected.size > 0 && unavailable.length === 0 && (
+            {isNotNil(threshold) &&
+              validThreshold &&
+              validAmount &&
+              !isNotEmptyArray(unavailable) && (
+                <p className="bg-muted rounded-md px-3 py-2 text-sm">
+                  {t`Qualifies with any ${threshold} different products from the selected list.`}
+                </p>
+              )}
+            {isNil(threshold) && selected.size > 0 && !isNotEmptyArray(unavailable) && (
               <div className="bg-muted rounded-md px-3 py-2 text-sm tabular-nums">
                 <p>
                   {t`Products subtotal`}: {money.format(subtotalCents / 100)}

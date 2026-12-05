@@ -8,6 +8,7 @@ import {
 import type { Product, ProductInput } from '@/features/products/domain/product'
 import { resolveServiceUrl } from '@/lib/http'
 import { isImageUrl } from '@/lib/image-url'
+import { isNotEmptyArray } from '@/utils/is-not-empty-array'
 import { isNotNil } from '@/utils/is-not-nil'
 
 export type { Product, ProductInput } from '@/features/products/domain/product'
@@ -119,7 +120,7 @@ export function createProductsApi(serviceUrl: string) {
         const result = await listProducts({ ...query, page, pageSize: 100 }, signal)
         products.push(...result.data)
         if (products.length >= result.total) return products
-        if (result.data.length === 0)
+        if (!isNotEmptyArray(result.data))
           throw new Error('Product listing ended before all products were returned')
         page += 1
       }

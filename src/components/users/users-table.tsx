@@ -13,6 +13,7 @@ import { UserAvatar } from '@/components/users/user-avatar'
 import type { Role } from '@/features/access/domain/access'
 import type { User } from '@/features/users/domain/user'
 import { getUserName } from '@/features/users/domain/user-profile'
+import { isNotEmptyArray } from '@/utils/is-not-empty-array'
 
 const columnHelper = createColumnHelper<TableFeatureSet, User>()
 const emptyUsers: User[] = []
@@ -210,10 +211,10 @@ export function UsersTable({
         feedbackState={isLoading ? <TableLoading /> : undefined}
         endSlot={
           !isLoading &&
-          table.getRowModel().rows.length === 0 && (
+          !isNotEmptyArray(table.getRowModel().rows) && (
             <TableFeedbackState
               className="static h-24"
-              title={users.length ? t`No users found.` : t`No users yet.`}
+              title={isNotEmptyArray(users) ? t`No users found.` : t`No users yet.`}
             />
           )
         }

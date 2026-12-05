@@ -18,6 +18,7 @@ import { useZones } from '@/features/restaurant/hooks'
 import { useOrderingStaffSelection } from '@/hooks/use-ordering-staff'
 import { buildLinkWithRedirect } from '@/lib/redirect'
 import { isNil } from '@/utils/is-nil'
+import { isNotEmptyArray } from '@/utils/is-not-empty-array'
 import { isNotNil } from '@/utils/is-not-nil'
 
 import { OrderingMap } from './ordering-map'
@@ -85,7 +86,7 @@ export function OrderingContent({
         </div>
       ) : !staffQuery.data || !zonesQuery.data ? (
         <p>{t`Loading…`}</p>
-      ) : zonesQuery.data.length === 0 ? (
+      ) : !isNotEmptyArray(zonesQuery.data) ? (
         <p>{t`Create a zone and place its tables before taking orders.`}</p>
       ) : !zone ? (
         <div className="space-y-3">

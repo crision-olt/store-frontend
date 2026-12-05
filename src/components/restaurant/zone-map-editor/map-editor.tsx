@@ -16,6 +16,7 @@ import {
   getMapSize,
   overlaps,
 } from '@/features/restaurant/domain/zone-map'
+import { isNotEmptyArray } from '@/utils/is-not-empty-array'
 import { isNotNil } from '@/utils/is-not-nil'
 
 import { MapItemProperties } from './map-item-properties'
@@ -227,7 +228,7 @@ export function MapEditor({
             onSelect={setSelected}
             onChange={change}
           />
-          {items.length === 0 && (
+          {!isNotEmptyArray(items) && (
             <p className="mt-3 text-sm">{t`Your map is empty. Place a table or add a room feature to begin.`}</p>
           )}
           {preview && isNotNil(selectedTable) && (

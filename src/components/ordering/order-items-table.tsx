@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import type { OrderItem, TableSession } from '@/features/ordering/domain/ordering'
 import { useOrderFormatting } from '@/hooks/use-order-formatting'
 import { localizedName } from '@/lib/localized-name'
+import { isNotEmptyArray } from '@/utils/is-not-empty-array'
 
 export type OrderControls = {
   disabled: boolean
@@ -165,7 +166,7 @@ export function OrderItemsTable({
           </tr>
         </thead>
         <tbody>
-          {groups.length === 0 && (
+          {!isNotEmptyArray(groups) && (
             <tr>
               <td
                 colSpan={4}

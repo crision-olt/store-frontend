@@ -20,6 +20,7 @@ import { hasHttpStatus } from '@/features/restaurant/application/http-error'
 import type { RestaurantTable, Zone, ZoneInput } from '@/features/restaurant/domain/restaurant'
 import { useSaveZone, useTables, useZones } from '@/features/restaurant/hooks'
 import { buildLinkWithRedirect } from '@/lib/redirect'
+import { isNotEmptyArray } from '@/utils/is-not-empty-array'
 import { isNotNil } from '@/utils/is-not-nil'
 
 function ZoneTableLabel({
@@ -162,7 +163,7 @@ function ZoneForm({
             <Select
               multiple
               value={selectedTables.map(({ number }) => String(number))}
-              disabled={busy || eligible.length === 0}
+              disabled={busy || !isNotEmptyArray(eligible)}
               onValueChange={values => setSelected(new Set(values.map(Number)))}
             >
               <SelectTrigger
@@ -172,7 +173,7 @@ function ZoneForm({
                 className="w-full sm:max-w-sm"
               >
                 <SelectValue>
-                  {eligible.length === 0 ? t`No eligible tables available.` : t`Select tables`}
+                  {!isNotEmptyArray(eligible) ? t`No eligible tables available.` : t`Select tables`}
                 </SelectValue>
               </SelectTrigger>
               <SelectContent alignItemWithTrigger={false}>
@@ -186,7 +187,7 @@ function ZoneForm({
                 ))}
               </SelectContent>
             </Select>
-            {selectedTables.length > 0 && (
+            {isNotEmptyArray(selectedTables) && (
               <ul
                 role="list"
                 className="flex flex-wrap gap-2 text-sm"
@@ -303,7 +304,7 @@ function ZonesContent() {
               onCancel={() => openEditor()}
             />
           )}
-          {zones.data.length === 0 && <p>{t`No zones configured yet.`}</p>}
+          {!isNotEmptyArray(zones.data) && <p>{t`No zones configured yet.`}</p>}
           {zones.data.map(zone => (
             <Card key={zone.id}>
               <CardHeader className="flex flex-row items-start justify-between gap-3">
@@ -326,7 +327,7 @@ function ZonesContent() {
                 >{t`Edit`}</Button>
               </CardHeader>
               <CardContent className="text-sm">
-                {zone.tableNumbers.length === 0 ? (
+                {!isNotEmptyArray(zone.tableNumbers) ? (
                   t`No tables assigned.`
                 ) : (
                   <ul className="flex flex-wrap gap-2">

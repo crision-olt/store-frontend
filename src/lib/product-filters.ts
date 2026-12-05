@@ -2,6 +2,7 @@ import type { ColumnFiltersState } from '@tanstack/react-table'
 
 import type { ProductsQuery } from '@/lib/products-api'
 import { isNil } from '@/utils/is-nil'
+import { isNotEmptyArray } from '@/utils/is-not-empty-array'
 import { isNotNil } from '@/utils/is-not-nil'
 
 export type ProductFilterValues = {
@@ -77,8 +78,8 @@ export function hasInvalidPriceRange(filters: ProductFilterValues): boolean {
 export function hasActiveFilters(filters: ProductFilterValues): boolean {
   return (
     filters.search !== '' ||
-    filters.category.length > 0 ||
-    filters.subcategory.length > 0 ||
+    isNotEmptyArray(filters.category) ||
+    isNotEmptyArray(filters.subcategory) ||
     filters.minPrice !== '' ||
     filters.maxPrice !== ''
   )
@@ -87,8 +88,8 @@ export function hasActiveFilters(filters: ProductFilterValues): boolean {
 export function toProductsQuery(filters: ProductFilterValues): ProductsQuery {
   return {
     search: filters.search.trim() || undefined,
-    category: filters.category.length > 0 ? filters.category : undefined,
-    subcategory: filters.subcategory.length > 0 ? filters.subcategory : undefined,
+    category: isNotEmptyArray(filters.category) ? filters.category : undefined,
+    subcategory: isNotEmptyArray(filters.subcategory) ? filters.subcategory : undefined,
     minPrice: parsePrice(filters.minPrice),
     maxPrice: parsePrice(filters.maxPrice),
   }

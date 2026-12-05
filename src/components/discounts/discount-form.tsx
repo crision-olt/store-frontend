@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/select'
 import type { Discount, DiscountInput, DiscountRole } from '@/features/discounts/domain/discount'
 import { isDiscountAmountValid } from '@/features/discounts/domain/discount-rules'
+import { isNotEmptyArray } from '@/utils/is-not-empty-array'
 import { isNotNil } from '@/utils/is-not-nil'
 
 export function DiscountForm({
@@ -45,7 +46,7 @@ export function DiscountForm({
     name.trim().length > 0 &&
     nameEs.trim().length > 0 &&
     validAmount &&
-    roleIds.length > 0 &&
+    isNotEmptyArray(roleIds) &&
     roleIds.every(id => roleSet.has(id))
 
   const toggleRole = (id: number) =>
@@ -139,7 +140,7 @@ export function DiscountForm({
             </div>
             <fieldset className="flex flex-col gap-2">
               <legend className="text-sm font-medium">{t`Roles allowed to use this discount`}</legend>
-              {roles.length === 0 ? (
+              {!isNotEmptyArray(roles) ? (
                 <p className="text-muted-foreground text-sm">
                   {t`No roles exist yet.`}{' '}
                   <Link
@@ -165,7 +166,7 @@ export function DiscountForm({
                   ))}
                 </div>
               )}
-              {roleIds.length === 0 && roles.length > 0 && (
+              {!isNotEmptyArray(roleIds) && isNotEmptyArray(roles) && (
                 <p className="text-muted-foreground text-sm">{t`Select at least one role.`}</p>
               )}
             </fieldset>

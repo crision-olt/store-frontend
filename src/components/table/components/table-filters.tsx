@@ -9,6 +9,7 @@ import type { DataTable } from '@/components/table/features'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { isNotEmptyArray } from '@/utils/is-not-empty-array'
 
 export type TableFilterField = {
   id: string
@@ -33,7 +34,7 @@ export function TableFilters<T extends RowData>({
 }: Props<T>) {
   const { t } = useLingui()
   const activeFilters = fields.filter(field => field.value !== '')
-  const [filtersVisible, setFiltersVisible] = useState(() => activeFilters.length > 0)
+  const [filtersVisible, setFiltersVisible] = useState(() => isNotEmptyArray(activeFilters))
   const filtersId = useId()
   const inputRef = useRef<HTMLInputElement | null>(null)
 
@@ -55,7 +56,9 @@ export function TableFilters<T extends RowData>({
         >
           <SlidersHorizontalIcon aria-hidden="true" />
           {t`Filters`}
-          {activeFilters.length > 0 && <Badge variant="secondary">{activeFilters.length}</Badge>}
+          {isNotEmptyArray(activeFilters) && (
+            <Badge variant="secondary">{activeFilters.length}</Badge>
+          )}
           {filtersVisible ? (
             <ChevronUpIcon aria-hidden="true" />
           ) : (
@@ -117,7 +120,7 @@ export function TableFilters<T extends RowData>({
           </Popover.Positioner>
         </Popover.Portal>
       </Popover.Root>
-      {activeFilters.length > 0 && (
+      {isNotEmptyArray(activeFilters) && (
         <>
           <div
             role="group"

@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { getAllergenErrorStatus } from '@/features/allergens/application/error-status'
 import { useAllergens } from '@/features/allergens/hooks'
 import { buildLinkWithRedirect } from '@/lib/redirect'
+import { isNotEmptyArray } from '@/utils/is-not-empty-array'
 
 function AllergensContent() {
   const { t, i18n } = useLingui()
@@ -46,7 +47,7 @@ function AllergensContent() {
             onClick={() => void allergens.refetch()}
           >{t`Try again`}</Button>
         </div>
-      ) : allergens.data.length > 0 ? (
+      ) : isNotEmptyArray(allergens.data) ? (
         <ol
           role="list"
           className="grid gap-2 sm:grid-cols-2"

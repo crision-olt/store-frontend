@@ -44,7 +44,7 @@ export const computeColumnLayout = <T extends RowData>(
     sizeMode === 'full' && width > 0
       ? flatColumns.find(
           column =>
-            column.columns.length === 0 &&
+            !isNotEmptyArray(column.columns) &&
             column.getIsVisible() &&
             column.columnDef.meta?.fillRemainingWidth,
         )
@@ -104,7 +104,7 @@ export const computeColumnLayout = <T extends RowData>(
   }
 
   const visibleLeaves = fillColumn
-    ? flatColumns.filter(column => column.columns.length === 0 && column.getIsVisible())
+    ? flatColumns.filter(column => !isNotEmptyArray(column.columns) && column.getIsVisible())
     : []
   const remainingWidth = fillColumn
     ? Math.max(0, width - visibleLeaves.reduce((acc, column) => acc + leafSize(column), 0))
@@ -116,7 +116,7 @@ export const computeColumnLayout = <T extends RowData>(
   for (const column of flatColumns) {
     sizes.set(
       column.id,
-      column.columns.length === 0
+      !isNotEmptyArray(column.columns)
         ? resolvedLeafSize(column)
         : column
             .getLeafColumns()
@@ -150,7 +150,7 @@ export const computeColumnLayout = <T extends RowData>(
 
   // A group column starts where its first leaf starts and ends where its last leaf ends
   for (const column of flatColumns) {
-    if (column.columns.length === 0) continue
+    if (!isNotEmptyArray(column.columns)) continue
     const leaves = column.getLeafColumns().filter(leaf => leaf.getIsVisible())
     if (!isNotEmptyArray(leaves)) continue
     starts.set(column.id, starts.get(leaves[0].id) ?? 0)
@@ -161,7 +161,7 @@ export const computeColumnLayout = <T extends RowData>(
   // In fixed mode the table is exactly as wide as its visible columns
   if (sizeMode === 'fixed' && width > 0) {
     const leaves = flatColumns.filter(
-      column => column.columns.length === 0 && column.getIsVisible(),
+      column => !isNotEmptyArray(column.columns) && column.getIsVisible(),
     )
     totalSize = `${leaves.reduce((acc, column) => acc + (sizes.get(column.id) ?? 0), 0)}px`
   }

@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { UserAvatar } from '@/components/users/user-avatar'
 import type { StaffMember } from '@/features/ordering/domain/ordering'
 import { getUserName } from '@/features/users/domain/user-profile'
+import { isNotEmptyArray } from '@/utils/is-not-empty-array'
 
 export function OrderingStaffPicker({
   staffMembers,
@@ -43,7 +44,7 @@ export function OrderingStaffPicker({
             </div>
           ) : !staffMembers ? (
             <p>{t`Loading…`}</p>
-          ) : staffMembers.length === 0 ? (
+          ) : !isNotEmptyArray(staffMembers) ? (
             <p role="alert">{t`No active staff members are available.`}</p>
           ) : (
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">

@@ -20,6 +20,7 @@ import type { Zone } from '@/features/restaurant/domain/restaurant'
 import { useTables, useZoneMap } from '@/features/restaurant/hooks'
 import { buildLinkWithRedirect } from '@/lib/redirect'
 import { isNil } from '@/utils/is-nil'
+import { isNotEmptyArray } from '@/utils/is-not-empty-array'
 import { isNotNil } from '@/utils/is-not-nil'
 
 import { OrderingMapStaffSelector } from './ordering-map-staff-selector'
@@ -191,7 +192,7 @@ export function OrderingMap({
       />
       <OrderingMapStatus
         receipt={receipt}
-        showEmptyZoneMessage={!!map.data && items.length === 0}
+        showEmptyZoneMessage={!!map.data && !isNotEmptyArray(items)}
       />
     </div>
   )

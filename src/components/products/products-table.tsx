@@ -70,7 +70,7 @@ export function ProductsTable({
   })
   const data = useMemo<ProductTableRow[]>(
     () =>
-      pending.length === 0
+      !isNotEmptyArray(pending)
         ? (products ?? emptyProducts)
         : [
             ...pending.flatMap(({ input, submittedAt, id }) =>
@@ -168,10 +168,10 @@ export function ProductsTable({
         table={table}
         className={cn(
           'h-auto rounded-lg border bg-card transition-opacity [&>div]:max-h-96',
-          isLoading && pending.length === 0 && 'h-40',
+          isLoading && !isNotEmptyArray(pending) && 'h-40',
           isFetching && !isLoading && 'opacity-60',
         )}
-        feedbackState={isLoading && pending.length === 0 ? <TableLoading /> : undefined}
+        feedbackState={isLoading && !isNotEmptyArray(pending) ? <TableLoading /> : undefined}
         endSlot={emptyState}
         rowClassName={row => (row.original.isPending ? 'bg-muted/40' : undefined)}
       />

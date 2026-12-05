@@ -19,6 +19,7 @@ and displaying permissions is not the same as enforcing authorization.
 
 - [Run the application](#local-development)
 - [Null and undefined checks](#null-and-undefined-checks)
+- [Non-empty array checks](#non-empty-array-checks)
 - [Architecture and dependency direction](#architecture-and-dependency-direction)
 - [Atomic design and component composition](#atomic-design-and-component-composition)
 - [Endpoint hooks, state, and cache keys](#endpoint-hooks-state-and-cache-keys)
@@ -52,6 +53,21 @@ they keep valid values such as `0`, `false`, and `''`.
 
 Use these helpers only when `null` and `undefined` should have the same meaning.
 Keep an explicit `undefined` check when `null` is a distinct, meaningful value.
+
+## Non-empty array checks
+
+Use [`isNotEmptyArray`](./src/utils/is-not-empty-array.ts) when code needs to
+know that an array contains at least one item. It narrows the value to
+`NonEmptyArray<T>`, so indexing the first item is type-safe inside the guard:
+
+```ts
+if (isNotEmptyArray(items)) {
+  useItem(items[0])
+}
+```
+
+Use `!isNotEmptyArray(items)` when the empty-array case is the condition. Keep
+`.length` checks when an exact count or threshold matters.
 
 ## Local development
 

@@ -17,6 +17,7 @@ import { useOrderFormatting } from '@/hooks/use-order-formatting'
 import { localizedName } from '@/lib/localized-name'
 import { buildLinkWithRedirect } from '@/lib/redirect'
 import { isNil } from '@/utils/is-nil'
+import { isNotEmptyArray } from '@/utils/is-not-empty-array'
 import { isNotNil } from '@/utils/is-not-nil'
 
 const catalogQuery = {}
@@ -242,7 +243,7 @@ export function TableOrderPanel({
                   ))}
                 </div>
               )}
-              {isNotNil(categoryId) && groups.length > 0 && (
+              {isNotNil(categoryId) && isNotEmptyArray(groups) && (
                 <div
                   className="grid grid-cols-2 gap-3"
                   role="group"
@@ -283,7 +284,7 @@ export function TableOrderPanel({
             </div>
           ) : !filtered ? (
             <p>{t`Loading products…`}</p>
-          ) : filtered.length === 0 ? (
+          ) : !isNotEmptyArray(filtered) ? (
             <p>{t`No products found.`}</p>
           ) : (
             <ul className="grid max-h-60 grid-cols-2 gap-3 overflow-auto">

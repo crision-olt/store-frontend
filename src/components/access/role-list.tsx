@@ -9,6 +9,7 @@ import { hasHttpStatus } from '@/features/access/application/http-error'
 import type { Permission, Role } from '@/features/access/domain/access'
 import { useDeleteRole, useUpdateRole } from '@/features/access/hooks'
 import { isNil } from '@/utils/is-nil'
+import { isNotEmptyArray } from '@/utils/is-not-empty-array'
 
 type Draft = { name: string; permissionIds: number[] }
 
@@ -65,7 +66,7 @@ function RoleRow({ role, permissions }: { role: Role; permissions: Permission[] 
             </div>
           </div>
           <div className="flex flex-wrap gap-1">
-            {role.permissions.length === 0 ? (
+            {!isNotEmptyArray(role.permissions) ? (
               <span className="text-muted-foreground text-sm">{t`No permissions assigned.`}</span>
             ) : (
               role.permissions.map(permission => (

@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import type { MapItem, RestaurantTable } from '@/features/restaurant/domain/restaurant'
 import type { MapSize } from '@/features/restaurant/domain/zone-map'
 import { MAX_MAP_SIZE, MIN_MAP_SIZE } from '@/features/restaurant/domain/zone-map'
+import { isNotEmptyArray } from '@/utils/is-not-empty-array'
 
 import { DimensionInput } from './dimension-input'
 
@@ -58,10 +59,10 @@ export function MapTools({
       <section className="space-y-2">
         <h2 className="font-semibold">{t`Unplaced tables`}</h2>
         <p className="text-muted-foreground text-sm">{t`Only tables assigned to this zone are available.`}</p>
-        {eligible.length === 0 && (
+        {!isNotEmptyArray(eligible) && (
           <p className="text-sm">{t`Assign tables on the Zones page first.`}</p>
         )}
-        {eligible.length > 0 && unplaced.length === 0 && (
+        {isNotEmptyArray(eligible) && !isNotEmptyArray(unplaced) && (
           <p className="text-sm">{t`All tables placed.`}</p>
         )}
         <div className="flex flex-wrap gap-2">

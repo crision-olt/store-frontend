@@ -13,6 +13,7 @@ import { useOfferProductCatalog, useOffers, useSaveOffer } from '@/features/offe
 import { getProductErrorStatus } from '@/features/products/application/error-status'
 import { localizedName } from '@/lib/localized-name'
 import { buildLinkWithRedirect } from '@/lib/redirect'
+import { isNotEmptyArray } from '@/utils/is-not-empty-array'
 import { isNotNil } from '@/utils/is-not-nil'
 
 const formatMoney = (locale: string) =>
@@ -85,7 +86,7 @@ function OffersContent() {
               <CardTitle>{t`Saved offers`}</CardTitle>
             </CardHeader>
             <CardContent>
-              {offers.data.length === 0 ? (
+              {!isNotEmptyArray(offers.data) ? (
                 <p className="text-muted-foreground text-sm">{t`No offers yet.`}</p>
               ) : (
                 <ul

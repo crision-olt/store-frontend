@@ -19,6 +19,7 @@ import type { Category, Subcategory } from '@/features/products/domain/catalog-t
 import type { Product, ProductInput } from '@/features/products/domain/product'
 import { localizedName } from '@/lib/localized-name'
 import { isNil } from '@/utils/is-nil'
+import { isNotEmptyArray } from '@/utils/is-not-empty-array'
 
 export function ProductForm({
   categories,
@@ -238,7 +239,7 @@ export function ProductForm({
             ))}
           </div>
         </fieldset>
-        {categories.length === 0 && (
+        {!isNotEmptyArray(categories) && (
           <p
             role="alert"
             className="text-muted-foreground text-sm"

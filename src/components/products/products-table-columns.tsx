@@ -19,6 +19,7 @@ import type { Category, Subcategory } from '@/features/products/domain/catalog-t
 import type { Product } from '@/features/products/domain/product'
 import { localizedName } from '@/lib/localized-name'
 import { isNil } from '@/utils/is-nil'
+import { isNotEmptyArray } from '@/utils/is-not-empty-array'
 
 export type ProductTableRow = Product & { isPending?: boolean }
 
@@ -127,7 +128,7 @@ export function useProductColumns({
                   multiple
                   value={selected}
                   onValueChange={values => {
-                    header.column.setFilterValue(values.length > 0 ? values : undefined)
+                    header.column.setFilterValue(isNotEmptyArray(values) ? values : undefined)
                     onCategoryChange()
                   }}
                 >
@@ -136,7 +137,7 @@ export function useProductColumns({
                     aria-label={i18n._(msg`Filter by category`)}
                   >
                     <SelectValue>
-                      {chosen.length === 0 ? (
+                      {!isNotEmptyArray(chosen) ? (
                         <span className="text-muted-foreground">{i18n._(msg`All`)}</span>
                       ) : (
                         <span className="flex flex-wrap gap-1">
@@ -187,19 +188,18 @@ export function useProductColumns({
               const selectedCategories = getTextFilterValues(
                 header.column.table.getColumn('category')?.getFilterValue(),
               )
-              const availableSubcategories =
-                selectedCategories.length === 0
-                  ? subcategories
-                  : subcategories.filter(subcategory =>
-                      selectedCategories.includes(String(subcategory.categoryId)),
-                    )
+              const availableSubcategories = !isNotEmptyArray(selectedCategories)
+                ? subcategories
+                : subcategories.filter(subcategory =>
+                    selectedCategories.includes(String(subcategory.categoryId)),
+                  )
               const chosen = availableSubcategories.filter(subcategory =>
                 selected.includes(String(subcategory.id)),
               )
               const subcategoryLabel = (subcategory: Subcategory) => {
                 const category = categories.find(item => item.id === subcategory.categoryId)
                 const name = localizedName(subcategory.name, subcategory.nameEs, i18n.locale)
-                return selectedCategories.length === 0 && category
+                return !isNotEmptyArray(selectedCategories) && category
                   ? `${name} (${localizedName(category.name, category.nameEs, i18n.locale)})`
                   : name
               }
@@ -209,7 +209,7 @@ export function useProductColumns({
                   multiple
                   value={selected}
                   onValueChange={values =>
-                    header.column.setFilterValue(values.length > 0 ? values : undefined)
+                    header.column.setFilterValue(isNotEmptyArray(values) ? values : undefined)
                   }
                 >
                   <SelectTrigger
@@ -217,7 +217,7 @@ export function useProductColumns({
                     aria-label={i18n._(msg`Filter by subcategory`)}
                   >
                     <SelectValue>
-                      {chosen.length === 0 ? (
+                      {!isNotEmptyArray(chosen) ? (
                         <span className="text-muted-foreground">{i18n._(msg`All`)}</span>
                       ) : (
                         <span className="flex flex-wrap gap-1">

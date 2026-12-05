@@ -19,6 +19,7 @@ import { hasHttpStatus } from '@/features/restaurant/application/http-error'
 import type { RestaurantTable, TableInput } from '@/features/restaurant/domain/restaurant'
 import { useResizeTables, useSaveTable, useTables } from '@/features/restaurant/hooks'
 import { buildLinkWithRedirect } from '@/lib/redirect'
+import { isNotEmptyArray } from '@/utils/is-not-empty-array'
 
 function TableForm({
   table,
@@ -221,7 +222,7 @@ function TablesContent() {
               <CardTitle>{t`Table settings`}</CardTitle>
             </CardHeader>
             <CardContent>
-              {tables.data.length === 0 && <p>{t`No tables configured yet.`}</p>}
+              {!isNotEmptyArray(tables.data) && <p>{t`No tables configured yet.`}</p>}
               {save.isError && (
                 <p
                   role="alert"

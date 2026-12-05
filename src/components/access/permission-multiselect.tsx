@@ -9,6 +9,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import type { Permission } from '@/features/access/domain/access'
+import { isNotEmptyArray } from '@/utils/is-not-empty-array'
 
 type Props = {
   permissions: Permission[]
@@ -31,7 +32,7 @@ export function PermissionMultiSelect({ permissions, selected, onChange }: Props
         className="w-full data-[size=default]:h-auto data-[size=default]:min-h-8"
       >
         <SelectValue>
-          {chosen.length === 0 ? (
+          {!isNotEmptyArray(chosen) ? (
             <span className="text-muted-foreground">{t`Select permissions`}</span>
           ) : (
             <span className="flex flex-wrap gap-1">
