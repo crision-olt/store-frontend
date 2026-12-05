@@ -135,6 +135,7 @@ test('uses category images as decorative backgrounds and keeps ordering usable i
   expect(sodas).toHaveAccessibleDescription('Image unavailable')
   await user.click(sodas)
   expect(sodas).toHaveAttribute('aria-pressed', 'true')
+  expect(sodas.querySelector('.border-white')).toHaveClass('inset-1', 'border-2')
   expect(screen.getByRole('button', { name: 'Add Fanta' })).toBeVisible()
 })
 
