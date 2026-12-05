@@ -1,9 +1,10 @@
 import type { OfferKind } from '@/features/offers/domain/offer'
+import { isNotBlankString } from '@/utils/is-not-blank-string'
 
 export function isOfferAmountValid(kind: OfferKind, rawAmount: string) {
   const amount = Number(rawAmount)
   return (
-    rawAmount.trim() !== '' &&
+    isNotBlankString(rawAmount) &&
     Number.isFinite(amount) &&
     Math.round(amount * 100) / 100 === amount &&
     (kind === 'menu' ? amount >= 0 && amount <= 99999999.99 : amount > 0 && amount <= 100)

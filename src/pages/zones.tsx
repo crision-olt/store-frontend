@@ -20,6 +20,7 @@ import { hasHttpStatus } from '@/features/restaurant/application/http-error'
 import type { RestaurantTable, Zone, ZoneInput } from '@/features/restaurant/domain/restaurant'
 import { useSaveZone, useTables, useZones } from '@/features/restaurant/hooks'
 import { buildLinkWithRedirect } from '@/lib/redirect'
+import { isNotBlankString } from '@/utils/is-not-blank-string'
 import { isNotEmptyArray } from '@/utils/is-not-empty-array'
 import { isNotNil } from '@/utils/is-not-nil'
 
@@ -88,7 +89,7 @@ function ZoneForm({
           className="flex flex-col gap-4"
           onSubmit={event => {
             event.preventDefault()
-            if (!busy && name.trim()) {
+            if (!busy && isNotBlankString(name)) {
               onSave({
                 name: name.trim(),
                 hasOutside,
@@ -206,7 +207,7 @@ function ZoneForm({
           <div className="flex gap-2">
             <Button
               type="submit"
-              disabled={busy || !name.trim()}
+              disabled={busy || !isNotBlankString(name)}
             >{t`Save zone`}</Button>
             <Button
               type="button"

@@ -19,6 +19,7 @@ import {
   useRoles,
 } from '@/features/access/hooks'
 import { buildLinkWithRedirect } from '@/lib/redirect'
+import { isNotBlankString } from '@/utils/is-not-blank-string'
 import { isNotEmptyArray } from '@/utils/is-not-empty-array'
 
 function AccessContent() {
@@ -99,7 +100,7 @@ function AccessContent() {
               )}
               <Button
                 type="submit"
-                disabled={!permissionName.trim() || permissionMutation.isPending}
+                disabled={!isNotBlankString(permissionName) || permissionMutation.isPending}
               >{t`Create permission`}</Button>
             </form>
           </CardContent>
@@ -163,7 +164,9 @@ function AccessContent() {
               )}
               <Button
                 type="submit"
-                disabled={!roleName.trim() || roleMutation.isPending || !permissions.isSuccess}
+                disabled={
+                  !isNotBlankString(roleName) || roleMutation.isPending || !permissions.isSuccess
+                }
               >{t`Create role`}</Button>
             </form>
           </CardContent>

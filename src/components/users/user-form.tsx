@@ -16,6 +16,7 @@ import { hasHttpStatus } from '@/features/users/application/http-error'
 import type { UserInput } from '@/features/users/domain/user'
 import { userColors, type UserProfile } from '@/features/users/domain/user-profile'
 import { isNil } from '@/utils/is-nil'
+import { isNotBlankString } from '@/utils/is-not-blank-string'
 
 type Props = {
   idPrefix: string
@@ -63,7 +64,7 @@ export function UserForm({
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
-    if (isNil(roleId) || !firstName.trim()) return
+    if (isNil(roleId) || !isNotBlankString(firstName)) return
     onSubmit({
       email: email.trim(),
       roleId,
@@ -206,7 +207,9 @@ export function UserForm({
       <div className="flex gap-2">
         <Button
           type="submit"
-          disabled={pending || isNil(roleId) || !email.trim() || !firstName.trim()}
+          disabled={
+            pending || isNil(roleId) || !isNotBlankString(email) || !isNotBlankString(firstName)
+          }
         >
           {submitLabel}
         </Button>

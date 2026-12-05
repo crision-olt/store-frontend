@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { getProductErrorStatus } from '@/features/products/application/error-status'
+import { isNotBlankString } from '@/utils/is-not-blank-string'
 
 type CategoryCreateFormProps = {
   name: string
@@ -81,7 +82,7 @@ export function CategoryCreateForm({
           )}
           <Button
             type="submit"
-            disabled={!name.trim() || !nameEs.trim() || isPending}
+            disabled={!isNotBlankString(name) || !isNotBlankString(nameEs) || isPending}
           >{t`Create category`}</Button>
         </form>
       </CardContent>

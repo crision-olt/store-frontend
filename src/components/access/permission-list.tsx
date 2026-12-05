@@ -7,6 +7,7 @@ import { hasHttpStatus } from '@/features/access/application/http-error'
 import type { Permission } from '@/features/access/domain/access'
 import { useDeletePermission, useUpdatePermission } from '@/features/access/hooks'
 import { isNil } from '@/utils/is-nil'
+import { isNotBlankString } from '@/utils/is-not-blank-string'
 
 function PermissionRow({ permission }: { permission: Permission }) {
   const { t } = useLingui()
@@ -72,7 +73,7 @@ function PermissionRow({ permission }: { permission: Permission }) {
           <Button
             type="submit"
             size="sm"
-            disabled={!name.trim() || update.isPending}
+            disabled={!isNotBlankString(name) || update.isPending}
           >{t`Save`}</Button>
           <Button
             type="button"

@@ -20,6 +20,7 @@ and displaying permissions is not the same as enforcing authorization.
 - [Run the application](#local-development)
 - [Null and undefined checks](#null-and-undefined-checks)
 - [Non-empty array checks](#non-empty-array-checks)
+- [Non-blank string checks](#non-blank-string-checks)
 - [Architecture and dependency direction](#architecture-and-dependency-direction)
 - [Atomic design and component composition](#atomic-design-and-component-composition)
 - [Endpoint hooks, state, and cache keys](#endpoint-hooks-state-and-cache-keys)
@@ -68,6 +69,13 @@ if (isNotEmptyArray(items)) {
 
 Use `!isNotEmptyArray(items)` when the empty-array case is the condition. Keep
 `.length` checks when an exact count or threshold matters.
+
+## Non-blank string checks
+
+Use [`isNotBlankString`](./src/utils/is-not-blank-string.ts) when whitespace-only
+input should count as blank. The helper trims only to test for content; it
+doesn't return or modify the normalized string, so call `.trim()` separately
+when the stored value should also be normalized.
 
 ## Local development
 

@@ -21,6 +21,7 @@ import {
 import type { Product } from '@/features/products/domain/product'
 import { localizedName } from '@/lib/localized-name'
 import { isNil } from '@/utils/is-nil'
+import { isNotBlankString } from '@/utils/is-not-blank-string'
 import { isNotEmptyArray } from '@/utils/is-not-empty-array'
 import { isNotNil } from '@/utils/is-not-nil'
 
@@ -73,8 +74,8 @@ export function OfferForm({
   const threshold = !fixed && minimum !== '' ? Number(minimum) : undefined
   const validThreshold = isNil(threshold) || isOfferMinimumValid(minimum, selected.size)
   const valid =
-    name.trim().length > 0 &&
-    nameEs.trim().length > 0 &&
+    isNotBlankString(name) &&
+    isNotBlankString(nameEs) &&
     selected.size > 0 &&
     !isNotEmptyArray(unavailable) &&
     validAmount &&

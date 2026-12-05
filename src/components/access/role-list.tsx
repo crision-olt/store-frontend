@@ -9,6 +9,7 @@ import { hasHttpStatus } from '@/features/access/application/http-error'
 import type { Permission, Role } from '@/features/access/domain/access'
 import { useDeleteRole, useUpdateRole } from '@/features/access/hooks'
 import { isNil } from '@/utils/is-nil'
+import { isNotBlankString } from '@/utils/is-not-blank-string'
 import { isNotEmptyArray } from '@/utils/is-not-empty-array'
 
 type Draft = { name: string; permissionIds: number[] }
@@ -104,7 +105,7 @@ function RoleRow({ role, permissions }: { role: Role; permissions: Permission[] 
             <Button
               type="submit"
               size="sm"
-              disabled={!draft.name.trim() || update.isPending}
+              disabled={!isNotBlankString(draft.name) || update.isPending}
             >{t`Save`}</Button>
             <Button
               type="button"

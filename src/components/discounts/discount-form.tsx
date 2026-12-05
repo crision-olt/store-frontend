@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/select'
 import type { Discount, DiscountInput, DiscountRole } from '@/features/discounts/domain/discount'
 import { isDiscountAmountValid } from '@/features/discounts/domain/discount-rules'
+import { isNotBlankString } from '@/utils/is-not-blank-string'
 import { isNotEmptyArray } from '@/utils/is-not-empty-array'
 import { isNotNil } from '@/utils/is-not-nil'
 
@@ -43,8 +44,8 @@ export function DiscountForm({
   const validAmount = isDiscountAmountValid(kind, amount)
   const roleSet = new Set(roles.map(role => role.id))
   const valid =
-    name.trim().length > 0 &&
-    nameEs.trim().length > 0 &&
+    isNotBlankString(name) &&
+    isNotBlankString(nameEs) &&
     validAmount &&
     isNotEmptyArray(roleIds) &&
     roleIds.every(id => roleSet.has(id))

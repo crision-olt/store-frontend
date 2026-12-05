@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label'
 import { getProductErrorStatus } from '@/features/products/application/error-status'
 import type { Category, Subcategory } from '@/features/products/domain/catalog-types'
 import { localizedName } from '@/lib/localized-name'
+import { isNotBlankString } from '@/utils/is-not-blank-string'
 
 type CategoryListProps = {
   categories?: Category[]
@@ -145,8 +146,8 @@ export function CategoryList({
                       <Button
                         type="submit"
                         disabled={
-                          !editingCategoryName.trim() ||
-                          !editingCategoryNameEs.trim() ||
+                          !isNotBlankString(editingCategoryName) ||
+                          !isNotBlankString(editingCategoryNameEs) ||
                           isCategoryUpdatePending
                         }
                       >{t`Save`}</Button>
@@ -217,8 +218,8 @@ export function CategoryList({
                               <Button
                                 type="submit"
                                 disabled={
-                                  !editingSubcategoryName.trim() ||
-                                  !editingSubcategoryNameEs.trim() ||
+                                  !isNotBlankString(editingSubcategoryName) ||
+                                  !isNotBlankString(editingSubcategoryNameEs) ||
                                   isSubcategoryUpdatePending
                                 }
                               >{t`Save`}</Button>

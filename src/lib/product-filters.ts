@@ -2,6 +2,7 @@ import type { ColumnFiltersState } from '@tanstack/react-table'
 
 import type { ProductsQuery } from '@/lib/products-api'
 import { isNil } from '@/utils/is-nil'
+import { isNotBlankString } from '@/utils/is-not-blank-string'
 import { isNotEmptyArray } from '@/utils/is-not-empty-array'
 import { isNotNil } from '@/utils/is-not-nil'
 
@@ -62,7 +63,7 @@ function parsePrice(raw: string): number | undefined {
 }
 
 export function hasInvalidPrice(raw: string): boolean {
-  return raw.trim() !== '' && isNil(parsePrice(raw))
+  return isNotBlankString(raw) && isNil(parsePrice(raw))
 }
 
 export function hasInvalidPriceRange(filters: ProductFilterValues): boolean {

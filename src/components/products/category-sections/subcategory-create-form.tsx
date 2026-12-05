@@ -16,6 +16,7 @@ import {
 import { getProductErrorStatus } from '@/features/products/application/error-status'
 import type { Category } from '@/features/products/domain/catalog-types'
 import { localizedName } from '@/lib/localized-name'
+import { isNotBlankString } from '@/utils/is-not-blank-string'
 
 type SubcategoryCreateFormProps = {
   categories?: Category[]
@@ -123,7 +124,9 @@ export function SubcategoryCreateForm({
           )}
           <Button
             type="submit"
-            disabled={!name.trim() || !nameEs.trim() || !categoryId || isPending}
+            disabled={
+              !isNotBlankString(name) || !isNotBlankString(nameEs) || !categoryId || isPending
+            }
           >{t`Create subcategory`}</Button>
         </form>
       </CardContent>
