@@ -19,6 +19,7 @@ and displaying permissions is not the same as enforcing authorization.
 
 - [Run the application](#local-development)
 - [Architecture and dependency direction](#architecture-and-dependency-direction)
+- [Atomic design and component composition](#atomic-design-and-component-composition)
 - [Endpoint hooks, state, and cache keys](#endpoint-hooks-state-and-cache-keys)
 - [Products and the shared table](#products-and-the-shared-table)
 - [Authentication and session isolation](#authentication-and-session-isolation)
@@ -167,7 +168,7 @@ routing, and platform code remain outside those features.
 | Layer | Location | Owns | Does not own |
 | --- | --- | --- | --- |
 | Presentation | [pages](./src/pages), [components](./src/components) | Rendering, form interaction, dialogs, navigation, and user-facing messages. | HTTP requests and duplicated cache keys. |
-| Server-state hooks | `src/features/<feature>/hooks.ts` | Query/mutation setup, cache identity, invalidation, and cache updates. | Domain rules and JSX. |
+| Server-state hooks | `src/features/<feature>/hooks.ts` and, for some features, `hooks/` | Query/mutation setup, cache identity, invalidation, and cache updates. | Domain rules and JSX. |
 | Application | `src/features/<feature>/application` | Feature operations, input normalization, and orchestration through repository contracts. | React state and concrete HTTP clients. |
 | Domain | `src/features/<feature>/domain` | Feature types, repository interfaces, pricing, and validation rules independent of React. | TanStack Query, browser APIs, and network requests. |
 | Infrastructure | `src/features/<feature>/infrastructure`, `src/lib/*-api.ts` | Repository implementations, HTTP, response validation, and transport errors. | Dialog state and translated UI messages. |
@@ -221,6 +222,63 @@ result and offer a retry.
 HTTP status handling remains contextual: a duplicate product SKU and an invalid
 login need different messages even though both originate at the network boundary.
 Infrastructure reports the failure; the feature/UI decides how to present it.
+
+## Atomic design and component composition
+
+The UI uses atomic design as a **composition guide**, not a strict directory
+hierarchy. Shared building blocks live in `components/ui`; application components
+are grouped by feature and composed into pages. The labels below describe their
+role, not a requirement to create `atoms`, `molecules`, or `organisms` folders.
+
+| Level | Responsibility | Example |
+| --- | --- | --- |
+| Primitives (atoms) | Provide reusable controls and styling without feature-specific decisions. | [Button](./src/components/ui/button.tsx), [Badge](./src/components/ui/badge.tsx), and [Select](./src/components/ui/select.tsx). |
+| Composed controls (molecules) | Combine primitives for a focused interaction. | [PermissionMultiSelect](./src/components/access/permission-multiselect.tsx) combines Select and Badge, receives permissions and selected IDs, and reports changes through a callback. |
+| Feature sections (organisms) | Assemble controls into a cohesive domain interaction. | [ProductForm](./src/components/products/product-form.tsx) handles product fields; [OrderingContent](./src/components/ordering/ordering-page/ordering-content.tsx) coordinates ordering controls and the map. |
+| Layouts and pages | Supply the shared shell and compose the screen with its page-level behavior. | [StoreLayout](./src/components/store-layout.tsx) provides the shell; [OrderingPage](./src/pages/ordering.tsx) composes it with authentication, fullscreen handling, and ordering content. |
+
+These are useful descriptions rather than mutually exclusive rules: a feature
+section may also coordinate data or local state. Shared UI files can expose
+related compound parts together, as [Select](./src/components/ui/select.tsx) does.
+
+### Where to put a component
+
+- Put generic controls in [components/ui](./src/components/ui); put domain-specific
+  controls and sections in their feature folder under [components](./src/components).
+- Keep a page responsible for screen composition and state that belongs at the
+  screen boundary. Extract a form, section, or interaction when it has a clear
+  responsibility. For example, the
+  [product dialog](./src/components/products/create-product-dialog.tsx) owns dialog
+  and request coordination, while the
+  [product form](./src/components/products/product-form.tsx) owns its fields.
+- Keep state near its consumers and lift it when multiple children need the same
+  value. Extracting a component does not by itself prevent rerenders; avoid adding
+  memoization or passing state through extra layers without a demonstrated need.
+- Keep small, tightly coupled helpers together when separate files would only
+  add indirection. Component names and feature boundaries matter more than a
+  rigid one-component-per-file rule.
+
+### Where to put a hook
+
+- Feature server-state hooks belong in `src/features/<feature>` and own query or
+  mutation configuration and cache synchronization. For example,
+  [useCategories](./src/features/products/hooks/use-categories.ts) uses the
+  catalog operation and shared query key.
+- Products and ordering place individual hooks in `hooks/` and re-export their
+  public hooks from [products/hooks.ts](./src/features/products/hooks.ts) and
+  [ordering/hooks.ts](./src/features/ordering/hooks.ts). Consumers can keep using
+  those entry points. Other features, such as
+  [access](./src/features/access/hooks.ts), currently group related hooks in one
+  file; not every feature has been split.
+- Keep behavior specific to one component near that component: the map canvas
+  uses [useMapCamera](./src/components/restaurant/zone-map-canvas/use-map-camera.ts)
+  for its camera and pointer interaction. Shared application hooks live in
+  [src/hooks](./src/hooks), such as
+  [useOrderingStaffSelection](./src/hooks/use-ordering-staff.ts).
+- Extract a hook for a distinct, testable responsibility or shared behavior, not
+  merely to move lines. Reuse shared mutation and cache logic, such as
+  [useOrderMutation](./src/features/ordering/hooks/use-order-mutation.ts), instead
+  of copying it into each action.
 
 ## Endpoint hooks, state, and cache keys
 
