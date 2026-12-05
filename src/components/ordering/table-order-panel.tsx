@@ -95,19 +95,13 @@ export function TableOrderPanel({ number, staff, session, onClose, onClosed }: {
             {selectedCategory && <li className="flex min-w-0 items-center gap-1">
               <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
               {selectedSubcategory
-                ? <Button type="button" variant="ghost" className="min-h-11 px-2 text-start"
+                ? <Button type="button" variant="ghost" aria-current="page" className="min-h-11 px-2 text-start"
                     onClick={() => { catalogHeading.current?.focus(); setSubcategoryId(undefined) }}>
                     {localizedName(selectedCategory.name, selectedCategory.nameEs, i18n.locale)}
                   </Button>
                 : <span aria-current="page" className="px-2 font-medium">
                     {localizedName(selectedCategory.name, selectedCategory.nameEs, i18n.locale)}
                   </span>}
-            </li>}
-            {selectedSubcategory && <li className="flex min-w-0 items-center gap-1">
-              <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
-              <span aria-current="page" className="px-2 font-medium">
-                {localizedName(selectedSubcategory.name, selectedSubcategory.nameEs, i18n.locale)}
-              </span>
             </li>}
           </ol>
         </nav>

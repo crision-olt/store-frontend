@@ -461,7 +461,7 @@ test('shows direct category products immediately and subcategory products only i
   expect(screen.queryByRole('button', { name: 'Sodas' })).not.toBeInTheDocument()
 })
 
-test('shows the catalog path and navigates back to the category or categories', async () => {
+test('shows only the category in the path and navigates back to the category or categories', async () => {
   renderOrdering()
   const user = await selectStaff()
   await user.click(screen.getByRole('button', { name: /Table 1/ }))
@@ -472,7 +472,9 @@ test('shows the catalog path and navigates back to the category or categories', 
   const trail = screen.getByRole('navigation', { name: 'Product categories' })
   expect(within(trail).getByText('Drinks')).toHaveAttribute('aria-current', 'page')
   await user.click(screen.getByRole('button', { name: 'Sodas' }))
-  expect(within(trail).getByText('Sodas')).toHaveAttribute('aria-current', 'page')
+  expect(within(trail).queryByText('Sodas')).not.toBeInTheDocument()
+  expect(within(trail).getByRole('button', { name: 'Drinks' })).toHaveAttribute('aria-current', 'page')
+  expect(screen.getByRole('button', { name: 'Sodas' })).toHaveAttribute('aria-pressed', 'true')
   await user.click(within(trail).getByRole('button', { name: 'Drinks' }))
   expect(screen.getByRole('button', { name: 'Add Coca-Cola' })).toBeVisible()
 
