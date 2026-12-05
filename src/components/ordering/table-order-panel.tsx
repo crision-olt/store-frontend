@@ -29,7 +29,7 @@ export function TableOrderPanel({ number, staff, session, onClose, onClosed }: {
   const location = useLocation()
   const format = useOrderFormatting()
   const heading = useRef<HTMLHeadingElement>(null)
-  const catalogHeading = useRef<HTMLHeadingElement>(null)
+  const catalogHeading = useRef<HTMLDivElement>(null)
   const [search, setSearch] = useState('')
   const [categoryId, setCategoryId] = useState<number>()
   const [subcategoryId, setSubcategoryId] = useState<number>()
@@ -79,13 +79,9 @@ export function TableOrderPanel({ number, staff, session, onClose, onClosed }: {
       </Button>
     </header>
     <section className="min-w-0 space-y-3 @lg:col-start-1 @lg:row-start-2 @lg:min-h-0 @lg:overflow-y-auto">
-      <h3 ref={catalogHeading} tabIndex={-1} className="font-semibold">{t`Products`}</h3>
-      {categories.isError || subcategories.isError ? <div>
-        <p role="alert">{t`Could not load product categories.`}</p>
-        <Button variant="outline" onClick={() => { void categories.refetch(); void subcategories.refetch() }}>{t`Try again`}</Button>
-      </div> : !categories.data || !subcategories.data ? <p>{t`Loading categories…`}</p> : <>
-        {selectedCategory && <nav aria-label={t`Product categories`}>
-          <ol className="flex flex-wrap items-center gap-x-1 text-sm">
+      <div ref={catalogHeading} tabIndex={-1} className="flex h-11 min-w-0 items-center outline-none">
+        {selectedCategory ? <nav aria-label={t`Product categories`} className="min-w-0 overflow-x-auto">
+          <ol className="flex w-max items-center gap-x-1 text-sm">
             <li>
               <Button type="button" variant="ghost" className="min-h-11 gap-1 px-2"
                 onClick={() => { catalogHeading.current?.focus(); setCategoryId(undefined); setSubcategoryId(undefined); setSearch('') }}>
@@ -96,22 +92,27 @@ export function TableOrderPanel({ number, staff, session, onClose, onClosed }: {
             <li className="flex min-w-0 items-center gap-1">
               <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
               {selectedSubcategory
-                ? <Button type="button" variant="ghost" className="min-h-11 whitespace-normal px-2 text-start"
+                ? <Button type="button" variant="ghost" className="min-h-11 px-2 text-start"
                     onClick={() => { catalogHeading.current?.focus(); setSubcategoryId(undefined) }}>
                     {localizedName(selectedCategory.name, selectedCategory.nameEs, i18n.locale)}
                   </Button>
-                : <span aria-current="page" className="wrap-anywhere px-2 font-medium">
+                : <span aria-current="page" className="px-2 font-medium">
                     {localizedName(selectedCategory.name, selectedCategory.nameEs, i18n.locale)}
                   </span>}
             </li>
             {selectedSubcategory && <li className="flex min-w-0 items-center gap-1">
               <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
-              <span aria-current="page" className="wrap-anywhere px-2 font-medium">
+              <span aria-current="page" className="px-2 font-medium">
                 {localizedName(selectedSubcategory.name, selectedSubcategory.nameEs, i18n.locale)}
               </span>
             </li>}
           </ol>
-        </nav>}
+        </nav> : <h3 className="font-semibold">{t`Categories`}</h3>}
+      </div>
+      {categories.isError || subcategories.isError ? <div>
+        <p role="alert">{t`Could not load product categories.`}</p>
+        <Button variant="outline" onClick={() => { void categories.refetch(); void subcategories.refetch() }}>{t`Try again`}</Button>
+      </div> : !categories.data || !subcategories.data ? <p>{t`Loading categories…`}</p> : <>
         {categoryId === undefined && <div className="grid grid-cols-2 gap-3" role="group" aria-label={t`Categories`}>
           {categories.data.map((category) => <CatalogGroupButton key={category.id}
             label={localizedName(category.name, category.nameEs, i18n.locale)}
@@ -124,7 +125,7 @@ export function TableOrderPanel({ number, staff, session, onClose, onClosed }: {
             {groups.map((group) => <CatalogGroupButton key={group.id}
               label={localizedName(group.name, group.nameEs, i18n.locale)}
               imageUrl={group.imageUrl} selected={subcategoryId === group.id}
-              onClick={() => setSubcategoryId(group.id)} />)}
+              onClick={() => { catalogHeading.current?.focus(); setSubcategoryId(group.id) }} />)}
           </div>
         </div>}
       </>}
