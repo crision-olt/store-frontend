@@ -88,6 +88,16 @@ export function createOrderingApi(serviceUrl: string): OrderingRepository {
     async listSessions(signal) {
       return z.array(sessionSchema).parse(await request('/sessions', signal))
     },
+    watchSessions(onChange, onOpen, onError) {
+      const source = new EventSource(resolveServiceUrl(serviceUrl, '/ordering/events'), {
+        withCredentials: true,
+      })
+      source.addEventListener('ordering-changed', onChange)
+      source.addEventListener('open', onOpen)
+      source.addEventListener('error', onError)
+      source.addEventListener('blocked', () => source.close())
+      return () => source.close()
+    },
     async listInvoices(before, signal) {
       return z
         .array(sessionSchema)

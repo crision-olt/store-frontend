@@ -156,6 +156,7 @@ function renderOrdering(sessions: TableSession[] = []) {
   ]
   client.setQueryData(queryKeys.orderingStaff, staff)
   vi.spyOn(orderingUseCases, 'listStaff').mockResolvedValue(staff)
+  vi.spyOn(orderingUseCases, 'watchSessions').mockReturnValue(() => {})
   client.setQueryData(queryKeys.tableSessions, sessions)
   client.setQueryData(queryKeys.zones, [
     { id: 1, name: 'Patio', isBase: false, hasOutside: true, tableNumbers: [2] },

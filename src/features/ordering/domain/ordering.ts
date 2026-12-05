@@ -64,6 +64,7 @@ export type RecordPayment = OrderVersion & {
 export interface OrderingRepository {
   listStaff(signal: AbortSignal): Promise<StaffMember[]>
   listSessions(signal: AbortSignal): Promise<TableSession[]>
+  watchSessions(onChange: () => void, onOpen: () => void, onError: () => void): () => void
   listInvoices(before: number | undefined, signal: AbortSignal): Promise<TableSession[]>
   addItem(number: number, input: AddOrderItem): Promise<TableSession>
   decreaseItem(number: number, itemId: number, input: OrderVersion): Promise<TableSession>

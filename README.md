@@ -154,7 +154,9 @@ asks which zone to use.
   dark overlay and a checkmark for the selected group. Missing or unavailable
   images never prevent selecting a group.
 - Switch zones inside the canvas. Empty, open and partially paid tables have
-  distinct colors and text labels; statuses refresh every five seconds.
+  distinct colors and text labels. Server-sent events refresh orders as they
+  change; while the event stream is disconnected, the app polls every five
+  seconds and refreshes again when it reconnects.
 - Use **Close table and generate invoice**, then confirm, to free the table and
   save its invoice without selecting a payment method or recording a payment.
   Existing payments remain in the receipt, and unpaid amounts stay outstanding.
