@@ -1,5 +1,4 @@
 import { useLingui } from '@lingui/react/macro'
-import { Check } from 'lucide-react'
 import { useId, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -32,7 +31,6 @@ export function CatalogGroupButton({ label, imageUrl, selected, onClick, price, 
       selected && 'border-white',
     )} />
     <span className="relative flex w-full min-w-0 items-center justify-center gap-2">
-      {selected && <Check aria-hidden="true" className="shrink-0" />}
       <span className="min-w-0 wrap-anywhere">{label}</span>
     </span>
     {price && <span className="relative tabular-nums">{price}</span>}
