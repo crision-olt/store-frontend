@@ -8,6 +8,7 @@ import {
 import type { Product, ProductInput } from '@/features/products/domain/product'
 import { resolveServiceUrl } from '@/lib/http'
 import { isImageUrl } from '@/lib/image-url'
+import { isNotNil } from '@/utils/is-not-nil'
 
 export type { Product, ProductInput } from '@/features/products/domain/product'
 export type {
@@ -89,7 +90,7 @@ export function createProductsApi(serviceUrl: string) {
     for (const [key, value] of Object.entries(query)) {
       if (Array.isArray(value)) {
         for (const item of value) params.append(key, item)
-      } else if (value !== undefined && value !== '') {
+      } else if (isNotNil(value) && value !== '') {
         params.set(key, String(value))
       }
     }

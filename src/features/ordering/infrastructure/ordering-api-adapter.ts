@@ -3,6 +3,7 @@ import { z } from 'zod'
 import type { OrderingRepository } from '@/features/ordering/domain/ordering'
 import { resolveServiceUrl } from '@/lib/http'
 import { userProfileSchema } from '@/lib/user-profile-schema'
+import { isNil } from '@/utils/is-nil'
 
 const id = z.number().int().positive()
 const cents = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER)
@@ -90,7 +91,7 @@ export function createOrderingApi(serviceUrl: string): OrderingRepository {
     async listInvoices(before, signal) {
       return z
         .array(sessionSchema)
-        .parse(await request(`/invoices${before === undefined ? '' : `?before=${before}`}`, signal))
+        .parse(await request(`/invoices${isNil(before) ? '' : `?before=${before}`}`, signal))
     },
     async addItem(number, input) {
       return sessionSchema.parse(await request(`/tables/${number}/items`, undefined, input))

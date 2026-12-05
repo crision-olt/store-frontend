@@ -5,6 +5,7 @@ import { OrderItemsTable, type OrderControls } from '@/components/ordering/order
 import type { OrderItem, TableSession } from '@/features/ordering/domain/ordering'
 import { useOrderFormatting } from '@/hooks/use-order-formatting'
 import { localizedName } from '@/lib/localized-name'
+import { isNotNil } from '@/utils/is-not-nil'
 
 export function OrderReceipt({
   session,
@@ -15,7 +16,7 @@ export function OrderReceipt({
 }) {
   const { t, i18n } = useLingui()
   const format = useOrderFormatting()
-  const editable = controls !== undefined
+  const editable = isNotNil(controls)
   const groupedItems = useMemo(() => {
     if (!editable) return []
     const groups = new Map<string, OrderItem[]>()

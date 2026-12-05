@@ -29,6 +29,8 @@ import {
   TableRow as UiTableRow,
 } from '@/components/ui/table'
 import { cn } from '@/lib/utils'
+import { isNil } from '@/utils/is-nil'
+import { isNotNil } from '@/utils/is-not-nil'
 
 const COLUMN_ORDERING_SENSORS = [
   PointerSensor.configure({
@@ -222,9 +224,9 @@ export const TableContainer = <T extends RowData>({
     for (const header of flatHeaders) {
       const size = layout.sizes.get(header.column.id)
       colSizes[`--header-${header.id}-size`] =
-        sizeMode === 'auto' || size === undefined ? 'auto' : `${size}px`
+        sizeMode === 'auto' || isNil(size) ? 'auto' : `${size}px`
       colSizes[`--col-${header.column.id}-size`] =
-        sizeMode === 'auto' || size === undefined ? 'auto' : `${size}px`
+        sizeMode === 'auto' || isNil(size) ? 'auto' : `${size}px`
     }
     return colSizes
   }, [layout, flatHeaders, sizeMode])
@@ -424,7 +426,7 @@ export const TableContainer = <T extends RowData>({
                   </UiTableFooter>
                 )}
               </UiTable>
-              {placeholderOffset !== undefined ? (
+              {isNotNil(placeholderOffset) ? (
                 <div
                   className="bg-foreground absolute top-0 z-4 h-full w-0.5"
                   style={{ left: placeholderOffset + 'px' }}

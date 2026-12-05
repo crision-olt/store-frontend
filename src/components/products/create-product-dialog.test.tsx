@@ -4,13 +4,14 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 
-import '@/test/setup-dom'
 import { CreateProductDialog } from '@/components/products/create-product-dialog'
+import '@/test/setup-dom'
 import { ProductsTable } from '@/components/products/products-table'
 import { archiveProduct, createProduct, ProductsApiError, type Product } from '@/lib/products-api'
 import { mutationKeys, queryKeys } from '@/lib/query-keys'
 import { defineBoundingClientRect, defineClientDimensions } from '@/test/dom'
 import { AppWrapper } from '@/test/utils'
+import { isNotNil } from '@/utils/is-not-nil'
 
 defineBoundingClientRect()
 defineClientDimensions()
@@ -88,7 +89,7 @@ function setup(
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   })
-  if (initialProducts !== null) client.setQueryData(queryKey, initialProducts)
+  if (isNotNil(initialProducts)) client.setQueryData(queryKey, initialProducts)
   const invalidate = vi.spyOn(client, 'invalidateQueries')
   const user = userEvent.setup()
   render(

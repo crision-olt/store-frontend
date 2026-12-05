@@ -10,6 +10,7 @@ import { useInvoices } from '@/features/ordering/hooks'
 import { hasHttpStatus } from '@/features/restaurant/application/http-error'
 import { useOrderFormatting } from '@/hooks/use-order-formatting'
 import { buildLinkWithRedirect } from '@/lib/redirect'
+import { isNotNil } from '@/utils/is-not-nil'
 
 function InvoicesContent() {
   const { t } = useLingui()
@@ -63,7 +64,7 @@ function InvoicesContent() {
         </ul>
       )}
       <div className="flex flex-wrap gap-3">
-        {before !== undefined && (
+        {isNotNil(before) && (
           <Button
             variant="outline"
             onClick={() => setBefore(undefined)}

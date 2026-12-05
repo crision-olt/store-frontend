@@ -5,6 +5,7 @@ import { listOffersUseCase, saveOfferUseCase } from '@/features/offers/operation
 import { listAllProductsUseCase } from '@/features/products/catalog'
 import type { EndpointMutationOptions, EndpointQueryOptions } from '@/hooks/endpoint-options'
 import { mutationKeys, queryKeys } from '@/lib/query-keys'
+import { isNil } from '@/utils/is-nil'
 
 export function useOffers(
   options?: EndpointQueryOptions<Awaited<ReturnType<typeof listOffersUseCase>>>,
@@ -33,7 +34,7 @@ export function useSaveOffer(
   const queryClient = useQueryClient()
   return useMutation({
     ...options,
-    mutationKey: offerId === undefined ? mutationKeys.createOffer : mutationKeys.updateOffer,
+    mutationKey: isNil(offerId) ? mutationKeys.createOffer : mutationKeys.updateOffer,
     mutationFn: (input: OfferInput) => saveOfferUseCase(input, offerId),
     onSuccess: async (...args) => {
       await queryClient.invalidateQueries({ queryKey: queryKeys.offers })

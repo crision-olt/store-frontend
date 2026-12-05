@@ -12,10 +12,11 @@ import { getProductErrorStatus } from '@/features/products/application/error-sta
 import type { Product } from '@/features/products/domain/product'
 import { useCategories, useSaveProduct, useSubcategories } from '@/features/products/hooks'
 import { buildLinkWithRedirect } from '@/lib/redirect'
+import { isNotNil } from '@/utils/is-not-nil'
 
 function ProductDialog({ product, onClose }: { product?: Product; onClose?: () => void }) {
   const { t } = useLingui()
-  const [open, setOpen] = useState(product !== undefined)
+  const [open, setOpen] = useState(isNotNil(product))
   const location = useLocation()
   const categories = useCategories({ enabled: open, retry: false })
   const subcategories = useSubcategories(undefined, { enabled: open, retry: false })
@@ -106,7 +107,7 @@ function ProductDialog({ product, onClose }: { product?: Product; onClose?: () =
               subcategories={subcategories.data}
               allergens={allergens.data}
               initial={save.variables ?? product}
-              editing={product !== undefined}
+              editing={isNotNil(product)}
               pending={save.isPending}
               error={save.error}
               onSubmit={input => save.mutate(input)}

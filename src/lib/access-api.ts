@@ -3,6 +3,7 @@ import { z } from 'zod'
 import type { UserInput } from '@/features/users/domain/user'
 import { resolveServiceUrl } from '@/lib/http'
 import { userProfileSchema } from '@/lib/user-profile-schema'
+import { isNil } from '@/utils/is-nil'
 
 const permissionSchema = z.object({ id: z.number().int().positive(), name: z.string() })
 const roleSchema = z.object({
@@ -38,12 +39,12 @@ export function createAccessApi(serviceUrl: string) {
   async function request(path: string, body?: object, method?: 'PUT' | 'DELETE') {
     const response = await fetch(
       resolveServiceUrl(serviceUrl, path),
-      body === undefined && method === undefined
+      isNil(body) && isNil(method)
         ? { credentials: 'include' }
         : {
             method: method ?? 'POST',
             credentials: 'include',
-            ...(body === undefined
+            ...(isNil(body)
               ? {}
               : {
                   headers: { 'Content-Type': 'application/json' },

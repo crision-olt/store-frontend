@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/select'
 import type { Discount, DiscountInput, DiscountRole } from '@/features/discounts/domain/discount'
 import { isDiscountAmountValid } from '@/features/discounts/domain/discount-rules'
+import { isNotNil } from '@/utils/is-not-nil'
 
 export function DiscountForm({
   discount,
@@ -101,7 +102,7 @@ export function DiscountForm({
                 value={kind}
                 disabled={saving}
                 onValueChange={next => {
-                  if (next !== null && next !== kind) {
+                  if (isNotNil(next) && next !== kind) {
                     setKind(next)
                     setAmount('')
                   }

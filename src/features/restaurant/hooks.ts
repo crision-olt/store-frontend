@@ -11,6 +11,7 @@ import type {
 import { restaurantUseCases } from '@/features/restaurant/restaurant'
 import type { EndpointMutationOptions, EndpointQueryOptions } from '@/hooks/endpoint-options'
 import { mutationKeys, queryKeys } from '@/lib/query-keys'
+import { isNil } from '@/utils/is-nil'
 
 export function useTables(options?: EndpointQueryOptions<RestaurantTable[]>) {
   return useQuery({
@@ -89,7 +90,7 @@ export function useSaveZone(
   const client = useQueryClient()
   return useMutation({
     ...options,
-    mutationKey: id === undefined ? mutationKeys.createZone : mutationKeys.updateZone,
+    mutationKey: isNil(id) ? mutationKeys.createZone : mutationKeys.updateZone,
     mutationFn: (input: ZoneInput) => restaurantUseCases.saveZone(id, input),
     onSuccess: async (...args) => {
       const saved = args[0]

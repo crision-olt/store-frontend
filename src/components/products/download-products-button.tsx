@@ -10,6 +10,7 @@ import { getExportErrorStatus } from '@/features/exports/application/error-statu
 import type { ExcelCell } from '@/features/exports/domain/excel-export'
 import { useDownloadExcel } from '@/hooks/use-download-excel'
 import { buildLinkWithRedirect } from '@/lib/redirect'
+import { isNil } from '@/utils/is-nil'
 
 export function DownloadProductsButton({
   table,
@@ -40,7 +41,7 @@ export function DownloadProductsButton({
       ...table.getEndVisibleLeafColumns(),
     ].flatMap(column => {
       const label = labels.find(([id]) => id === column.id)?.[1]
-      return label === undefined ? [] : [{ column, label }]
+      return isNil(label) ? [] : [{ column, label }]
     })
     download.mutate({
       data: {

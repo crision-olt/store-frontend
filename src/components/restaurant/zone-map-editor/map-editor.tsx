@@ -16,6 +16,7 @@ import {
   getMapSize,
   overlaps,
 } from '@/features/restaurant/domain/zone-map'
+import { isNotNil } from '@/utils/is-not-nil'
 
 import { MapItemProperties } from './map-item-properties'
 import { MapTools } from './map-tools'
@@ -60,7 +61,7 @@ export function MapEditor({
     [map.items, eligible],
   )
   const current = items.find(item => item.id === selected)
-  const dirty = draft !== undefined
+  const dirty = isNotNil(draft)
 
   useEffect(() => {
     onDirty(dirty)
@@ -101,7 +102,7 @@ export function MapEditor({
       height: kind === 'wall' ? 16 : 88,
     }
     const item: MapItem =
-      kind === 'table' && tableNumber !== undefined
+      kind === 'table' && isNotNil(tableNumber)
         ? { ...geometry, kind, tableNumber }
         : { ...geometry, kind: kind === 'wall' ? 'wall' : 'bar' }
     const placed = findSpace(item, items, size)
@@ -229,7 +230,7 @@ export function MapEditor({
           {items.length === 0 && (
             <p className="mt-3 text-sm">{t`Your map is empty. Place a table or add a room feature to begin.`}</p>
           )}
-          {preview && selectedTable !== undefined && (
+          {preview && isNotNil(selectedTable) && (
             <p
               role="status"
               className="mt-3 font-medium"

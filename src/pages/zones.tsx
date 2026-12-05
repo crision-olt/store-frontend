@@ -20,6 +20,7 @@ import { hasHttpStatus } from '@/features/restaurant/application/http-error'
 import type { RestaurantTable, Zone, ZoneInput } from '@/features/restaurant/domain/restaurant'
 import { useSaveZone, useTables, useZones } from '@/features/restaurant/hooks'
 import { buildLinkWithRedirect } from '@/lib/redirect'
+import { isNotNil } from '@/utils/is-not-nil'
 
 function ZoneTableLabel({
   number,
@@ -259,7 +260,7 @@ function ZonesContent() {
           <p className="text-muted-foreground text-sm">{t`Group your restaurant tables into zones.`}</p>
         </div>
         <Button
-          disabled={!zones.data || !tables.data || editor !== undefined}
+          disabled={!zones.data || !tables.data || isNotNil(editor)}
           onClick={() => openEditor('new')}
         >{t`Create zone`}</Button>
       </header>
@@ -291,7 +292,7 @@ function ZonesContent() {
                 : t`Could not save the zone. Please try again.`}
             </p>
           )}
-          {editor !== undefined && (
+          {isNotNil(editor) && (
             <ZoneForm
               key={editor}
               zone={zones.data.find(zone => zone.id === editor)}
@@ -319,7 +320,7 @@ function ZonesContent() {
                 </div>
                 <Button
                   variant="outline"
-                  disabled={editor !== undefined}
+                  disabled={isNotNil(editor)}
                   aria-label={t`Edit ${zone.name}`}
                   onClick={() => openEditor(zone.id)}
                 >{t`Edit`}</Button>

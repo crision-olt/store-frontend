@@ -18,6 +18,7 @@ import { getProductErrorStatus } from '@/features/products/application/error-sta
 import type { Category, Subcategory } from '@/features/products/domain/catalog-types'
 import type { Product, ProductInput } from '@/features/products/domain/product'
 import { localizedName } from '@/lib/localized-name'
+import { isNil } from '@/utils/is-nil'
 
 export function ProductForm({
   categories,
@@ -50,7 +51,7 @@ export function ProductForm({
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (pending || categoryId === null) return
+    if (pending || isNil(categoryId)) return
     const data = new FormData(event.currentTarget)
     onSubmit({
       name: String(data.get('name')).trim(),
@@ -131,7 +132,7 @@ export function ProductForm({
           <div className="flex min-w-0 flex-col gap-1.5">
             <Label htmlFor="product-category">{t`Category`}</Label>
             <Select
-              value={categoryId === null ? null : String(categoryId)}
+              value={isNil(categoryId) ? null : String(categoryId)}
               disabled={pending}
               onValueChange={value => {
                 setCategoryId(value ? Number(value) : null)
@@ -163,8 +164,8 @@ export function ProductForm({
           <div className="flex min-w-0 flex-col gap-1.5">
             <Label htmlFor="product-subcategory">{t`Subcategory (optional)`}</Label>
             <Select
-              value={subcategoryId === null ? '' : String(subcategoryId)}
-              disabled={pending || categoryId === null}
+              value={isNil(subcategoryId) ? '' : String(subcategoryId)}
+              disabled={pending || isNil(categoryId)}
               onValueChange={value => setSubcategoryId(value ? Number(value) : null)}
             >
               <SelectTrigger
@@ -270,7 +271,7 @@ export function ProductForm({
           >{t`Cancel`}</Dialog.Close>
           <Button
             type="submit"
-            disabled={pending || categoryId === null}
+            disabled={pending || isNil(categoryId)}
           >
             {editing
               ? pending

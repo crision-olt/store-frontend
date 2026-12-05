@@ -17,6 +17,8 @@ import { hasHttpStatus } from '@/features/restaurant/application/http-error'
 import { useZones } from '@/features/restaurant/hooks'
 import { useOrderingStaffSelection } from '@/hooks/use-ordering-staff'
 import { buildLinkWithRedirect } from '@/lib/redirect'
+import { isNil } from '@/utils/is-nil'
+import { isNotNil } from '@/utils/is-not-nil'
 
 import { OrderingMap } from './ordering-map'
 import { OrderingStaffPicker } from './ordering-staff-picker'
@@ -91,9 +93,9 @@ export function OrderingContent({
           <Label htmlFor="initial-ordering-zone">{t`Zone`}</Label>
           <Select
             items={zoneOptions}
-            value={zoneId === undefined ? null : String(zoneId)}
+            value={isNil(zoneId) ? null : String(zoneId)}
             onValueChange={value => {
-              if (value !== null) setZoneId(Number(value))
+              if (isNotNil(value)) setZoneId(Number(value))
             }}
           >
             <SelectTrigger

@@ -18,6 +18,7 @@ and displaying permissions is not the same as enforcing authorization.
 ## Reading guide
 
 - [Run the application](#local-development)
+- [Null and undefined checks](#null-and-undefined-checks)
 - [Architecture and dependency direction](#architecture-and-dependency-direction)
 - [Atomic design and component composition](#atomic-design-and-component-composition)
 - [Endpoint hooks, state, and cache keys](#endpoint-hooks-state-and-cache-keys)
@@ -41,6 +42,16 @@ and displaying permissions is not the same as enforcing authorization.
 | Push blocked-session events and replace invalidated session caches. | Cleanup need not wait for another request, and late results stay in the old cache.       | SSE requires deployment support; resetting a session discards unsaved state. |
 | Calculate offer percentages in integer cents.                       | Currency rounding is explicit rather than accumulated through floating-point operations. | Conversion and rounding rules must stay consistent with the service.         |
 | Separate translated UI messages from bilingual catalog fields.      | Interface language can change without rewriting database records.                        | Both message catalogs and translated business data need maintenance.         |
+
+## Null and undefined checks
+
+Use [`isNil`](./src/utils/is-nil.ts) when both `null` and `undefined` mean “no
+value,” and [`isNotNil`](./src/utils/is-not-nil.ts) when code needs a value that
+is neither. Both functions narrow TypeScript types, and unlike truthiness checks
+they keep valid values such as `0`, `false`, and `''`.
+
+Use these helpers only when `null` and `undefined` should have the same meaning.
+Keep an explicit `undefined` check when `null` is a distinct, meaningful value.
 
 ## Local development
 

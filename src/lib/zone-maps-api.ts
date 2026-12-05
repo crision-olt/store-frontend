@@ -4,6 +4,7 @@ import type { ZoneMap } from '@/features/restaurant/domain/restaurant'
 import { MAX_MAP_SIZE, MIN_MAP_SIZE } from '@/features/restaurant/domain/zone-map'
 import { resolveServiceUrl } from '@/lib/http'
 import { ZonesApiError } from '@/lib/zones-api'
+import { isNil } from '@/utils/is-nil'
 
 const geometry = {
   id: z.string(),
@@ -29,10 +30,7 @@ const mapSchema = z
       ]),
     ),
   })
-  .refine(
-    map => (map.width === undefined) === (map.height === undefined),
-    'Map dimensions must be provided together',
-  )
+  .refine(map => isNil(map.width) === isNil(map.height), 'Map dimensions must be provided together')
 
 async function request(id: number, options: RequestInit): Promise<ZoneMap> {
   const response = await fetch(

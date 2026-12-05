@@ -3,6 +3,7 @@ import { z } from 'zod'
 import type { Registration } from '@/features/auth/domain/auth'
 import type { LoginValues } from '@/lib/auth-schemas'
 import { resolveServiceUrl } from '@/lib/http'
+import { isNotNil } from '@/utils/is-not-nil'
 
 const userSchema = z.object({
   id: z.number(),
@@ -29,7 +30,7 @@ export function createAuthApi(serviceUrl: string) {
       body: JSON.stringify({
         email: values.email,
         password: values.password,
-        ...(path === '/auth/register' && values.firstName !== undefined
+        ...(path === '/auth/register' && isNotNil(values.firstName)
           ? { firstName: values.firstName }
           : {}),
       }),

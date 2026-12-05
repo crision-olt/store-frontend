@@ -19,6 +19,8 @@ import { hasHttpStatus } from '@/features/restaurant/application/http-error'
 import type { Zone } from '@/features/restaurant/domain/restaurant'
 import { useTables, useZoneMap } from '@/features/restaurant/hooks'
 import { buildLinkWithRedirect } from '@/lib/redirect'
+import { isNil } from '@/utils/is-nil'
+import { isNotNil } from '@/utils/is-not-nil'
 
 import { OrderingMapStaffSelector } from './ordering-map-staff-selector'
 import { OrderingMapStatus } from './ordering-map-status'
@@ -135,9 +137,9 @@ export function OrderingMap({
                 <Select
                   items={zoneOptions}
                   value={String(zone.id)}
-                  disabled={!staff || tableNumber !== undefined}
+                  disabled={!staff || isNotNil(tableNumber)}
                   onValueChange={value => {
-                    if (value === null) return
+                    if (isNil(value)) return
                     setSelected(undefined)
                     setReceipt(undefined)
                     onZoneChange(Number(value))
@@ -170,7 +172,7 @@ export function OrderingMap({
           </>
         }
         sidebar={
-          tableNumber !== undefined && staff ? (
+          isNotNil(tableNumber) && staff ? (
             <TableOrderPanel
               key={`${staff.id}-${tableNumber}`}
               number={tableNumber}

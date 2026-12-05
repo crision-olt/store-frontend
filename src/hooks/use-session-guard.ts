@@ -5,6 +5,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { useSessionEvents } from '@/features/auth/hooks'
 import { buildLinkWithRedirect } from '@/lib/redirect'
 import { useResetSession } from '@/providers/session-query-context'
+import { isNil } from '@/utils/is-nil'
 
 export function useSessionGuard() {
   const location = useLocation()
@@ -25,7 +26,7 @@ export function useSessionGuard() {
       if (
         redirected ||
         typeof error !== 'object' ||
-        error === null ||
+        isNil(error) ||
         !('status' in error) ||
         error.status !== 401
       )

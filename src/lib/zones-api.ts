@@ -2,6 +2,7 @@ import { z } from 'zod'
 
 import { resolveServiceUrl } from '@/lib/http'
 import { queryKeys } from '@/lib/query-keys'
+import { isNil } from '@/utils/is-nil'
 
 export const zonesQueryKey = queryKeys.zones
 
@@ -41,8 +42,8 @@ export async function listZones(signal: AbortSignal) {
 
 export async function saveZone(id: number | undefined, input: ZoneInput) {
   return zoneSchema.parse(
-    await request(id === undefined ? '/zones' : `/zones/${id}`, {
-      method: id === undefined ? 'POST' : 'PUT',
+    await request(isNil(id) ? '/zones' : `/zones/${id}`, {
+      method: isNil(id) ? 'POST' : 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(input),
     }),

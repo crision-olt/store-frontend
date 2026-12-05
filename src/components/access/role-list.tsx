@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input'
 import { hasHttpStatus } from '@/features/access/application/http-error'
 import type { Permission, Role } from '@/features/access/domain/access'
 import { useDeleteRole, useUpdateRole } from '@/features/access/hooks'
+import { isNil } from '@/utils/is-nil'
 
 type Draft = { name: string; permissionIds: number[] }
 
@@ -28,7 +29,7 @@ function RoleRow({ role, permissions }: { role: Role; permissions: Permission[] 
 
   return (
     <li className="flex flex-col gap-2">
-      {draft === null ? (
+      {isNil(draft) ? (
         <>
           <div className="flex items-center justify-between gap-2">
             <span className="text-sm font-medium break-all">{role.name}</span>

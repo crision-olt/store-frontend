@@ -13,6 +13,7 @@ import { useOfferProductCatalog, useOffers, useSaveOffer } from '@/features/offe
 import { getProductErrorStatus } from '@/features/products/application/error-status'
 import { localizedName } from '@/lib/localized-name'
 import { buildLinkWithRedirect } from '@/lib/redirect'
+import { isNotNil } from '@/utils/is-not-nil'
 
 const formatMoney = (locale: string) =>
   new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR' })
@@ -105,7 +106,7 @@ function OffersContent() {
                             ? `${t`Menu`} · ${money.format(offer.amount)}`
                             : `${t`Promotion`} · ${percent.format(offer.amount / 100)}`}
                         </p>
-                        {offer.minimumDistinctProducts !== undefined && (
+                        {isNotNil(offer.minimumDistinctProducts) && (
                           <p className="text-muted-foreground text-sm">
                             {t`Any ${offer.minimumDistinctProducts} different eligible products`}
                           </p>

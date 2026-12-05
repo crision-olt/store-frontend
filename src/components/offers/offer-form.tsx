@@ -20,6 +20,8 @@ import {
 } from '@/features/offers/domain/offer-pricing'
 import type { Product } from '@/features/products/domain/product'
 import { localizedName } from '@/lib/localized-name'
+import { isNil } from '@/utils/is-nil'
+import { isNotNil } from '@/utils/is-not-nil'
 
 const formatMoney = (locale: string) =>
   new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR' })
@@ -68,7 +70,7 @@ export function OfferForm({
   )
   const fixed = kind === 'menu'
   const threshold = !fixed && minimum !== '' ? Number(minimum) : undefined
-  const validThreshold = threshold === undefined || isOfferMinimumValid(minimum, selected.size)
+  const validThreshold = isNil(threshold) || isOfferMinimumValid(minimum, selected.size)
   const valid =
     name.trim().length > 0 &&
     nameEs.trim().length > 0 &&
@@ -95,7 +97,7 @@ export function OfferForm({
         kind,
         amount: value,
         productIds: selectedIds,
-        ...(threshold === undefined ? {} : { minimumDistinctProducts: threshold }),
+        ...(isNotNil(threshold) ? { minimumDistinctProducts: threshold } : {}),
       })
   }
 
@@ -137,7 +139,7 @@ export function OfferForm({
                   value={kind}
                   disabled={saving}
                   onValueChange={next => {
-                    if (next !== null && next !== kind) {
+                    if (isNotNil(next) && next !== kind) {
                       setKind(next)
                       setAmount('')
                       setMinimum('')
@@ -248,20 +250,17 @@ export function OfferForm({
                 </p>
               </div>
             )}
-            {threshold !== undefined &&
-              validThreshold &&
-              validAmount &&
-              unavailable.length === 0 && (
-                <p className="bg-muted rounded-md px-3 py-2 text-sm">
-                  {t`Qualifies with any ${threshold} different products from the selected list.`}
-                </p>
-              )}
-            {threshold === undefined && selected.size > 0 && unavailable.length === 0 && (
+            {isNotNil(threshold) && validThreshold && validAmount && unavailable.length === 0 && (
+              <p className="bg-muted rounded-md px-3 py-2 text-sm">
+                {t`Qualifies with any ${threshold} different products from the selected list.`}
+              </p>
+            )}
+            {isNil(threshold) && selected.size > 0 && unavailable.length === 0 && (
               <div className="bg-muted rounded-md px-3 py-2 text-sm tabular-nums">
                 <p>
                   {t`Products subtotal`}: {money.format(subtotalCents / 100)}
                 </p>
-                {total !== undefined && (
+                {isNotNil(total) && (
                   <p className="font-semibold">
                     {t`Bundle total`}: {money.format(total)}
                   </p>

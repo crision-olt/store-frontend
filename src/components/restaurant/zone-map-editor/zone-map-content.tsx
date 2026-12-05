@@ -15,6 +15,7 @@ import {
 import { hasHttpStatus } from '@/features/restaurant/application/http-error'
 import { useTables, useZones } from '@/features/restaurant/hooks'
 import { buildLinkWithRedirect } from '@/lib/redirect'
+import { isNotNil } from '@/utils/is-not-nil'
 
 import { ZoneEditor } from './zone-editor'
 
@@ -91,7 +92,7 @@ export function ZoneMapContent() {
               value={String(zone.id)}
               disabled={dirty}
               onValueChange={value => {
-                if (value !== null) setZoneId(Number(value))
+                if (isNotNil(value)) setZoneId(Number(value))
               }}
             >
               <SelectTrigger

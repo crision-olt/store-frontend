@@ -15,6 +15,7 @@ import type { Role } from '@/features/access/domain/access'
 import { hasHttpStatus } from '@/features/users/application/http-error'
 import type { UserInput } from '@/features/users/domain/user'
 import { userColors, type UserProfile } from '@/features/users/domain/user-profile'
+import { isNil } from '@/utils/is-nil'
 
 type Props = {
   idPrefix: string
@@ -62,7 +63,7 @@ export function UserForm({
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
-    if (roleId === null || !firstName.trim()) return
+    if (isNil(roleId) || !firstName.trim()) return
     onSubmit({
       email: email.trim(),
       roleId,
@@ -169,7 +170,7 @@ export function UserForm({
       <div className="flex flex-col gap-1.5">
         <Label htmlFor={`${idPrefix}-role`}>{t`Role`}</Label>
         <Select
-          value={roleId === null ? null : String(roleId)}
+          value={isNil(roleId) ? null : String(roleId)}
           onValueChange={value => setRoleId(value ? Number(value) : null)}
         >
           <SelectTrigger
@@ -205,7 +206,7 @@ export function UserForm({
       <div className="flex gap-2">
         <Button
           type="submit"
-          disabled={pending || roleId === null || !email.trim() || !firstName.trim()}
+          disabled={pending || isNil(roleId) || !email.trim() || !firstName.trim()}
         >
           {submitLabel}
         </Button>

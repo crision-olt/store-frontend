@@ -16,6 +16,8 @@ import { getUserName } from '@/features/users/domain/user-profile'
 import { useOrderFormatting } from '@/hooks/use-order-formatting'
 import { localizedName } from '@/lib/localized-name'
 import { buildLinkWithRedirect } from '@/lib/redirect'
+import { isNil } from '@/utils/is-nil'
+import { isNotNil } from '@/utils/is-not-nil'
 
 const catalogQuery = {}
 const categoryBreadcrumbClass =
@@ -62,15 +64,15 @@ export function TableOrderPanel({
     const query = search.trim().toLocaleLowerCase(i18n.locale)
     const matches = products.data?.filter(
       product =>
-        (categoryId === undefined || product.categoryId === categoryId) &&
-        (subcategoryId === undefined || product.subcategoryId === subcategoryId) &&
+        (isNil(categoryId) || product.categoryId === categoryId) &&
+        (isNil(subcategoryId) || product.subcategoryId === subcategoryId) &&
         localizedName(product.name, product.nameEs, i18n.locale)
           .toLocaleLowerCase(i18n.locale)
           .includes(query),
     )
-    if (!matches || categoryId === undefined || subcategoryId !== undefined) return matches
+    if (!matches || isNil(categoryId) || isNotNil(subcategoryId)) return matches
     return matches.sort(
-      (a, b) => Number(a.subcategoryId !== null) - Number(b.subcategoryId !== null),
+      (a, b) => Number(isNotNil(a.subcategoryId)) - Number(isNotNil(b.subcategoryId)),
     )
   }, [products.data, categoryId, subcategoryId, search, i18n.locale])
   const groups = useMemo(
@@ -218,7 +220,7 @@ export function TableOrderPanel({
             <p>{t`Loading categories…`}</p>
           ) : (
             <>
-              {categoryId === undefined && (
+              {isNil(categoryId) && (
                 <div
                   className="grid grid-cols-2 gap-3"
                   role="group"
@@ -240,7 +242,7 @@ export function TableOrderPanel({
                   ))}
                 </div>
               )}
-              {categoryId !== undefined && groups.length > 0 && (
+              {isNotNil(categoryId) && groups.length > 0 && (
                 <div
                   className="grid grid-cols-2 gap-3"
                   role="group"
@@ -268,7 +270,7 @@ export function TableOrderPanel({
             id="order-product-search"
             type="search"
             value={search}
-            disabled={categoryId === undefined}
+            disabled={isNil(categoryId)}
             onChange={event => setSearch(event.target.value)}
           />
           {products.isError ? (
@@ -293,7 +295,7 @@ export function TableOrderPanel({
                       label={name}
                       imageUrl={product.imageUrl}
                       price={format.money(Math.round(product.price * 100))}
-                      disabled={busy || confirmation !== undefined}
+                      disabled={busy || isNotNil(confirmation)}
                       actionLabel={t`Add ${name}`}
                       onClick={() => {
                         close.reset()
@@ -331,7 +333,7 @@ export function TableOrderPanel({
               <OrderReceipt
                 session={session}
                 controls={{
-                  disabled: busy || confirmation !== undefined,
+                  disabled: busy || isNotNil(confirmation),
                   canIncrease: productId =>
                     products.data?.some(product => product.id === productId) ?? false,
                   onIncrease: productId => {

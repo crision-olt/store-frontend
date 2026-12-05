@@ -25,6 +25,7 @@ import type { Category, Subcategory } from '@/features/products/domain/catalog-t
 import type { Product, ProductInput } from '@/features/products/domain/product'
 import { mutationKeys } from '@/lib/query-keys'
 import { cn } from '@/lib/utils'
+import { isNil } from '@/utils/is-nil'
 import { isNotEmptyArray } from '@/utils/is-not-empty-array'
 
 const emptyProducts: Product[] = []
@@ -85,18 +86,14 @@ export function ProductsTable({
                       categoryNameEs:
                         categories.find(category => category.id === input.categoryId)?.nameEs ??
                         null,
-                      subcategoryName:
-                        input.subcategoryId === null
-                          ? null
-                          : (subcategories.find(
-                              subcategory => subcategory.id === input.subcategoryId,
-                            )?.name ?? String(input.subcategoryId)),
-                      subcategoryNameEs:
-                        input.subcategoryId === null
-                          ? null
-                          : (subcategories.find(
-                              subcategory => subcategory.id === input.subcategoryId,
-                            )?.nameEs ?? null),
+                      subcategoryName: isNil(input.subcategoryId)
+                        ? null
+                        : (subcategories.find(subcategory => subcategory.id === input.subcategoryId)
+                            ?.name ?? String(input.subcategoryId)),
+                      subcategoryNameEs: isNil(input.subcategoryId)
+                        ? null
+                        : (subcategories.find(subcategory => subcategory.id === input.subcategoryId)
+                            ?.nameEs ?? null),
                       created_at: new Date(submittedAt).toISOString(),
                       isPending: true,
                     },

@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input'
 import { hasHttpStatus } from '@/features/access/application/http-error'
 import type { Permission } from '@/features/access/domain/access'
 import { useDeletePermission, useUpdatePermission } from '@/features/access/hooks'
+import { isNil } from '@/utils/is-nil'
 
 function PermissionRow({ permission }: { permission: Permission }) {
   const { t } = useLingui()
@@ -24,7 +25,7 @@ function PermissionRow({ permission }: { permission: Permission }) {
 
   return (
     <li className="flex flex-col gap-1">
-      {name === null ? (
+      {isNil(name) ? (
         <div className="flex items-center justify-between gap-2">
           <span className="text-sm break-all">{permission.name}</span>
           <div className="flex shrink-0 gap-1">

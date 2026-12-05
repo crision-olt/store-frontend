@@ -9,6 +9,8 @@ import { TableRowExpanded } from '@/components/table/components/table-row-expand
 import type { DataRow, DataTable } from '@/components/table/features'
 import { useTableContext } from '@/components/table/providers/table-provider'
 import { TableBody as UiTableBody } from '@/components/ui/table'
+import { isNil } from '@/utils/is-nil'
+import { isNotNil } from '@/utils/is-not-nil'
 
 type FlatRow<T extends RowData> = { type: 'row' | 'sub'; row: DataRow<T> }
 
@@ -89,7 +91,7 @@ export const TableBodyVirtualized = <T extends RowData>({
     (range: Range) => {
       const defaultRange = defaultRangeExtractor(range)
       currentStickyIndexRef.current = stickyIndexes.find(index => range.startIndex >= index)
-      if (currentStickyIndexRef.current === undefined) return defaultRange
+      if (isNil(currentStickyIndexRef.current)) return defaultRange
       const next = new Set([currentStickyIndexRef.current, ...defaultRange])
       return Array.from(next).sort((a, b) => a - b)
     },
@@ -143,7 +145,7 @@ export const TableBodyVirtualized = <T extends RowData>({
       mutations[0]?.target?.childNodes?.forEach(node => {
         const row = node as HTMLElement
         const item = row.dataset.id
-        if (item !== undefined) items.push(item)
+        if (isNotNil(item)) items.push(item)
       })
       onChangeRenderedRowsRef.current?.(items)
     })

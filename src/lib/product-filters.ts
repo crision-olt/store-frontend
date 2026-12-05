@@ -1,6 +1,8 @@
 import type { ColumnFiltersState } from '@tanstack/react-table'
 
 import type { ProductsQuery } from '@/lib/products-api'
+import { isNil } from '@/utils/is-nil'
+import { isNotNil } from '@/utils/is-not-nil'
 
 export type ProductFilterValues = {
   search: string
@@ -35,11 +37,11 @@ export function columnFiltersToProductFilters(
   const getValue = (id: string) => columnFilters.find(filter => filter.id === id)?.value
   const price = getValue('price')
   const minPrice =
-    typeof price === 'object' && price !== null && 'minPrice' in price
+    typeof price === 'object' && isNotNil(price) && 'minPrice' in price
       ? getStringValue(price.minPrice)
       : ''
   const maxPrice =
-    typeof price === 'object' && price !== null && 'maxPrice' in price
+    typeof price === 'object' && isNotNil(price) && 'maxPrice' in price
       ? getStringValue(price.maxPrice)
       : ''
 
@@ -59,7 +61,7 @@ function parsePrice(raw: string): number | undefined {
 }
 
 export function hasInvalidPrice(raw: string): boolean {
-  return raw.trim() !== '' && parsePrice(raw) === undefined
+  return raw.trim() !== '' && isNil(parsePrice(raw))
 }
 
 export function hasInvalidPriceRange(filters: ProductFilterValues): boolean {
@@ -68,7 +70,7 @@ export function hasInvalidPriceRange(filters: ProductFilterValues): boolean {
   return (
     hasInvalidPrice(filters.minPrice) ||
     hasInvalidPrice(filters.maxPrice) ||
-    (min !== undefined && max !== undefined && min > max)
+    (isNotNil(min) && isNotNil(max) && min > max)
   )
 }
 

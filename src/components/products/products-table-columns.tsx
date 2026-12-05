@@ -18,6 +18,7 @@ import {
 import type { Category, Subcategory } from '@/features/products/domain/catalog-types'
 import type { Product } from '@/features/products/domain/product'
 import { localizedName } from '@/lib/localized-name'
+import { isNil } from '@/utils/is-nil'
 
 export type ProductTableRow = Product & { isPending?: boolean }
 
@@ -37,7 +38,7 @@ function getTextFilterValues(value: unknown): string[] {
 }
 
 function getPriceRange(value: unknown): PriceRange {
-  if (typeof value !== 'object' || value === null) return { minPrice: '', maxPrice: '' }
+  if (typeof value !== 'object' || isNil(value)) return { minPrice: '', maxPrice: '' }
 
   return {
     minPrice: 'minPrice' in value && typeof value.minPrice === 'string' ? value.minPrice : '',
@@ -170,7 +171,7 @@ export function useProductColumns({
           id: 'subcategory',
           header: () => <Trans>Subcategory</Trans>,
           cell: ({ row }) =>
-            row.original.subcategoryName === null ? (
+            isNil(row.original.subcategoryName) ? (
               <span className="text-muted-foreground">—</span>
             ) : (
               localizedName(

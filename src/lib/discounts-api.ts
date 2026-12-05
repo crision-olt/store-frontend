@@ -2,6 +2,7 @@ import { z } from 'zod'
 
 import type { DiscountInput } from '@/features/discounts/domain/discount'
 import { resolveServiceUrl } from '@/lib/http'
+import { isNil } from '@/utils/is-nil'
 
 export type { Discount, DiscountInput } from '@/features/discounts/domain/discount'
 
@@ -39,8 +40,8 @@ export async function listDiscounts(signal: AbortSignal) {
 
 export async function saveDiscount(input: DiscountInput, id?: number) {
   return discountSchema.parse(
-    await request(id === undefined ? '/discounts' : `/discounts/${id}`, {
-      method: id === undefined ? 'POST' : 'PUT',
+    await request(isNil(id) ? '/discounts' : `/discounts/${id}`, {
+      method: isNil(id) ? 'POST' : 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(input),
     }),
