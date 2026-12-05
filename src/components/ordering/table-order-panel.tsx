@@ -80,16 +80,19 @@ export function TableOrderPanel({ number, staff, session, onClose, onClosed }: {
     </header>
     <section className="min-w-0 space-y-3 @lg:col-start-1 @lg:row-start-2 @lg:min-h-0 @lg:overflow-y-auto">
       <div ref={catalogHeading} tabIndex={-1} className="flex h-11 min-w-0 items-center outline-none">
-        {selectedCategory ? <nav aria-label={t`Product categories`} className="min-w-0 overflow-x-auto">
+        <nav aria-label={t`Product categories`} className="min-w-0 overflow-x-auto">
           <ol className="flex w-max items-center gap-x-1 text-sm">
             <li>
-              <Button type="button" variant="ghost" className="min-h-11 gap-1 px-2"
+              {selectedCategory ? <Button type="button" variant="ghost" className="min-h-11 gap-1 px-2"
                 onClick={() => { catalogHeading.current?.focus(); setCategoryId(undefined); setSubcategoryId(undefined); setSearch('') }}>
                 <House aria-hidden="true" className="size-4" />
                 {t`Categories`}
-              </Button>
+              </Button> : <span aria-current="page" className="inline-flex h-11 items-center gap-1 px-2 font-medium">
+                <House aria-hidden="true" className="size-4" />
+                {t`Categories`}
+              </span>}
             </li>
-            <li className="flex min-w-0 items-center gap-1">
+            {selectedCategory && <li className="flex min-w-0 items-center gap-1">
               <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
               {selectedSubcategory
                 ? <Button type="button" variant="ghost" className="min-h-11 px-2 text-start"
@@ -99,7 +102,7 @@ export function TableOrderPanel({ number, staff, session, onClose, onClosed }: {
                 : <span aria-current="page" className="px-2 font-medium">
                     {localizedName(selectedCategory.name, selectedCategory.nameEs, i18n.locale)}
                   </span>}
-            </li>
+            </li>}
             {selectedSubcategory && <li className="flex min-w-0 items-center gap-1">
               <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
               <span aria-current="page" className="px-2 font-medium">
@@ -107,7 +110,7 @@ export function TableOrderPanel({ number, staff, session, onClose, onClosed }: {
               </span>
             </li>}
           </ol>
-        </nav> : <h3 className="font-semibold">{t`Categories`}</h3>}
+        </nav>
       </div>
       {categories.isError || subcategories.isError ? <div>
         <p role="alert">{t`Could not load product categories.`}</p>
@@ -119,15 +122,13 @@ export function TableOrderPanel({ number, staff, session, onClose, onClosed }: {
             imageUrl={category.imageUrl} selected={categoryId === category.id}
             onClick={() => { catalogHeading.current?.focus(); setCategoryId(category.id); setSubcategoryId(undefined); setSearch('') }} />)}
         </div>}
-        {categoryId !== undefined && groups.length > 0 && <div className="space-y-3">
-          <h4 className="text-sm font-medium">{t`Subcategories`}</h4>
+        {categoryId !== undefined && groups.length > 0 &&
           <div className="grid grid-cols-2 gap-3" role="group" aria-label={t`Subcategories`}>
             {groups.map((group) => <CatalogGroupButton key={group.id}
               label={localizedName(group.name, group.nameEs, i18n.locale)}
               imageUrl={group.imageUrl} selected={subcategoryId === group.id}
               onClick={() => { catalogHeading.current?.focus(); setSubcategoryId(group.id) }} />)}
-          </div>
-        </div>}
+          </div>}
       </>}
       {categoryId !== undefined && <h4 className="border-t pt-3 text-sm font-medium">{t`Products`}</h4>}
       <Label htmlFor="order-product-search">{t`Search products`}</Label>
