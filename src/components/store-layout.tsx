@@ -5,6 +5,7 @@ import {
   Boxes,
   ClipboardList,
   FolderTree,
+  HeartPulse,
   Layers,
   LogOut,
   Map,
@@ -71,6 +72,7 @@ export function StoreLayout({
     { to: '/zone-maps', label: t`Zone maps`, icon: Map },
     { to: '/users', label: t`Users`, icon: Users },
     { to: '/access', label: t`Roles and permissions`, icon: ShieldCheck },
+    { to: '/status', label: t`Service status`, icon: HeartPulse },
   ]
 
   return (

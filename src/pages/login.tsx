@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useLingui } from '@lingui/react/macro'
 import { useForm } from 'react-hook-form'
-import { useNavigate, useLocation } from 'react-router-dom'
+import { Link, useNavigate, useLocation } from 'react-router-dom'
 
 import { AuthCard } from '@/components/auth/auth-card'
 import { TextField } from '@/components/auth/text-field'
@@ -90,6 +90,12 @@ export function LoginPage() {
           </Button>
         </FieldGroup>
       </form>
+      <Link
+        to="/status"
+        className="text-muted-foreground text-center text-sm underline underline-offset-4"
+      >
+        {t`Service status`}
+      </Link>
     </AuthCard>
   )
 }

@@ -10,6 +10,11 @@ products and close tables without recording payments in a full-window workspace.
 The **Invoices** page displays closed-table snapshots, including order attribution
 and opening/payment/closing times.
 
+The public **Service status** page (`/status`) checks whether the store service,
+database connection, and Redis Pub/Sub are reachable. It refreshes every 30
+seconds and is available from the sign-in page and store navigation. The database
+check does not verify tables or migrations.
+
 This guide explains how the implementation works, where its responsibilities live,
 and the tradeoffs of its design decisions. It describes current behavior, not a
 roadmap: storing discount definitions is not the same as applying them to invoices,

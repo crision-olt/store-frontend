@@ -10,6 +10,7 @@ import { OffersPage } from '@/pages/offers'
 import { OrderingPage } from '@/pages/ordering'
 import { ProductsPage } from '@/pages/products'
 import { RegisterPage } from '@/pages/register'
+import { StatusPage } from '@/pages/status'
 import { TablesPage } from '@/pages/tables'
 import { UsersPage } from '@/pages/users'
 import { ZoneMapPage } from '@/pages/zone-map'
@@ -18,6 +19,10 @@ import { ZonesPage } from '@/pages/zones'
 export default function App() {
   return (
     <Routes>
+      <Route
+        path="/status"
+        element={<StatusPage />}
+      />
       <Route
         path="/login"
         element={<LoginPage />}
