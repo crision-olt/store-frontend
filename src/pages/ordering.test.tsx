@@ -453,10 +453,14 @@ test('closes a table and exposes its invoice without claiming a payment', async 
 test('opens dashboard navigation on demand without leaving the full-window ordering page', async () => {
   renderOrdering()
   const user = await selectStaff()
+  expect(screen.queryByText('Customer reviews')).not.toBeInTheDocument()
   await user.click(screen.getByRole('button', { name: 'Enter fullscreen' }))
   expect(screen.queryByRole('button', { name: 'Enter fullscreen' })).not.toBeInTheDocument()
   await user.click(screen.getByRole('button', { name: 'Open navigation' }))
   expect(within(screen.getByRole('dialog')).getByRole('link', { name: 'Products' })).toBeVisible()
+  expect(
+    within(screen.getByRole('dialog')).getByRole('link', { name: 'Customer reviews' }),
+  ).toHaveAttribute('href', '/customer-reviews')
   await user.click(screen.getByRole('button', { name: 'Close navigation' }))
   await user.click(screen.getByRole('button', { name: /Table 1/ }))
   expect(screen.getByRole('complementary', { name: 'Table order' })).toBeVisible()

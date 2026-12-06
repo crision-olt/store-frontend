@@ -9,6 +9,7 @@ import {
   LogOut,
   Map,
   Menu,
+  MessageSquare,
   Percent,
   QrCode,
   Receipt,
@@ -59,6 +60,7 @@ export function StoreLayout({
   const links = [
     { to: '/ordering', label: t`Table ordering`, icon: ClipboardList },
     { to: '/invoices', label: t`Invoices`, icon: Receipt },
+    { to: '/customer-reviews', label: t`Customer reviews`, icon: MessageSquare },
     { to: '/products', label: t`Products`, icon: Boxes },
     { to: '/categories', label: t`Categories`, icon: FolderTree },
     { to: '/allergens', label: t`Allergens`, icon: Wheat },
