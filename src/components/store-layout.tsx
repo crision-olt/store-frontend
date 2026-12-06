@@ -121,10 +121,6 @@ export function StoreLayout({
                   </Dialog.Close>
                 </div>
                 <div className="min-h-0 flex-1 overflow-y-auto p-3">
-                  <section className="border-sidebar-border mb-3 border-b px-3 pb-4">
-                    <h3 className="mb-3 text-sm font-semibold">{t`Service status`}</h3>
-                    <ServiceStatus />
-                  </section>
                   <nav
                     aria-label={t`Store`}
                     className="space-y-1"
@@ -164,6 +160,12 @@ export function StoreLayout({
                   </nav>
                 </div>
                 <div className="border-sidebar-border flex flex-col gap-2 border-t p-3">
+                  <section
+                    aria-label={t`Service status`}
+                    className="px-2"
+                  >
+                    <ServiceStatus compact />
+                  </section>
                   <LanguageSwitcher />
                   <Button
                     variant="ghost"

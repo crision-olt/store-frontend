@@ -13,7 +13,9 @@ and opening/payment/closing times.
 The public **Service status** page (`/status`) is available from the sign-in page.
 After sign-in, the navigation menu shows the same service, database, and Redis
 Pub/Sub connection statuses without opening a separate page. Checks refresh every
-30 seconds while visible; the database check does not verify tables or migrations.
+30 seconds while visible. Blue dots indicate connected services, red indicates
+unavailable services, and gray indicates unknown or unconfigured connections.
+The database check does not verify tables or migrations.
 
 This guide explains how the implementation works, where its responsibilities live,
 and the tradeoffs of its design decisions. It describes current behavior, not a

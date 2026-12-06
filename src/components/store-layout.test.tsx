@@ -119,15 +119,20 @@ describe('store navigation', () => {
     await user.click(screen.getByRole('button', { name: 'Open navigation' }))
     const drawer = within(screen.getByRole('dialog', { name: 'Store' }))
     expect(await drawer.findByText('Store service')).toBeVisible()
-    expect(
-      within(drawer.getByText('Store service').closest('li')!).getByText('Connected'),
-    ).toBeVisible()
-    expect(
-      within(drawer.getByText('Database').closest('li')!).getByText('Unavailable'),
-    ).toBeVisible()
-    expect(
-      within(drawer.getByText('Redis').closest('li')!).getByText('Not configured'),
-    ).toBeVisible()
+    const status = drawer.getByRole('region', { name: 'Service status' })
+    const language = drawer.getByRole('combobox', { name: 'Language' })
+    expect(status.nextElementSibling).toBe(language)
+    const service = drawer.getByText('Store service').closest('li')!
+    const database = drawer.getByText('Database').closest('li')!
+    const redis = drawer.getByText('Redis').closest('li')!
+    expect(within(service).getByText('Connected')).toBeVisible()
+    expect(within(database).getByText('Unavailable')).toBeVisible()
+    expect(within(redis).getByText('Not configured')).toBeVisible()
+    expect(service.querySelector('[aria-hidden="true"]')).toHaveClass('bg-blue-600')
+    expect(database.querySelector('[aria-hidden="true"]')).toHaveClass('bg-red-600')
+    expect(redis.querySelector('[aria-hidden="true"]')).not.toHaveClass('bg-red-600')
+    expect(redis.querySelector('[aria-hidden="true"]')).not.toHaveClass('bg-blue-600')
+    expect(drawer.queryByRole('button', { name: 'Check again' })).not.toBeInTheDocument()
     expect(drawer.queryByRole('link', { name: 'Service status' })).not.toBeInTheDocument()
   })
 
@@ -137,8 +142,11 @@ describe('store navigation', () => {
     renderLayout('/products')
     await user.click(screen.getByRole('button', { name: 'Open navigation' }))
     const drawer = within(screen.getByRole('dialog', { name: 'Store' }))
-    expect(await drawer.findByText('Store service is unavailable.')).toBeVisible()
-    expect(drawer.getByRole('button', { name: 'Check again' })).toBeVisible()
+    const service = (await drawer.findByText('Store service')).closest('li')!
+    expect(within(service).getByText('Unavailable')).toBeVisible()
+    expect(service.querySelector('[aria-hidden="true"]')).toHaveClass('bg-red-600')
+    expect(within(drawer.getByText('Database').closest('li')!).getByText('Unknown')).toBeVisible()
+    expect(within(drawer.getByText('Redis').closest('li')!).getByText('Unknown')).toBeVisible()
   })
 
   it.each([

@@ -4,6 +4,7 @@ import { z } from 'zod'
 
 import { Button } from '@/components/ui/button'
 import { resolveServiceUrl } from '@/lib/http'
+import { cn } from '@/lib/utils'
 
 const statusSchema = z.object({
   service: z.literal('up'),
@@ -33,7 +34,16 @@ async function fetchStatus(signal: AbortSignal) {
   }
 }
 
-export function ServiceStatus() {
+type StatusValue = 'up' | 'down' | 'not-configured' | 'unknown'
+
+const dotClasses: Record<StatusValue, string> = {
+  up: 'bg-blue-600 dark:bg-blue-400',
+  down: 'bg-red-600 dark:bg-red-400',
+  'not-configured': 'bg-muted-foreground',
+  unknown: 'bg-muted-foreground',
+}
+
+export function ServiceStatus({ compact = false }: { compact?: boolean }) {
   const { t } = useLingui()
   const status = useQuery({
     queryKey: ['service-status'],
@@ -42,10 +52,49 @@ export function ServiceStatus() {
     retry: false,
   })
 
-  const label = (value: 'up' | 'down' | 'not-configured') => {
+  const label = (value: StatusValue) => {
     if (value === 'up') return t`Connected`
     if (value === 'down') return t`Unavailable`
-    return t`Not configured`
+    if (value === 'not-configured') return t`Not configured`
+    return t`Unknown`
+  }
+
+  if (compact) {
+    const values: { name: string; value: StatusValue }[] = [
+      {
+        name: t`Store service`,
+        value: status.isError ? 'down' : (status.data?.service ?? 'unknown'),
+      },
+      {
+        name: t`Database`,
+        value: status.isError ? 'unknown' : (status.data?.database ?? 'unknown'),
+      },
+      { name: t`Redis`, value: status.isError ? 'unknown' : (status.data?.redis ?? 'unknown') },
+    ]
+
+    return (
+      <ul
+        className="space-y-1 text-xs"
+        aria-live="polite"
+        role="list"
+      >
+        {values.map(({ name, value }) => (
+          <li
+            key={name}
+            className="flex items-center justify-between gap-2"
+          >
+            <span>{name}</span>
+            <span className="text-muted-foreground flex items-center gap-1.5">
+              <span>{label(value)}</span>
+              <span
+                aria-hidden="true"
+                className={cn('size-2 shrink-0 rounded-full', dotClasses[value])}
+              />
+            </span>
+          </li>
+        ))}
+      </ul>
+    )
   }
 
   return (

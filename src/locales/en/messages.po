@@ -1976,3 +1976,7 @@ msgstr "The service could not be checked from this browser."
 #: src/components/service-status.tsx
 msgid "Unavailable"
 msgstr "Unavailable"
+
+#: src/components/service-status.tsx
+msgid "Unknown"
+msgstr "Unknown"
