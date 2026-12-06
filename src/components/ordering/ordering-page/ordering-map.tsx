@@ -3,6 +3,8 @@ import { useCallback, useMemo, useState } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 
 import { TableOrderPanel } from '@/components/ordering/table-order-panel'
+import { StaffPendingRequestInbox } from '@/components/ordering/staff-pending-request-inbox'
+import { StaffCustomerReviews } from '@/components/ordering/staff-customer-reviews'
 import { ZoneMapCanvas } from '@/components/restaurant/zone-map-canvas'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
@@ -165,6 +167,8 @@ export function OrderingMap({
                 </Select>
               </>
             )}
+            {staff && <StaffPendingRequestInbox staffId={staff.id} />}
+            {staff && <StaffCustomerReviews />}
             <OrderingMapStaffSelector
               staff={staff}
               staffMembers={staffMembers}

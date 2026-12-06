@@ -7,6 +7,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 
+import { customerApi } from '@/features/customer/customer-api'
 import type { TableSession } from '@/features/ordering/domain/ordering'
 import { orderingUseCases } from '@/features/ordering/ordering'
 import type { ZoneMap } from '@/features/restaurant/domain/restaurant'
@@ -129,6 +130,7 @@ function mockBrowserFullscreen() {
 let browserFullscreen: ReturnType<typeof mockBrowserFullscreen>
 
 function renderOrdering(sessions: TableSession[] = []) {
+  vi.spyOn(customerApi, 'pending').mockResolvedValue([])
   i18n.loadAndActivate({ locale: 'en', messages: {} })
   const client = new QueryClient({
     defaultOptions: { queries: { staleTime: Infinity, retry: false } },

@@ -24,6 +24,7 @@ and displaying permissions is not the same as enforcing authorization.
 
 ## Reading guide
 
+- [Frontend and service coverage](#frontend-and-service-coverage)
 - [Run the application](#local-development)
 - [Null and undefined checks](#null-and-undefined-checks)
 - [Non-empty array checks](#non-empty-array-checks)
@@ -38,6 +39,34 @@ and displaying permissions is not the same as enforcing authorization.
 - [Excel export](#excel-export)
 - [Deployment requirements](#deployment-requirements)
 - [Verification and extending the application](#verification-and-extending-the-application)
+
+## Frontend and service coverage
+
+The companion `store-service` README documents the API and database setup.
+Keep both READMEs current when either application changes, including differences
+between service capabilities and user-facing flows.
+
+This is a source-level comparison of the whole application, not a runtime
+integration guarantee. A missing screen does not necessarily mean a feature
+needs one.
+
+| Area | Frontend | Service and differences |
+| --- | --- | --- |
+| Staff authentication | Registration, sign-in, sign-out and blocked-session handling. | Staff sessions and administrator approval for new registrations. |
+| Users and access | User management, roles and permission definitions. | Administrator-only user management and role/permission changes; permission definitions are not general action enforcement. |
+| Products and categories | Search, filtering, create, edit, archive, category and subcategory management. | Paginated product and category APIs. `GET /products/:id` is not used by the frontend. Neither side provides product restore. |
+| Catalog images | Upload and edit product, category and subcategory images. | Validates, stores and serves uploads; also accepts external image URLs. |
+| Allergens | Read-only allergen reference and product assignments. | Allergen catalog and product-allergen storage. |
+| Menus and promotions | Create/edit definitions and preview prices. | Stores definitions; neither side applies them to table orders. |
+| Invoice discounts | Create/edit definitions and eligible roles. | Stores definitions; neither side applies them to invoices. |
+| Tables, zones and maps | Configure tables and zones; place and edit zone-map elements. | Stores table, zone and map configuration and validates changes. |
+| Staff ordering | Select staff, add/decrease items, close tables and review invoices. | Stores audited orders and receipts; `GET /ordering/invoices/:id` is not used by the frontend, which uses the invoice list. |
+| Payments | Payment transport and a mutation hook exist, but the ordering screen has no payment controls. | Records full, equal-split and itemized payments; no payment-provider integration. |
+| Customer ordering | Public menu, Google sign-in, PIN access, requests, order/payment totals and reviews. | Separate customer sessions, table access, requests, reviews and abuse limits. |
+| Customer moderation | Staff approve/reject requests, reset PINs, view reviews and block/unblock customers. | Provides those operations. `GET /ordering/tables/:number/requests` is unused by the frontend, which uses the aggregate inbox. |
+| Excel export | Exports the filtered product-table snapshot. | Generates XLSX from submitted rows; it does not independently query the product catalog for this export. |
+| Service status and events | Displays connection status and responds to staff session and ordering events. | Exposes status and event streams; the simpler `GET /health` liveness endpoint is for infrastructure, not the status UI. |
+| Browser presentation | Fullscreen maps, language preference, table virtualization and other interaction state. | These are client-side capabilities rather than missing service endpoints. |
 
 ## Design decisions at a glance
 
@@ -94,7 +123,8 @@ when the stored value should also be normalized.
 
 2. Copy [.env.example](./.env.example) to `.env.local`. Set `AUTH_SERVICE_URL` to
    the browser-accessible service origin; the default example is
-   `http://localhost:3000`.
+   `http://localhost:3000`. Set `VITE_GOOGLE_CLIENT_ID` to the Google OAuth web
+   client ID configured for the frontend origin and in the service.
 3. Prepare the companion `store-service` database and start the service. Its
    `AUTH_FRONTEND_URL` must match the frontend origin, normally
    `http://localhost:5173`. Use the same hostname for both applications rather than
@@ -183,6 +213,7 @@ button. Amounts use the existing EUR convention and timestamps display in the
 browser's timezone.
 
 Registration asks for a first name; surname starts empty and color starts black.
+New staff registrations require administrator approval before sign-in.
 The Users page lets you edit both names and choose from nine named, muted colors
 with visual swatches. Existing users initially use the email prefix as their name
 until edited. New order/payment snapshots retain the full name at that moment;
@@ -192,6 +223,24 @@ Stale mutations are rejected without overwriting newer orders. Review refreshed
 data before retrying. After a network failure, reload before retrying to determine
 whether the change was recorded. Offers, invoice-wide discounts, refunds, kitchen
 workflow, reservations and payment-provider integrations are not part of this flow.
+
+### Customer ordering
+
+The table QR opens `/customer/table/:number`, where the menu is public. Customers
+sign in with Google before using a six-digit table PIN to access the table, request
+items, see order and payment totals, or leave eligible reviews. Staff approve or
+reject requests, reset a table PIN when necessary, and can block or unblock customer
+accounts from the customer requests panel. Blocking does not automatically decide
+existing requests.
+
+The service limits a browser to one open table and 10 item requests per five
+minutes. Clearing browser storage or changing browsers bypasses these limits;
+neither Google sign-in nor the QR proves physical presence. Staff should verify
+the guest is at the table before approval.
+
+Configure `VITE_GOOGLE_CLIENT_ID` to match the service's `GOOGLE_CLIENT_ID` and
+register the frontend origin with Google. The service README lists the required
+customer-account and visit migrations and `CUSTOMER_VISIT_SECRET` setup.
 
 ### Category images
 
@@ -426,9 +475,9 @@ it to service query parameters. The product table uses manual filtering/sorting:
 the server determines which records match and their order instead of the table
 reapplying those operations to a partial result.
 
-Products are not paged in the UI because restaurants are expected to have no more
-than 100 products. The API supports pagination, while the frontend loads the
-complete matching result for the product table and full-result export.
+Products are not paged in the UI. The API supports pagination, while the
+frontend loads the complete matching result for the product table and
+full-result export.
 [listAllProducts](./src/lib/products-api.ts) requests pages of 100 sequentially until
 the reported total is reached. If a page is empty before completion, it throws
 instead of presenting a truncated result as complete.
@@ -726,10 +775,10 @@ can reject an operation with `409`, and the interface explains possible protecti
 duplication, or assignment conflicts rather than pretending the write succeeded.
 
 **Current authorization boundary:** `RequireAuth` verifies a session; it does not
-gate routes by role or permission. The companion service currently documents role
-and permission records as metadata and requires authentication, not an
-`access:manage` permission, for these endpoints. Do not assume that hiding controls
-or configuring permissions creates an authorization boundary.
+hide routes by role or permission. The service restricts user management and
+role/permission changes to administrators; active staff may read roles and
+permissions. Permission records themselves are not a general authorization
+mechanism for other actions. Hiding controls is not an authorization boundary.
 
 The service's seeded default role is used by public registration. Its README
 documents protected-role rules and initial administrator bootstrapping.
@@ -771,6 +820,7 @@ point for application paths such as `/products` and `/users`, not return a file
 | Requirement                                              | Why it matters                                                                |
 | -------------------------------------------------------- | ----------------------------------------------------------------------------- |
 | Set `AUTH_SERVICE_URL` at frontend build time.           | Vite embeds it in the generated JavaScript.                                   |
+| Set `VITE_GOOGLE_CLIENT_ID` at frontend build time.      | Customer sign-in must use the same Google OAuth client ID as the service.      |
 | Set service `AUTH_FRONTEND_URL` to the browser origin.   | Credentialed CORS must allow the actual frontend origin.                      |
 | Use compatible sites/hostnames for frontend and service. | The service uses a `SameSite=Lax` session cookie.                             |
 | Use HTTPS in production.                                 | The service marks production cookies `Secure`.                                |

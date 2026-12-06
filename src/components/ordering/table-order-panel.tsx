@@ -5,6 +5,7 @@ import { Navigate, useLocation } from 'react-router-dom'
 
 import { CatalogGroupButton } from '@/components/ordering/catalog-group-button'
 import { OrderReceipt } from '@/components/ordering/order-receipt'
+import { VisitCodeControl } from '@/components/ordering/visit-code-control'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -316,6 +317,7 @@ export function TableOrderPanel({
         <div className="flex min-w-0 flex-col gap-5 @lg:col-start-2 @lg:row-span-2 @lg:row-start-1 @lg:min-h-0 @lg:border-s @lg:ps-5">
           <section className="flex min-h-0 flex-1 flex-col gap-3 border-t pt-4 @lg:border-t-0 @lg:pt-0">
             <h3 className="font-semibold @lg:flex @lg:min-h-11 @lg:items-center @lg:pr-11">{t`Current order`}</h3>
+            <VisitCodeControl number={number} staffId={staff.id} session={session} />
             {mutationError && (
               <p
                 role="alert"

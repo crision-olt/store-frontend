@@ -39,4 +39,7 @@ test('requires a first name at registration without asking for surname or color'
       firstName: 'Alex',
     }),
   )
+  expect(await screen.findByRole('status')).toHaveTextContent(
+    'Your account is awaiting administrator approval. You can sign in once it has been approved.',
+  )
 })

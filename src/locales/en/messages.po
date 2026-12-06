@@ -7,6 +7,57 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: en\n"
 
+msgid "Block {email}"
+msgstr "Block {email}"
+
+msgid "Unblock {email}"
+msgstr "Unblock {email}"
+
+msgid "Block {email} from accessing tables and ordering?"
+msgstr "Block {email} from accessing tables and ordering?"
+
+msgid "Loading customers..."
+msgstr "Loading customers..."
+
+msgid "Could not load customers."
+msgstr "Could not load customers."
+
+msgid "No customers yet."
+msgstr "No customers yet."
+
+msgid "Could not change the customer status."
+msgstr "Could not change the customer status."
+
+msgid "Manage customers"
+msgstr "Manage customers"
+
+msgid "Google sign-in is unavailable. Please try again later."
+msgstr "Google sign-in is unavailable. Please try again later."
+
+msgid "Could not sign out:"
+msgstr "Could not sign out:"
+
+msgid "Checking your account..."
+msgstr "Checking your account..."
+
+msgid "Sign in to unlock your table."
+msgstr "Sign in to unlock your table."
+
+msgid "Your customer account is blocked."
+msgstr "Your customer account is blocked."
+
+msgid "Could not sign in:"
+msgstr "Could not sign in:"
+
+msgid "Could not check your account:"
+msgstr "Could not check your account:"
+
+msgid "New registrations appear as blocked. Unblock an account to approve it."
+msgstr "New registrations appear as blocked. Unblock an account to approve it."
+
+msgid "Your account is awaiting administrator approval. You can sign in once it has been approved."
+msgstr "Your account is awaiting administrator approval. You can sign in once it has been approved."
+
 #: src/components/products/create-product-dialog.tsx:142
 msgid "A product with this SKU already exists."
 msgstr "A product with this SKU already exists."
@@ -2007,3 +2058,280 @@ msgstr "Could not upload image. Please try again or change the URL."
 #: src/components/products/catalog-image-field.tsx
 msgid "Image storage is full. Contact an administrator."
 msgstr "Image storage is full. Contact an administrator."
+
+#. placeholder {0}: item.paidQuantity
+#: src/pages/customer-table.tsx:237
+msgid "{0} paid by item"
+msgstr "{0} paid by item"
+
+#: src/components/ordering/staff-pending-request-inbox.tsx:46
+msgid "Approve"
+msgstr "Approve"
+
+#: src/pages/customer-table.tsx:214
+msgid "Ask a staff member for your visit code to order and see your table’s bill."
+msgstr "Ask a staff member for your visit code to order and see your table’s bill."
+
+#: src/pages/customer-table.tsx:171
+msgid "At your table"
+msgstr "At your table"
+
+#: src/pages/customer-table.tsx:260
+msgid "Awaiting staff"
+msgstr "Awaiting staff"
+
+#: src/pages/customer-table.tsx:39
+msgid "Choose a rating"
+msgstr "Choose a rating"
+
+#: src/components/ordering/staff-pending-request-inbox.tsx:36
+msgid "Confirm the guest is at the table before approving."
+msgstr "Confirm the guest is at the table before approving."
+
+#: src/pages/customer-table.tsx:265
+msgid "Could not check review eligibility:"
+msgstr "Could not check review eligibility:"
+
+#: src/components/ordering/staff-pending-request-inbox.tsx:54
+msgid "Could not decide the request:"
+msgstr "Could not decide the request:"
+
+#: src/components/ordering/staff-pending-request-inbox.tsx:38
+msgid "Could not load customer requests."
+msgstr "Could not load customer requests."
+
+#: src/components/ordering/staff-customer-reviews.tsx:25
+msgid "Could not load customer reviews."
+msgstr "Could not load customer reviews."
+
+#: src/pages/customer-table.tsx:254
+msgid "Could not load requests:"
+msgstr "Could not load requests:"
+
+#: src/components/ordering/visit-code-control.tsx:73
+msgid "Could not load the customer visit:"
+msgstr "Could not load the customer visit:"
+
+#: src/pages/customer-table.tsx:191
+msgid "Could not load the menu:"
+msgstr "Could not load the menu:"
+
+#: src/pages/customer-table.tsx:226
+msgid "Could not load your table:"
+msgstr "Could not load your table:"
+
+#: src/pages/customer-table.tsx:194
+msgid "Could not send your request:"
+msgstr "Could not send your request:"
+
+#: src/pages/customer-table.tsx:49
+msgid "Could not submit your review:"
+msgstr "Could not submit your review:"
+
+#: src/pages/customer-table.tsx:221
+msgid "Could not unlock the table:"
+msgstr "Could not unlock the table:"
+
+#: src/components/ordering/visit-code-control.tsx:68
+msgid "Customer menu QR for table {number}"
+msgstr "Customer menu QR for table {number}"
+
+#: src/components/ordering/staff-pending-request-inbox.tsx:33
+msgid "Customer requests"
+msgstr "Customer requests"
+
+#: src/components/ordering/staff-customer-reviews.tsx:21
+msgid "Customer reviews"
+msgstr "Customer reviews"
+
+#: src/components/ordering/visit-code-control.tsx:49
+msgid "Customer visit"
+msgstr "Customer visit"
+
+#: src/pages/customer-table.tsx:188
+msgid "Explore the menu"
+msgstr "Explore the menu"
+
+#: src/pages/customer-table.tsx:177
+msgid "Explore the menu, request your favourites, and keep track of your table."
+msgstr "Explore the menu, request your favourites, and keep track of your table."
+
+#: src/pages/customer-table.tsx:34
+msgid "Leave a review"
+msgstr "Leave a review"
+
+#: src/pages/customer-table.tsx:190
+msgid "Loading menu..."
+msgstr "Loading menu..."
+
+#: src/components/ordering/staff-pending-request-inbox.tsx:37
+msgid "Loading requests..."
+msgstr "Loading requests..."
+
+#: src/components/ordering/staff-customer-reviews.tsx:24
+msgid "Loading reviews..."
+msgstr "Loading reviews..."
+
+#: src/pages/customer-table.tsx:225
+msgid "Loading your table..."
+msgstr "Loading your table..."
+
+#: src/pages/customer-table.tsx:187
+msgid "Made for sharing"
+msgstr "Made for sharing"
+
+#: src/components/ordering/staff-customer-reviews.tsx:23
+msgid "Most recent 100 reviews"
+msgstr "Most recent 100 reviews"
+
+#: src/pages/customer-table.tsx:231
+msgid "No approved items yet."
+msgstr "No approved items yet."
+
+#: src/components/ordering/staff-pending-request-inbox.tsx:39
+msgid "No pending requests."
+msgstr "No pending requests."
+
+#: src/components/ordering/staff-customer-reviews.tsx:26
+msgid "No reviews yet."
+msgstr "No reviews yet."
+
+#: src/pages/customer-table.tsx:260
+msgid "Not accepted"
+msgstr "Not accepted"
+
+#: src/pages/customer-table.tsx:269
+msgid "Once staff approve an order from this device, you can review products and your experience."
+msgstr "Once staff approve an order from this device, you can review products and your experience."
+
+#: src/components/ordering/visit-code-control.tsx:63
+msgid "Open permanent customer menu link"
+msgstr "Open permanent customer menu link"
+
+#: src/pages/customer-table.tsx:230
+msgid "Ordered"
+msgstr "Ordered"
+
+#. placeholder {0}: item.paidQuantity
+#. placeholder {1}: item.quantity - item.paidQuantity
+#: src/pages/customer-table.tsx:239
+msgid "Paid: {0} · Unpaid: {1}"
+msgstr "Paid: {0} · Unpaid: {1}"
+
+#: src/pages/customer-table.tsx:88
+msgid "Quantity"
+msgstr "Quantity"
+
+#: src/pages/customer-table.tsx:37
+msgid "Rating"
+msgstr "Rating"
+
+#: src/components/ordering/staff-pending-request-inbox.tsx:49
+msgid "Reject"
+msgstr "Reject"
+
+#: src/pages/customer-table.tsx:92
+msgid "Request item"
+msgstr "Request item"
+
+#: src/pages/customer-table.tsx:193
+msgid "Request sent. Staff will confirm it shortly."
+msgstr "Request sent. Staff will confirm it shortly."
+
+#: src/pages/customer-table.tsx:257
+msgid "Requests"
+msgstr "Requests"
+
+#: src/pages/customer-table.tsx:179
+msgid "Requests are confirmed by staff"
+msgstr "Requests are confirmed by staff"
+
+#: src/components/ordering/staff-customer-reviews.tsx:30
+msgid "Restaurant"
+msgstr "Restaurant"
+
+#: src/components/ordering/visit-code-control.tsx:66
+msgid "Show permanent table QR"
+msgstr "Show permanent table QR"
+
+#: src/pages/customer-table.tsx:251
+msgid "Some payments are shared across the table and cannot be assigned to individual items."
+msgstr "Some payments are shared across the table and cannot be assigned to individual items."
+
+#: src/pages/customer-table.tsx:176
+msgid "Something delicious awaits."
+msgstr "Something delicious awaits."
+
+#: src/components/ordering/visit-code-control.tsx:53
+msgid "Start a visit to create a customer code."
+msgstr "Start a visit to create a customer code."
+
+#: src/components/ordering/visit-code-control.tsx:58
+msgid "Start visit"
+msgstr "Start visit"
+
+#: src/pages/customer-table.tsx:47
+msgid "Submit review"
+msgstr "Submit review"
+
+#: src/pages/customer-table.tsx:48
+msgid "Thank you for your review."
+msgstr "Thank you for your review."
+
+#: src/pages/customer-table.tsx:192
+msgid "The menu is currently empty."
+msgstr "The menu is currently empty."
+
+#: src/pages/customer-table.tsx:284
+msgid "This table link is invalid."
+msgstr "This table link is invalid."
+
+#: src/pages/customer-table.tsx:220
+msgid "Unlock table"
+msgstr "Unlock table"
+
+#: src/pages/customer-table.tsx:217
+msgid "Visit code"
+msgstr "Visit code"
+
+#: src/pages/customer-table.tsx:44
+msgid "Why?"
+msgstr "Why?"
+
+#: src/pages/customer-table.tsx:215
+msgid "Your previous visit has ended. Ask staff for a new code."
+msgstr "Your previous visit has ended. Ask staff for a new code."
+
+#: src/pages/customer-table.tsx:211
+msgid "Your table"
+msgstr "Your table"
+
+msgid "Customers choose and share their own PIN."
+msgstr "Customers choose and share their own PIN."
+
+msgid "Reset table PIN"
+msgstr "Reset table PIN"
+
+msgid "Resetting signs out all customers. The next customer chooses a new PIN."
+msgstr "Resetting signs out all customers. The next customer chooses a new PIN."
+
+msgid "Confirm reset"
+msgstr "Confirm reset"
+
+msgid "PIN reset. The next customer can choose a new PIN."
+msgstr "PIN reset. The next customer can choose a new PIN."
+
+msgid "Could not reset the table PIN:"
+msgstr "Could not reset the table PIN:"
+
+msgid "Menu categories"
+msgstr "Menu categories"
+
+msgid "The first customer chooses a six-digit PIN and shares it with the table. Otherwise, enter the PIN shared with you."
+msgstr "The first customer chooses a six-digit PIN and shares it with the table. Otherwise, enter the PIN shared with you."
+
+msgid "Your access has ended or the PIN was reset. Enter the current PIN to continue."
+msgstr "Your access has ended or the PIN was reset. Enter the current PIN to continue."
+
+msgid "Table PIN"
+msgstr "Table PIN"

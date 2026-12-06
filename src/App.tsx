@@ -27,6 +27,9 @@ const OffersPage = lazy(() =>
 const OrderingPage = lazy(() =>
   import('@/pages/ordering').then(module => ({ default: module.OrderingPage })),
 )
+const CustomerTablePage = lazy(() =>
+  import('@/pages/customer-table').then(module => ({ default: module.CustomerTablePage })),
+)
 const ProductsPage = lazy(() =>
   import('@/pages/products').then(module => ({ default: module.ProductsPage })),
 )
@@ -94,6 +97,7 @@ export default function App() {
           path="/ordering"
           element={<OrderingPage />}
         />
+        <Route path="/customer/table/:number" element={<CustomerTablePage />} />
         <Route
           path="/invoices"
           element={<InvoicesPage />}

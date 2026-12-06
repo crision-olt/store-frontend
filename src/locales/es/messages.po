@@ -7,6 +7,57 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: es\n"
 
+msgid "Block {email}"
+msgstr "Bloquear a {email}"
+
+msgid "Unblock {email}"
+msgstr "Desbloquear a {email}"
+
+msgid "Block {email} from accessing tables and ordering?"
+msgstr "¿Bloquear a {email} para impedir que acceda a las mesas y haga pedidos?"
+
+msgid "Loading customers..."
+msgstr "Cargando clientes..."
+
+msgid "Could not load customers."
+msgstr "No se pudieron cargar los clientes."
+
+msgid "No customers yet."
+msgstr "Aún no hay clientes."
+
+msgid "Could not change the customer status."
+msgstr "No se pudo cambiar el estado del cliente."
+
+msgid "Manage customers"
+msgstr "Gestionar clientes"
+
+msgid "Google sign-in is unavailable. Please try again later."
+msgstr "El inicio de sesión con Google no está disponible. Inténtalo más tarde."
+
+msgid "Could not sign out:"
+msgstr "No se pudo cerrar sesión:"
+
+msgid "Checking your account..."
+msgstr "Comprobando tu cuenta..."
+
+msgid "Sign in to unlock your table."
+msgstr "Inicia sesión para desbloquear tu mesa."
+
+msgid "Your customer account is blocked."
+msgstr "Tu cuenta de cliente está bloqueada."
+
+msgid "Could not sign in:"
+msgstr "No se pudo iniciar sesión:"
+
+msgid "Could not check your account:"
+msgstr "No se pudo comprobar tu cuenta:"
+
+msgid "New registrations appear as blocked. Unblock an account to approve it."
+msgstr "Los nuevos registros aparecen bloqueados. Desbloquea una cuenta para aprobarla."
+
+msgid "Your account is awaiting administrator approval. You can sign in once it has been approved."
+msgstr "Tu cuenta está pendiente de aprobación por un administrador. Podrás iniciar sesión cuando sea aprobada."
+
 #: src/components/products/create-product-dialog.tsx:142
 msgid "A product with this SKU already exists."
 msgstr "Ya existe un producto con este SKU."
@@ -2007,3 +2058,280 @@ msgstr "No se pudo subir la imagen. Inténtalo de nuevo o cambia la URL."
 #: src/components/products/catalog-image-field.tsx
 msgid "Image storage is full. Contact an administrator."
 msgstr "El almacenamiento de imágenes está lleno. Contacta con un administrador."
+
+#. placeholder {0}: item.paidQuantity
+#: src/pages/customer-table.tsx:237
+msgid "{0} paid by item"
+msgstr "{0} pagado por producto"
+
+#: src/components/ordering/staff-pending-request-inbox.tsx:46
+msgid "Approve"
+msgstr "Aprobar"
+
+#: src/pages/customer-table.tsx:214
+msgid "Ask a staff member for your visit code to order and see your table’s bill."
+msgstr "Solicita al personal el código de tu visita para pedir y consultar la cuenta de tu mesa."
+
+#: src/pages/customer-table.tsx:171
+msgid "At your table"
+msgstr "En tu mesa"
+
+#: src/pages/customer-table.tsx:260
+msgid "Awaiting staff"
+msgstr "Pendiente de confirmación"
+
+#: src/pages/customer-table.tsx:39
+msgid "Choose a rating"
+msgstr "Selecciona una valoración"
+
+#: src/components/ordering/staff-pending-request-inbox.tsx:36
+msgid "Confirm the guest is at the table before approving."
+msgstr "Confirma que el cliente está en la mesa antes de aprobar."
+
+#: src/pages/customer-table.tsx:265
+msgid "Could not check review eligibility:"
+msgstr "No se pudo comprobar si puedes dejar una reseña:"
+
+#: src/components/ordering/staff-pending-request-inbox.tsx:54
+msgid "Could not decide the request:"
+msgstr "No se pudo procesar la solicitud:"
+
+#: src/components/ordering/staff-pending-request-inbox.tsx:38
+msgid "Could not load customer requests."
+msgstr "No se pudieron cargar las solicitudes de los clientes."
+
+#: src/components/ordering/staff-customer-reviews.tsx:25
+msgid "Could not load customer reviews."
+msgstr "No se pudieron cargar las reseñas de los clientes."
+
+#: src/pages/customer-table.tsx:254
+msgid "Could not load requests:"
+msgstr "No se pudieron cargar las solicitudes:"
+
+#: src/components/ordering/visit-code-control.tsx:73
+msgid "Could not load the customer visit:"
+msgstr "No se pudo cargar la visita del cliente:"
+
+#: src/pages/customer-table.tsx:191
+msgid "Could not load the menu:"
+msgstr "No se pudo cargar la carta:"
+
+#: src/pages/customer-table.tsx:226
+msgid "Could not load your table:"
+msgstr "No se pudo cargar tu mesa:"
+
+#: src/pages/customer-table.tsx:194
+msgid "Could not send your request:"
+msgstr "No se pudo enviar tu solicitud:"
+
+#: src/pages/customer-table.tsx:49
+msgid "Could not submit your review:"
+msgstr "No se pudo enviar tu reseña:"
+
+#: src/pages/customer-table.tsx:221
+msgid "Could not unlock the table:"
+msgstr "No se pudo acceder a la mesa:"
+
+#: src/components/ordering/visit-code-control.tsx:68
+msgid "Customer menu QR for table {number}"
+msgstr "Código QR de la carta para la mesa {number}"
+
+#: src/components/ordering/staff-pending-request-inbox.tsx:33
+msgid "Customer requests"
+msgstr "Solicitudes de clientes"
+
+#: src/components/ordering/staff-customer-reviews.tsx:21
+msgid "Customer reviews"
+msgstr "Reseñas de clientes"
+
+#: src/components/ordering/visit-code-control.tsx:49
+msgid "Customer visit"
+msgstr "Visita del cliente"
+
+#: src/pages/customer-table.tsx:188
+msgid "Explore the menu"
+msgstr "Explora la carta"
+
+#: src/pages/customer-table.tsx:177
+msgid "Explore the menu, request your favourites, and keep track of your table."
+msgstr "Explora la carta, solicita tus productos favoritos y consulta el estado de tu mesa."
+
+#: src/pages/customer-table.tsx:34
+msgid "Leave a review"
+msgstr "Dejar una reseña"
+
+#: src/pages/customer-table.tsx:190
+msgid "Loading menu..."
+msgstr "Cargando la carta..."
+
+#: src/components/ordering/staff-pending-request-inbox.tsx:37
+msgid "Loading requests..."
+msgstr "Cargando solicitudes..."
+
+#: src/components/ordering/staff-customer-reviews.tsx:24
+msgid "Loading reviews..."
+msgstr "Cargando reseñas..."
+
+#: src/pages/customer-table.tsx:225
+msgid "Loading your table..."
+msgstr "Cargando tu mesa..."
+
+#: src/pages/customer-table.tsx:187
+msgid "Made for sharing"
+msgstr "Para compartir"
+
+#: src/components/ordering/staff-customer-reviews.tsx:23
+msgid "Most recent 100 reviews"
+msgstr "Las 100 reseñas más recientes"
+
+#: src/pages/customer-table.tsx:231
+msgid "No approved items yet."
+msgstr "Todavía no hay productos aprobados."
+
+#: src/components/ordering/staff-pending-request-inbox.tsx:39
+msgid "No pending requests."
+msgstr "No hay solicitudes pendientes."
+
+#: src/components/ordering/staff-customer-reviews.tsx:26
+msgid "No reviews yet."
+msgstr "Todavía no hay reseñas."
+
+#: src/pages/customer-table.tsx:260
+msgid "Not accepted"
+msgstr "No aceptado"
+
+#: src/pages/customer-table.tsx:269
+msgid "Once staff approve an order from this device, you can review products and your experience."
+msgstr "Cuando el personal apruebe un pedido desde este dispositivo, podrás valorar los productos y tu experiencia."
+
+#: src/components/ordering/visit-code-control.tsx:63
+msgid "Open permanent customer menu link"
+msgstr "Abrir el enlace permanente de la carta"
+
+#: src/pages/customer-table.tsx:230
+msgid "Ordered"
+msgstr "Pedido"
+
+#. placeholder {0}: item.paidQuantity
+#. placeholder {1}: item.quantity - item.paidQuantity
+#: src/pages/customer-table.tsx:239
+msgid "Paid: {0} · Unpaid: {1}"
+msgstr "Pagado: {0} · Pendiente: {1}"
+
+#: src/pages/customer-table.tsx:88
+msgid "Quantity"
+msgstr "Cantidad"
+
+#: src/pages/customer-table.tsx:37
+msgid "Rating"
+msgstr "Valoración"
+
+#: src/components/ordering/staff-pending-request-inbox.tsx:49
+msgid "Reject"
+msgstr "Rechazar"
+
+#: src/pages/customer-table.tsx:92
+msgid "Request item"
+msgstr "Solicitar producto"
+
+#: src/pages/customer-table.tsx:193
+msgid "Request sent. Staff will confirm it shortly."
+msgstr "Solicitud enviada. El personal la confirmará en breve."
+
+#: src/pages/customer-table.tsx:257
+msgid "Requests"
+msgstr "Solicitudes"
+
+#: src/pages/customer-table.tsx:179
+msgid "Requests are confirmed by staff"
+msgstr "El personal confirma las solicitudes"
+
+#: src/components/ordering/staff-customer-reviews.tsx:30
+msgid "Restaurant"
+msgstr "Restaurante"
+
+#: src/components/ordering/visit-code-control.tsx:66
+msgid "Show permanent table QR"
+msgstr "Mostrar el QR permanente de la mesa"
+
+#: src/pages/customer-table.tsx:251
+msgid "Some payments are shared across the table and cannot be assigned to individual items."
+msgstr "Algunos pagos se comparten entre toda la mesa y no pueden asignarse a productos individuales."
+
+#: src/pages/customer-table.tsx:176
+msgid "Something delicious awaits."
+msgstr "Te espera algo delicioso."
+
+#: src/components/ordering/visit-code-control.tsx:53
+msgid "Start a visit to create a customer code."
+msgstr "Inicia una visita para crear un código para el cliente."
+
+#: src/components/ordering/visit-code-control.tsx:58
+msgid "Start visit"
+msgstr "Iniciar visita"
+
+#: src/pages/customer-table.tsx:47
+msgid "Submit review"
+msgstr "Enviar reseña"
+
+#: src/pages/customer-table.tsx:48
+msgid "Thank you for your review."
+msgstr "Gracias por tu reseña."
+
+#: src/pages/customer-table.tsx:192
+msgid "The menu is currently empty."
+msgstr "La carta está vacía en este momento."
+
+#: src/pages/customer-table.tsx:284
+msgid "This table link is invalid."
+msgstr "El enlace de esta mesa no es válido."
+
+#: src/pages/customer-table.tsx:220
+msgid "Unlock table"
+msgstr "Acceder a la mesa"
+
+#: src/pages/customer-table.tsx:217
+msgid "Visit code"
+msgstr "Código de visita"
+
+#: src/pages/customer-table.tsx:44
+msgid "Why?"
+msgstr "¿Por qué?"
+
+#: src/pages/customer-table.tsx:215
+msgid "Your previous visit has ended. Ask staff for a new code."
+msgstr "Tu visita anterior ha terminado. Solicita un nuevo código al personal."
+
+#: src/pages/customer-table.tsx:211
+msgid "Your table"
+msgstr "Tu mesa"
+
+msgid "Customers choose and share their own PIN."
+msgstr "Los clientes eligen y comparten su propio PIN."
+
+msgid "Reset table PIN"
+msgstr "Restablecer PIN de la mesa"
+
+msgid "Resetting signs out all customers. The next customer chooses a new PIN."
+msgstr "Al restablecer el PIN, se cerrará el acceso de todos los clientes. El siguiente cliente elegirá un PIN nuevo."
+
+msgid "Confirm reset"
+msgstr "Confirmar restablecimiento"
+
+msgid "PIN reset. The next customer can choose a new PIN."
+msgstr "PIN restablecido. El siguiente cliente puede elegir un PIN nuevo."
+
+msgid "Could not reset the table PIN:"
+msgstr "No se pudo restablecer el PIN de la mesa:"
+
+msgid "Menu categories"
+msgstr "Categorías del menú"
+
+msgid "The first customer chooses a six-digit PIN and shares it with the table. Otherwise, enter the PIN shared with you."
+msgstr "El primer cliente elige un PIN de seis dígitos y lo comparte con la mesa. Si no eres el primero, introduce el PIN que te han compartido."
+
+msgid "Your access has ended or the PIN was reset. Enter the current PIN to continue."
+msgstr "Tu acceso ha terminado o se ha restablecido el PIN. Introduce el PIN actual para continuar."
+
+msgid "Table PIN"
+msgstr "PIN de la mesa"

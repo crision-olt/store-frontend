@@ -1,7 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useLingui } from '@lingui/react/macro'
 import { useForm } from 'react-hook-form'
-import { useNavigate, useLocation } from 'react-router-dom'
+import { useState } from 'react'
+import { useLocation } from 'react-router-dom'
 
 import { AuthCard } from '@/components/auth/auth-card'
 import { TextField } from '@/components/auth/text-field'
@@ -13,7 +14,7 @@ import { getRegisterSchema, type RegisterValues } from '@/lib/auth-schemas'
 import { getRedirectParam, buildLinkWithRedirect } from '@/lib/redirect'
 
 export function RegisterPage() {
-  const navigate = useNavigate()
+  const [submitted, setSubmitted] = useState(false)
   const location = useLocation()
   const { i18n, t } = useLingui()
   const redirect = getRedirectParam(location)
@@ -33,7 +34,7 @@ export function RegisterPage() {
         password: values.password,
         firstName: values.firstName,
       })
-      navigate(redirect || '/')
+      setSubmitted(true)
     } catch (error) {
       console.error('Registration request failed', error)
       setError('root', { type: 'server' })
@@ -48,7 +49,9 @@ export function RegisterPage() {
       footerLink={buildLinkWithRedirect('/login', redirect)}
       footerLabel={t`Sign in`}
     >
-      <form
+      {submitted ? (
+        <p role="status">{t`Your account is awaiting administrator approval. You can sign in once it has been approved.`}</p>
+      ) : <form
         onSubmit={handleSubmit(onSubmit)}
         noValidate
       >
@@ -88,7 +91,7 @@ export function RegisterPage() {
             {formState.isSubmitting ? t`Creating account…` : t`Create account`}
           </Button>
         </FieldGroup>
-      </form>
+      </form>}
     </AuthCard>
   )
 }
