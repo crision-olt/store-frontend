@@ -5,7 +5,6 @@ import {
   Boxes,
   ClipboardList,
   FolderTree,
-  HeartPulse,
   Layers,
   LogOut,
   Map,
@@ -25,6 +24,7 @@ import type { ReactNode } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
 
 import { LanguageSwitcher } from '@/components/language-switcher'
+import { ServiceStatus } from '@/components/service-status'
 import { Button } from '@/components/ui/button'
 import { useLogout } from '@/features/auth/hooks'
 import { useSessionGuard } from '@/hooks/use-session-guard'
@@ -72,7 +72,6 @@ export function StoreLayout({
     { to: '/zone-maps', label: t`Zone maps`, icon: Map },
     { to: '/users', label: t`Users`, icon: Users },
     { to: '/access', label: t`Roles and permissions`, icon: ShieldCheck },
-    { to: '/status', label: t`Service status`, icon: HeartPulse },
   ]
 
   return (
@@ -121,43 +120,49 @@ export function StoreLayout({
                     <X aria-hidden="true" />
                   </Dialog.Close>
                 </div>
-                <nav
-                  aria-label={t`Store`}
-                  className="flex-1 space-y-1 overflow-y-auto p-3"
-                >
-                  {links.map(({ to, label, icon: Icon }) => (
-                    <NavLink
-                      key={to}
-                      to={to}
-                      onClick={event => {
-                        if (
-                          event.button === 0 &&
-                          !event.metaKey &&
-                          !event.ctrlKey &&
-                          !event.shiftKey &&
-                          to === '/ordering'
-                        ) {
-                          requestOrderingFullscreen()
+                <div className="min-h-0 flex-1 overflow-y-auto p-3">
+                  <section className="border-sidebar-border mb-3 border-b px-3 pb-4">
+                    <h3 className="mb-3 text-sm font-semibold">{t`Service status`}</h3>
+                    <ServiceStatus />
+                  </section>
+                  <nav
+                    aria-label={t`Store`}
+                    className="space-y-1"
+                  >
+                    {links.map(({ to, label, icon: Icon }) => (
+                      <NavLink
+                        key={to}
+                        to={to}
+                        onClick={event => {
+                          if (
+                            event.button === 0 &&
+                            !event.metaKey &&
+                            !event.ctrlKey &&
+                            !event.shiftKey &&
+                            to === '/ordering'
+                          ) {
+                            requestOrderingFullscreen()
+                          }
+                          setNavigationOpen(false)
+                        }}
+                        className={({ isActive }) =>
+                          cn(
+                            'flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring',
+                            isActive
+                              ? 'bg-sidebar-accent text-sidebar-accent-foreground'
+                              : 'text-muted-foreground hover:bg-sidebar-accent/70 hover:text-sidebar-accent-foreground',
+                          )
                         }
-                        setNavigationOpen(false)
-                      }}
-                      className={({ isActive }) =>
-                        cn(
-                          'flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring',
-                          isActive
-                            ? 'bg-sidebar-accent text-sidebar-accent-foreground'
-                            : 'text-muted-foreground hover:bg-sidebar-accent/70 hover:text-sidebar-accent-foreground',
-                        )
-                      }
-                    >
-                      <Icon
-                        aria-hidden="true"
-                        className="size-4 shrink-0"
-                      />
-                      {label}
-                    </NavLink>
-                  ))}
-                </nav>
+                      >
+                        <Icon
+                          aria-hidden="true"
+                          className="size-4 shrink-0"
+                        />
+                        {label}
+                      </NavLink>
+                    ))}
+                  </nav>
+                </div>
                 <div className="border-sidebar-border flex flex-col gap-2 border-t p-3">
                   <LanguageSwitcher />
                   <Button

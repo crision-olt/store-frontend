@@ -7,11 +7,30 @@ import userEvent from '@testing-library/user-event'
 import type { ReactNode } from 'react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 
+import * as http from '@/lib/http'
 import { SessionQueryProvider } from '@/providers/session-query-provider'
 
 import { StoreLayout } from './store-layout'
 
 vi.mock('@/hooks/use-session-guard', () => ({ useSessionGuard: () => undefined }))
+
+beforeEach(() => {
+  vi.spyOn(http, 'resolveServiceUrl').mockReturnValue('https://store.example.test/health/status')
+  vi.stubGlobal(
+    'fetch',
+    vi.fn().mockImplementation(
+      async () =>
+        new Response(JSON.stringify({ service: 'up', database: 'up', redis: 'up' }), {
+          status: 200,
+        }),
+    ),
+  )
+})
+
+afterEach(() => {
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+})
 
 function renderLayout(path: string, fullscreenControl?: ReactNode) {
   i18n.loadAndActivate({ locale: 'en', messages: {} })
@@ -87,6 +106,41 @@ function renderLayout(path: string, fullscreenControl?: ReactNode) {
 }
 
 describe('store navigation', () => {
+  it('shows connection statuses inside the menu instead of a status page link', async () => {
+    const fetchStatus = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ service: 'up', database: 'down', redis: 'not-configured' }), {
+        status: 200,
+      }),
+    )
+    vi.stubGlobal('fetch', fetchStatus)
+    const user = userEvent.setup()
+    renderLayout('/products')
+    expect(fetchStatus).not.toHaveBeenCalled()
+    await user.click(screen.getByRole('button', { name: 'Open navigation' }))
+    const drawer = within(screen.getByRole('dialog', { name: 'Store' }))
+    expect(await drawer.findByText('Store service')).toBeVisible()
+    expect(
+      within(drawer.getByText('Store service').closest('li')!).getByText('Connected'),
+    ).toBeVisible()
+    expect(
+      within(drawer.getByText('Database').closest('li')!).getByText('Unavailable'),
+    ).toBeVisible()
+    expect(
+      within(drawer.getByText('Redis').closest('li')!).getByText('Not configured'),
+    ).toBeVisible()
+    expect(drawer.queryByRole('link', { name: 'Service status' })).not.toBeInTheDocument()
+  })
+
+  it('shows an unreachable service inside the menu', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('Network error')))
+    const user = userEvent.setup()
+    renderLayout('/products')
+    await user.click(screen.getByRole('button', { name: 'Open navigation' }))
+    const drawer = within(screen.getByRole('dialog', { name: 'Store' }))
+    expect(await drawer.findByText('Store service is unavailable.')).toBeVisible()
+    expect(drawer.getByRole('button', { name: 'Check again' })).toBeVisible()
+  })
+
   it.each([
     ['/products', 'Products content'],
     ['/categories', 'Categories content'],

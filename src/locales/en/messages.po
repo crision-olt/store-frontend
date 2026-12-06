@@ -1925,15 +1925,15 @@ msgstr "Details for {name}"
 msgid "No products in this order."
 msgstr "No products in this order."
 
-#: src/pages/status.tsx
+#: src/components/service-status.tsx
 msgid "Check again"
 msgstr "Check again"
 
-#: src/pages/status.tsx
+#: src/components/service-status.tsx
 msgid "Checking connections…"
 msgstr "Checking connections…"
 
-#: src/pages/status.tsx
+#: src/components/service-status.tsx
 msgid "Connected"
 msgstr "Connected"
 
@@ -1941,15 +1941,15 @@ msgstr "Connected"
 msgid "Connection checks refresh every 30 seconds."
 msgstr "Connection checks refresh every 30 seconds."
 
-#: src/pages/status.tsx
+#: src/components/service-status.tsx
 msgid "Database"
 msgstr "Database"
 
-#: src/pages/status.tsx
+#: src/components/service-status.tsx
 msgid "Not configured"
 msgstr "Not configured"
 
-#: src/pages/status.tsx
+#: src/components/service-status.tsx
 msgid "Redis"
 msgstr "Redis"
 
@@ -1957,11 +1957,11 @@ msgstr "Redis"
 msgid "Service status"
 msgstr "Service status"
 
-#: src/pages/status.tsx
+#: src/components/service-status.tsx
 msgid "Store service"
 msgstr "Store service"
 
-#: src/pages/status.tsx
+#: src/components/service-status.tsx
 msgid "Store service is unavailable."
 msgstr "Store service is unavailable."
 
@@ -1969,10 +1969,10 @@ msgstr "Store service is unavailable."
 msgid "The database check verifies connectivity, not schema setup."
 msgstr "The database check verifies connectivity, not schema setup."
 
-#: src/pages/status.tsx
+#: src/components/service-status.tsx
 msgid "The service could not be checked from this browser."
 msgstr "The service could not be checked from this browser."
 
-#: src/pages/status.tsx
+#: src/components/service-status.tsx
 msgid "Unavailable"
 msgstr "Unavailable"
