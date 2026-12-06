@@ -19,6 +19,7 @@ import { DownloadProductsButton } from '@/components/products/download-products-
 import { ProductsTable } from '@/components/products/products-table'
 import { useProductColumns } from '@/components/products/products-table-columns'
 import { tableFeatureSet } from '@/components/table/features'
+import { activateLocale } from '@/i18n'
 import { downloadExcel } from '@/lib/exports-api'
 import type { Category, Product, Subcategory } from '@/lib/products-api'
 import {
@@ -140,6 +141,23 @@ describe('ProductsTable', () => {
     renderProductsTable()
 
     expect(screen.getByRole('columnheader', { name: 'Actions' })).toBeInTheDocument()
+  })
+
+  test.each([
+    ['en', 'Actions'],
+    ['es', 'Acciones'],
+  ] as const)('loads the actions header from the compiled %s catalog', async (locale, expected) => {
+    const previousLocale = i18n.locale
+    const previousLanguage = document.documentElement.lang
+    const storedLocale = localStorage.getItem('locale')
+    onTestFinished(() => {
+      if (previousLocale) i18n.activate(previousLocale)
+      document.documentElement.lang = previousLanguage
+      if (storedLocale === null) localStorage.removeItem('locale')
+      else localStorage.setItem('locale', storedLocale)
+    })
+    await activateLocale(locale)
+    expect(i18n._('7L01XJ')).toBe(expected)
   })
 
   test('exports filtered rows in their current order with only visible columns and a timestamped filename', async () => {

@@ -27,6 +27,10 @@ msgstr "Accesible"
 msgid "Accessible for table {0}"
 msgstr "Mesa {0} adaptada"
 
+#: src/components/products/products-table-columns.tsx:299
+msgid "Actions"
+msgstr "Acciones"
+
 #: src/components/users/users-table.tsx:35
 msgid "Active"
 msgstr "Activo"
