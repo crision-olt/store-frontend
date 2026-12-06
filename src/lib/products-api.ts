@@ -76,10 +76,17 @@ export function createProductsApi(serviceUrl: string) {
   }
 
   async function write(method: 'POST' | 'PUT', path: string, body: object) {
+    const hasImageUrl =
+      'imageUrl' in body && typeof body.imageUrl === 'string' && body.imageUrl.trim()
     const response = await fetch(resolveServiceUrl(serviceUrl, path), {
       method,
       credentials: 'include',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        ...(hasImageUrl
+          ? { 'X-Catalog-Image-Origin': new URL(resolveServiceUrl(serviceUrl, '/images')).origin }
+          : {}),
+      },
       body: JSON.stringify(body),
     })
     if (!response.ok) throw new ProductsApiError(response.status)
@@ -104,7 +111,10 @@ export function createProductsApi(serviceUrl: string) {
       const response = await fetch(resolveServiceUrl(serviceUrl, '/images'), {
         method: 'POST',
         credentials: 'include',
-        headers: { 'Content-Type': file.type },
+        headers: {
+          'Content-Type': file.type,
+          'X-Catalog-Image-Origin': new URL(resolveServiceUrl(serviceUrl, '/images')).origin,
+        },
         body: file,
         ...(signal ? { signal } : {}),
       })

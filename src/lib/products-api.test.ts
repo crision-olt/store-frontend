@@ -34,7 +34,7 @@ describe('products API', () => {
     expect(fetch).toHaveBeenCalledWith('https://api.example.com/images', {
       method: 'POST',
       credentials: 'include',
-      headers: { 'Content-Type': 'image/png' },
+      headers: { 'Content-Type': 'image/png', 'X-Catalog-Image-Origin': 'https://api.example.com' },
       body: file,
     })
     fetch.mockResolvedValueOnce(
@@ -321,6 +321,9 @@ describe('products API', () => {
       imageUrl: subcategory.imageUrl,
     }
     await expect(api.createCategory(categoryInput)).resolves.toEqual(category)
+    expect(fetch.mock.calls[0][1].headers).toMatchObject({
+      'X-Catalog-Image-Origin': 'https://api.example.com',
+    })
     await expect(api.createSubcategory(subcategoryInput)).resolves.toEqual(subcategory)
     await expect(api.updateCategory(1, { ...categoryInput, imageUrl: null })).resolves.toEqual({
       ...category,
