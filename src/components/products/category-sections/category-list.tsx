@@ -138,9 +138,11 @@ export function CategoryList({
                         role="alert"
                         className="text-destructive text-sm"
                       >
-                        {getProductErrorStatus(categoryUpdateError) === 400
-                          ? t`Check the names and use an HTTP or HTTPS image URL without credentials.`
-                          : t`Could not update category. Please try again.`}
+                        {getProductErrorStatus(categoryUpdateError) === 422
+                          ? t`This image was removed to free storage. Upload it again.`
+                          : getProductErrorStatus(categoryUpdateError) === 400
+                            ? t`Check the names and use an HTTP or HTTPS image URL without credentials.`
+                            : t`Could not update category. Please try again.`}
                       </p>
                     )}
                     <div className="flex gap-2">
@@ -211,9 +213,11 @@ export function CategoryList({
                                 role="alert"
                                 className="text-destructive text-sm"
                               >
-                                {getProductErrorStatus(subcategoryUpdateError) === 400
-                                  ? t`Check the names and use an HTTP or HTTPS image URL without credentials.`
-                                  : t`Could not update subcategory. Please try again.`}
+                                {getProductErrorStatus(subcategoryUpdateError) === 422
+                                  ? t`This image was removed to free storage. Upload it again.`
+                                  : getProductErrorStatus(subcategoryUpdateError) === 400
+                                    ? t`Check the names and use an HTTP or HTTPS image URL without credentials.`
+                                    : t`Could not update subcategory. Please try again.`}
                               </p>
                             )}
                             <div className="flex gap-2">

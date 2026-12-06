@@ -232,6 +232,19 @@ it('shows a pending product inside the table without changing the cache and keep
   await waitFor(() => expect(trigger).toHaveFocus())
 })
 
+it('explains how to recover when an uploaded image was reclaimed', async () => {
+  vi.mocked(createProduct).mockRejectedValueOnce(new ProductsApiError(422))
+  const { user } = setup()
+  await user.click(screen.getByRole('button', { name: 'Create product' }))
+  await fillRequired(user)
+  await user.click(
+    within(screen.getByRole('dialog')).getByRole('button', { name: 'Create product' }),
+  )
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'This image was removed to free storage. Upload it again.',
+  )
+})
+
 it('clears incompatible subcategories, preserves errors for retry, and resets on cancel', async () => {
   let reject!: (error: Error) => void
   vi.mocked(createProduct).mockImplementationOnce(

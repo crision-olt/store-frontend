@@ -1713,6 +1713,9 @@ msgstr "Esta categoría ya existe."
 msgid "This discount applies to the invoice total, regardless of purchased products."
 msgstr "Este descuento se aplica al total de la factura, independientemente de los productos comprados."
 
+msgid "This image was removed to free storage. Upload it again."
+msgstr "Esta imagen se eliminó para liberar espacio. Vuelve a subirla."
+
 #: src/pages/access.tsx:68
 msgid "This permission already exists."
 msgstr "Este permiso ya existe."

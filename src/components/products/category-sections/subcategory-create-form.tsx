@@ -116,11 +116,13 @@ export function SubcategoryCreateForm({
               role="alert"
               className="text-destructive text-sm"
             >
-              {getProductErrorStatus(error) === 409
-                ? t`This subcategory already exists in the selected category.`
-                : getProductErrorStatus(error) === 400
-                  ? t`Check the names and use an HTTP or HTTPS image URL without credentials.`
-                  : t`Could not create subcategory. Please try again.`}
+              {getProductErrorStatus(error) === 422
+                ? t`This image was removed to free storage. Upload it again.`
+                : getProductErrorStatus(error) === 409
+                  ? t`This subcategory already exists in the selected category.`
+                  : getProductErrorStatus(error) === 400
+                    ? t`Check the names and use an HTTP or HTTPS image URL without credentials.`
+                    : t`Could not create subcategory. Please try again.`}
             </p>
           )}
           <Button

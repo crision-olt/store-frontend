@@ -250,15 +250,17 @@ export function ProductForm({
             role="alert"
             className="text-destructive text-sm"
           >
-            {getProductErrorStatus(error) === 409
-              ? t`A product with this SKU already exists.`
-              : getProductErrorStatus(error) === 400
-                ? t`Check the product details, category, and allergens, then try again.`
-                : editing && getProductErrorStatus(error) === 404
-                  ? t`This product no longer exists.`
-                  : editing
-                    ? t`Could not save the product. Please try again.`
-                    : t`Could not create the product. Please try again.`}
+            {getProductErrorStatus(error) === 422
+              ? t`This image was removed to free storage. Upload it again.`
+              : getProductErrorStatus(error) === 409
+                ? t`A product with this SKU already exists.`
+                : getProductErrorStatus(error) === 400
+                  ? t`Check the product details, category, and allergens, then try again.`
+                  : editing && getProductErrorStatus(error) === 404
+                    ? t`This product no longer exists.`
+                    : editing
+                      ? t`Could not save the product. Please try again.`
+                      : t`Could not create the product. Please try again.`}
           </p>
         ) : null}
         <div className="flex justify-end gap-2">
