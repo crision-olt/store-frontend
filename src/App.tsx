@@ -1,6 +1,8 @@
 import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 
+import { StatusPage } from '@/pages/status'
+
 const AccessPage = lazy(() =>
   import('@/pages/access').then(module => ({ default: module.AccessPage })),
 )
@@ -30,9 +32,6 @@ const ProductsPage = lazy(() =>
 )
 const RegisterPage = lazy(() =>
   import('@/pages/register').then(module => ({ default: module.RegisterPage })),
-)
-const StatusPage = lazy(() =>
-  import('@/pages/status').then(module => ({ default: module.StatusPage })),
 )
 const TablesPage = lazy(() =>
   import('@/pages/tables').then(module => ({ default: module.TablesPage })),

@@ -26,7 +26,9 @@ function renderPage() {
   )
 }
 
-beforeEach(() => i18n.loadAndActivate({ locale: 'en', messages: {} }))
+beforeEach(async () => {
+  await activateLocale('en')
+})
 afterEach(() => {
   vi.unstubAllGlobals()
   localStorage.removeItem('locale')

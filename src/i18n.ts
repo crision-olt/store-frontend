@@ -17,7 +17,7 @@ export function detectLocale(): Locale {
 }
 
 export async function activateLocale(locale: Locale) {
-  const { messages } = await import(`./locales/${locale}/messages.po`)
+  const { messages } = await import(`./locales/${locale}/messages.mjs`)
   i18n.loadAndActivate({ locale, messages })
   localStorage.setItem(STORAGE_KEY, locale)
   document.documentElement.lang = locale

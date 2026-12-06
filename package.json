@@ -5,11 +5,13 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "compile": "lingui compile --namespace es --strict",
+    "prebuild": "lingui compile --namespace es --strict",
     "build": "tsc -b && vite build",
     "lint": "node scripts/check-aliases.mjs && oxlint",
     "lint:fix": "node scripts/check-aliases.mjs --fix && oxlint --fix",
-    "format": "oxfmt",
-    "format:check": "oxfmt --check",
+    "format": "oxfmt --ignore-path .oxfmtignore",
+    "format:check": "oxfmt --check --ignore-path .oxfmtignore",
     "test": "vitest run",
     "preview": "vite preview",
     "extract": "lingui extract --clean"
