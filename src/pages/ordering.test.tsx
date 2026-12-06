@@ -265,18 +265,23 @@ test('requires a new staff selection on each visit and starts on the primary zon
   expect(screen.queryByRole('button', { name: 'Enter fullscreen' })).not.toBeInTheDocument()
 })
 
-test('enters browser fullscreen when staff unlocks the ordering page', async () => {
+test('keeps the window size when staff unlocks the ordering page and supports manual fullscreen', async () => {
   renderOrdering()
-  await selectStaff()
+  const user = await selectStaff()
+  expect(browserFullscreen.request).not.toHaveBeenCalled()
+  await user.click(screen.getByRole('button', { name: 'Enter fullscreen' }))
   expect(browserFullscreen.request).toHaveBeenCalledOnce()
   expect(browserFullscreen.request).toHaveBeenCalledWith({ navigationUI: 'hide' })
   expect(await screen.findByRole('button', { name: 'Exit fullscreen' })).toBeVisible()
+  await user.click(screen.getByRole('button', { name: 'Exit fullscreen' }))
+  expect(browserFullscreen.exit).toHaveBeenCalledOnce()
 })
 
 test('shows a fullscreen retry if the browser blocks the request', async () => {
   renderOrdering()
   browserFullscreen.request.mockRejectedValueOnce(new Error('Permission denied'))
   const user = await selectStaff()
+  await user.click(screen.getByRole('button', { name: 'Enter fullscreen' }))
   expect(await screen.findByRole('alert')).toHaveTextContent(
     'Browser fullscreen is unavailable. The ordering page is still usable in this window.',
   )
@@ -446,6 +451,7 @@ test('closes a table and exposes its invoice without claiming a payment', async 
 test('opens dashboard navigation on demand without leaving the full-window ordering page', async () => {
   renderOrdering()
   const user = await selectStaff()
+  await user.click(screen.getByRole('button', { name: 'Enter fullscreen' }))
   expect(screen.queryByRole('button', { name: 'Enter fullscreen' })).not.toBeInTheDocument()
   await user.click(screen.getByRole('button', { name: 'Open navigation' }))
   expect(within(screen.getByRole('dialog')).getByRole('link', { name: 'Products' })).toBeVisible()
@@ -549,6 +555,7 @@ test('keeps the expanded canvas mounted while another zone map loads', async () 
   const { client } = renderOrdering()
   client.removeQueries({ queryKey: queryKeys.zoneMap(1) })
   const user = await selectStaff()
+  await user.click(screen.getByRole('button', { name: 'Enter fullscreen' }))
   await user.click(screen.getByLabelText('Zone'))
   await user.click(await screen.findByRole('option', { name: 'Patio' }))
   await waitFor(() => expect(load).toHaveBeenCalled())

@@ -11,7 +11,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import type { StaffMember } from '@/features/ordering/domain/ordering'
 import { useOrderingStaff } from '@/features/ordering/hooks'
 import { hasHttpStatus } from '@/features/restaurant/application/http-error'
 import { useZones } from '@/features/restaurant/hooks'
@@ -24,13 +23,7 @@ import { isNotNil } from '@/utils/is-not-nil'
 import { OrderingMap } from './ordering-map'
 import { OrderingStaffPicker } from './ordering-staff-picker'
 
-export function OrderingContent({
-  onEnterFullscreen,
-  fullscreenError,
-}: {
-  onEnterFullscreen: () => void
-  fullscreenError?: string
-}) {
+export function OrderingContent({ fullscreenError }: { fullscreenError?: string }) {
   const { t } = useLingui()
   const location = useLocation()
   const staffQuery = useOrderingStaff()
@@ -51,10 +44,6 @@ export function OrderingContent({
     zonesQuery.data?.find(candidate => candidate.id === zoneId) ??
     zonesQuery.data?.find(candidate => candidate.isBase) ??
     (zonesQuery.data?.length === 1 ? zonesQuery.data[0] : undefined)
-  const handleStaffSelect = (member: StaffMember) => {
-    onEnterFullscreen()
-    selectStaff(member)
-  }
   return (
     <div className="h-full min-w-0">
       <h1 className="sr-only">{t`Table ordering`}</h1>
@@ -70,7 +59,7 @@ export function OrderingContent({
         staffMembers={staffQuery.data}
         isError={staffQuery.isError}
         onRetry={() => void staffQuery.refetch()}
-        onSelect={handleStaffSelect}
+        onSelect={selectStaff}
         hasSelectedStaff={!!staff}
       />
       {staffQuery.isError || zonesQuery.isError ? (

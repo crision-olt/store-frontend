@@ -34,14 +34,6 @@ const LanguageSwitcher = lazy(() =>
   import('@/components/language-switcher').then(module => ({ default: module.LanguageSwitcher })),
 )
 
-function requestOrderingFullscreen() {
-  const root = document.documentElement
-  if (document.fullscreenElement || !root.requestFullscreen) return
-  void root.requestFullscreen({ navigationUI: 'hide' }).catch((error: unknown) => {
-    console.error('Could not enter browser fullscreen from store navigation.', error)
-  })
-}
-
 export function StoreLayout({
   children,
   immersive = false,
@@ -133,18 +125,7 @@ export function StoreLayout({
                       <NavLink
                         key={to}
                         to={to}
-                        onClick={event => {
-                          if (
-                            event.button === 0 &&
-                            !event.metaKey &&
-                            !event.ctrlKey &&
-                            !event.shiftKey &&
-                            to === '/ordering'
-                          ) {
-                            requestOrderingFullscreen()
-                          }
-                          setNavigationOpen(false)
-                        }}
+                        onClick={() => setNavigationOpen(false)}
                         className={({ isActive }) =>
                           cn(
                             'flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring',

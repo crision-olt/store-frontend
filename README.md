@@ -151,8 +151,8 @@ asks which zone to use.
   unit as a separate audited addition with the current catalog name and price.
 - Ordering fills the application window immediately, with no persistent dashboard
   sidebar. The navigation icon opens dashboard links over the map without leaving
-  this full-window layout. This does not request browser/OS fullscreen, which
-  requires a user gesture. Other dashboard pages use the same hidden navigation
+  this full-window layout. Browser fullscreen is optional and can be entered or
+  exited using the fullscreen button. Other dashboard pages use the same hidden navigation
   drawer while retaining their normal scrolling content.
 - Choose a product category to see products without a subcategory immediately;
   choose a subcategory to see its products. Search filters the current group.

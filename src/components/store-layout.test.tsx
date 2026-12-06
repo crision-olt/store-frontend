@@ -202,7 +202,7 @@ describe('store navigation', () => {
     await waitFor(() => expect(trigger).toHaveFocus())
   })
 
-  it('requests browser fullscreen from the ordering navigation gesture', async () => {
+  it('navigates to ordering without requesting browser fullscreen', async () => {
     const original = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'requestFullscreen')
     const request = vi.fn().mockResolvedValue(undefined)
     Object.defineProperty(HTMLElement.prototype, 'requestFullscreen', {
@@ -217,7 +217,7 @@ describe('store navigation', () => {
     renderLayout('/products')
     await user.click(screen.getByRole('button', { name: 'Open navigation' }))
     await user.click(screen.getByRole('link', { name: 'Table ordering' }))
-    expect(request).toHaveBeenCalledWith({ navigationUI: 'hide' })
+    expect(request).not.toHaveBeenCalled()
     expect(screen.getByText('Ordering content')).toBeVisible()
   })
 

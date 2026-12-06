@@ -74,9 +74,6 @@ export function OrderingPage() {
       >
         <OrderingContent
           key={location.key}
-          onEnterFullscreen={() => {
-            void enterFullscreen()
-          }}
           fullscreenError={fullscreenError}
         />
       </StoreLayout>
