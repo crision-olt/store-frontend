@@ -120,7 +120,7 @@ describe('store navigation', () => {
     const drawer = within(screen.getByRole('dialog', { name: 'Store' }))
     expect(await drawer.findByText('Store service')).toBeVisible()
     const status = drawer.getByRole('region', { name: 'Service status' })
-    const language = drawer.getByRole('combobox', { name: 'Language' })
+    const language = await drawer.findByRole('combobox', { name: 'Language' })
     expect(status.nextElementSibling).toBe(language)
     const service = drawer.getByText('Store service').closest('li')!
     const database = drawer.getByText('Database').closest('li')!

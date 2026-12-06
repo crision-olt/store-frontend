@@ -21,14 +21,18 @@ import {
 } from 'lucide-react'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
+import { lazy, Suspense } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
 
-import { LanguageSwitcher } from '@/components/language-switcher'
 import { ServiceStatus } from '@/components/service-status'
 import { Button } from '@/components/ui/button'
 import { useLogout } from '@/features/auth/hooks'
 import { useSessionGuard } from '@/hooks/use-session-guard'
 import { cn } from '@/lib/utils'
+
+const LanguageSwitcher = lazy(() =>
+  import('@/components/language-switcher').then(module => ({ default: module.LanguageSwitcher })),
+)
 
 function requestOrderingFullscreen() {
   const root = document.documentElement
@@ -166,7 +170,9 @@ export function StoreLayout({
                   >
                     <ServiceStatus compact />
                   </section>
-                  <LanguageSwitcher />
+                  <Suspense fallback={null}>
+                    <LanguageSwitcher />
+                  </Suspense>
                   <Button
                     variant="ghost"
                     className="text-muted-foreground min-h-11 justify-start"
