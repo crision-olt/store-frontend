@@ -296,7 +296,7 @@ export function useProductColumns({
         }),
         columnHelper.display({
           id: 'actions',
-          header: () => null,
+          header: () => <Trans>Actions</Trans>,
           size: 176,
           minSize: 176,
           meta: { fillRemainingWidth: true },

@@ -1,93 +1,126 @@
+import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 
-import { AccessPage } from '@/pages/access'
-import { AllergensPage } from '@/pages/allergens'
-import { CategoriesPage } from '@/pages/categories'
-import { DiscountsPage } from '@/pages/discounts'
-import { InvoicesPage } from '@/pages/invoices'
-import { LoginPage } from '@/pages/login'
-import { OffersPage } from '@/pages/offers'
-import { OrderingPage } from '@/pages/ordering'
-import { ProductsPage } from '@/pages/products'
-import { RegisterPage } from '@/pages/register'
-import { StatusPage } from '@/pages/status'
-import { TablesPage } from '@/pages/tables'
-import { UsersPage } from '@/pages/users'
-import { ZoneMapPage } from '@/pages/zone-map'
-import { ZonesPage } from '@/pages/zones'
+const AccessPage = lazy(() =>
+  import('@/pages/access').then(module => ({ default: module.AccessPage })),
+)
+const AllergensPage = lazy(() =>
+  import('@/pages/allergens').then(module => ({ default: module.AllergensPage })),
+)
+const CategoriesPage = lazy(() =>
+  import('@/pages/categories').then(module => ({ default: module.CategoriesPage })),
+)
+const DiscountsPage = lazy(() =>
+  import('@/pages/discounts').then(module => ({ default: module.DiscountsPage })),
+)
+const InvoicesPage = lazy(() =>
+  import('@/pages/invoices').then(module => ({ default: module.InvoicesPage })),
+)
+const LoginPage = lazy(() =>
+  import('@/pages/login').then(module => ({ default: module.LoginPage })),
+)
+const OffersPage = lazy(() =>
+  import('@/pages/offers').then(module => ({ default: module.OffersPage })),
+)
+const OrderingPage = lazy(() =>
+  import('@/pages/ordering').then(module => ({ default: module.OrderingPage })),
+)
+const ProductsPage = lazy(() =>
+  import('@/pages/products').then(module => ({ default: module.ProductsPage })),
+)
+const RegisterPage = lazy(() =>
+  import('@/pages/register').then(module => ({ default: module.RegisterPage })),
+)
+const StatusPage = lazy(() =>
+  import('@/pages/status').then(module => ({ default: module.StatusPage })),
+)
+const TablesPage = lazy(() =>
+  import('@/pages/tables').then(module => ({ default: module.TablesPage })),
+)
+const UsersPage = lazy(() =>
+  import('@/pages/users').then(module => ({ default: module.UsersPage })),
+)
+const ZoneMapPage = lazy(() =>
+  import('@/pages/zone-map').then(module => ({ default: module.ZoneMapPage })),
+)
+const ZonesPage = lazy(() =>
+  import('@/pages/zones').then(module => ({ default: module.ZonesPage })),
+)
 
 export default function App() {
   return (
-    <Routes>
-      <Route
-        path="/status"
-        element={<StatusPage />}
-      />
-      <Route
-        path="/login"
-        element={<LoginPage />}
-      />
-      <Route
-        path="/register"
-        element={<RegisterPage />}
-      />
-      <Route
-        path="/products"
-        element={<ProductsPage />}
-      />
-      <Route
-        path="/categories"
-        element={<CategoriesPage />}
-      />
-      <Route
-        path="/allergens"
-        element={<AllergensPage />}
-      />
-      <Route
-        path="/discounts"
-        element={<DiscountsPage />}
-      />
-      <Route
-        path="/tables"
-        element={<TablesPage />}
-      />
-      <Route
-        path="/zones"
-        element={<ZonesPage />}
-      />
-      <Route
-        path="/zone-maps"
-        element={<ZoneMapPage />}
-      />
-      <Route
-        path="/ordering"
-        element={<OrderingPage />}
-      />
-      <Route
-        path="/invoices"
-        element={<InvoicesPage />}
-      />
-      <Route
-        path="/offers"
-        element={<OffersPage />}
-      />
-      <Route
-        path="/users"
-        element={<UsersPage />}
-      />
-      <Route
-        path="/access"
-        element={<AccessPage />}
-      />
-      <Route
-        path="*"
-        element={
-          <Navigate
-            to="/products"
-            replace
-          />
-        }
-      />
-    </Routes>
+    <Suspense fallback={null}>
+      <Routes>
+        <Route
+          path="/status"
+          element={<StatusPage />}
+        />
+        <Route
+          path="/login"
+          element={<LoginPage />}
+        />
+        <Route
+          path="/register"
+          element={<RegisterPage />}
+        />
+        <Route
+          path="/products"
+          element={<ProductsPage />}
+        />
+        <Route
+          path="/categories"
+          element={<CategoriesPage />}
+        />
+        <Route
+          path="/allergens"
+          element={<AllergensPage />}
+        />
+        <Route
+          path="/discounts"
+          element={<DiscountsPage />}
+        />
+        <Route
+          path="/tables"
+          element={<TablesPage />}
+        />
+        <Route
+          path="/zones"
+          element={<ZonesPage />}
+        />
+        <Route
+          path="/zone-maps"
+          element={<ZoneMapPage />}
+        />
+        <Route
+          path="/ordering"
+          element={<OrderingPage />}
+        />
+        <Route
+          path="/invoices"
+          element={<InvoicesPage />}
+        />
+        <Route
+          path="/offers"
+          element={<OffersPage />}
+        />
+        <Route
+          path="/users"
+          element={<UsersPage />}
+        />
+        <Route
+          path="/access"
+          element={<AccessPage />}
+        />
+        <Route
+          path="*"
+          element={
+            <Navigate
+              to="/products"
+              replace
+            />
+          }
+        />
+      </Routes>
+    </Suspense>
   )
 }

@@ -136,6 +136,12 @@ describe('ProductsTable', () => {
     vi.mocked(listAllProducts).mockReset()
   })
 
+  test('provides an accessible header for the actions column', () => {
+    renderProductsTable()
+
+    expect(screen.getByRole('columnheader', { name: 'Actions' })).toBeInTheDocument()
+  })
+
   test('exports filtered rows in their current order with only visible columns and a timestamped filename', async () => {
     vi.mocked(downloadExcel).mockResolvedValue()
     const user = userEvent.setup()
@@ -507,12 +513,12 @@ describe('ProductsTable', () => {
     }
   })
 
-  test('places row actions in a separate final column with an empty header', () => {
+  test('places row actions in a separate final column with an accessible header', () => {
     renderProductsTable()
 
     const header = screen.getByTestId('table-header-cell-actions')
     expect(screen.getAllByRole('columnheader').at(-1)).toBe(header)
-    expect(header).toHaveTextContent(/^$/)
+    expect(header).toHaveTextContent('Actions')
     expect(within(header).queryByRole('button')).not.toBeInTheDocument()
     const edit = screen.getByRole('button', { name: 'Edit product Demo product' })
     const row = screen.getByRole('row', { name: /Demo product/ })

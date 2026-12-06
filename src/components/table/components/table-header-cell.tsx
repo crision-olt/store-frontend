@@ -137,6 +137,7 @@ export const TableHeaderCell = <T extends RowData>({
         <div
           className="flex min-h-8 w-full items-center justify-between"
           ref={handleRef}
+          aria-label={isColumnOrderable ? t`Reorder column` : undefined}
         >
           {canFilter && isFilterVisible ? (
             <div className="flex max-w-full grow items-center gap-1 overflow-hidden">
