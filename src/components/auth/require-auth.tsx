@@ -6,12 +6,14 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { hasHttpStatus } from '@/features/auth/application/http-error'
 import { useCurrentUser } from '@/features/auth/hooks'
+import { useSessionGuard } from '@/hooks/use-session-guard'
 import { buildLinkWithRedirect } from '@/lib/redirect'
 
 export function RequireAuth({ children }: { children: ReactNode }) {
   const { t } = useLingui()
   const location = useLocation()
   const { isPending, error, refetch } = useCurrentUser()
+  useSessionGuard()
 
   if (hasHttpStatus(error, 401)) {
     return (

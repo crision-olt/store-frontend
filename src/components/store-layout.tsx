@@ -29,7 +29,6 @@ import { NavLink, useNavigate } from 'react-router-dom'
 import { ServiceStatus } from '@/components/service-status'
 import { Button } from '@/components/ui/button'
 import { useLogout } from '@/features/auth/hooks'
-import { useSessionGuard } from '@/hooks/use-session-guard'
 import { cn } from '@/lib/utils'
 
 const LanguageSwitcher = lazy(() =>
@@ -49,7 +48,6 @@ export function StoreLayout({
   const [navigationOpen, setNavigationOpen] = useState(false)
   const navigate = useNavigate()
   const queryClient = useQueryClient()
-  useSessionGuard()
   const logoutMutation = useLogout({
     onSuccess: () => {
       queryClient.clear()

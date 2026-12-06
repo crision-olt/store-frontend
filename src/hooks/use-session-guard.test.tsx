@@ -6,15 +6,25 @@ import { useEffect } from 'react'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 
 import '@/test/setup-dom'
+import { RequireAuth } from '@/components/auth/require-auth'
+import { StoreLayout } from '@/components/store-layout'
+import { useCurrentUser } from '@/features/auth/hooks'
 import { useSessionGuard } from '@/hooks/use-session-guard'
-import { logout, watchSession } from '@/lib/auth-api'
+import { getCurrentUser, logout, watchSession } from '@/lib/auth-api'
 import { ProductsApiError } from '@/lib/products-api'
 import { SessionQueryProvider } from '@/providers/session-query-provider'
+import { AppWrapper } from '@/test/utils'
 
 vi.mock('@/lib/auth-api', () => ({
+  getCurrentUser: vi.fn(),
   logout: vi.fn().mockResolvedValue(undefined),
   watchSession: vi.fn(() => () => {}),
 }))
+
+function RevalidatingPage() {
+  useCurrentUser()
+  return <ProtectedPage />
+}
 
 let completeSave: (() => void) | undefined
 let loginClient: QueryClient | undefined
@@ -102,16 +112,21 @@ beforeEach(() => {
   vi.clearAllMocks()
   completeSave = undefined
   loginClient = undefined
+  vi.mocked(getCurrentUser)
+    .mockReset()
+    .mockResolvedValue({ id: 1, email: 'staff@example.test', created_at: '2026-01-01' })
 })
 
-function setup() {
+afterEach(() => vi.useRealTimers())
+
+function setup(revalidate = false) {
   render(
     <MemoryRouter initialEntries={['/products?search=milk']}>
       <SessionQueryProvider>
         <Routes>
           <Route
             path="/products"
-            element={<ProtectedPage />}
+            element={revalidate ? <RevalidatingPage /> : <ProtectedPage />}
           />
           <Route
             path="/login"
@@ -146,6 +161,77 @@ it('does not redirect for other request failures', async () => {
   await waitFor(() => expect(client.getQueryState(['server-error'])?.status).toBe('error'))
   expect(screen.getByRole('button', { name: 'Server error' })).toBeInTheDocument()
   expect(client.getQueryData(['private-data'])).toBe('sensitive')
+})
+
+it('clears the session when periodic revalidation finds a missed account block', async () => {
+  vi.useFakeTimers()
+  const client = setup(true)
+  await act(async () => vi.advanceTimersByTimeAsync(0))
+  expect(getCurrentUser).toHaveBeenCalledTimes(1)
+  vi.mocked(getCurrentUser).mockRejectedValueOnce(
+    Object.assign(new Error('Unauthorized'), { status: 401 }),
+  )
+  await act(async () => vi.advanceTimersByTimeAsync(59999))
+  expect(getCurrentUser).toHaveBeenCalledTimes(1)
+  expect(screen.queryByText(/^Login:/)).not.toBeInTheDocument()
+  await act(async () => vi.advanceTimersByTimeAsync(1))
+  expect(screen.getByText('Login: ?redirect=%2Fproducts%3Fsearch%3Dmilk')).toBeVisible()
+  expect(client.getQueryData(['private-data'])).toBeUndefined()
+  expect(logout).not.toHaveBeenCalled()
+  const callsAfterSignOut = vi.mocked(getCurrentUser).mock.calls.length
+  await act(async () => vi.advanceTimersByTimeAsync(60000))
+  expect(getCurrentUser).toHaveBeenCalledTimes(callsAfterSignOut)
+})
+
+it('clears private cache after a temporary auth failure followed by an expired session', async () => {
+  vi.useFakeTimers()
+  function StaffContent() {
+    const client = useQueryClient()
+    useEffect(() => {
+      protectedClient = client
+      client.setQueryData(['private-data'], 'sensitive')
+    }, [client])
+    return <p>Staff content</p>
+  }
+  render(
+    <AppWrapper>
+      <MemoryRouter initialEntries={['/products?search=milk']}>
+        <SessionQueryProvider>
+          <Routes>
+            <Route
+              path="/products"
+              element={
+                <RequireAuth>
+                  <StoreLayout>
+                    <StaffContent />
+                  </StoreLayout>
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="/login"
+              element={<LoginPage />}
+            />
+          </Routes>
+        </SessionQueryProvider>
+      </MemoryRouter>
+    </AppWrapper>,
+  )
+  await act(async () => vi.advanceTimersByTimeAsync(0))
+  expect(screen.getByText('Staff content')).toBeVisible()
+  const client = protectedClient
+  vi.mocked(getCurrentUser)
+    .mockRejectedValueOnce(new ProductsApiError(500))
+    .mockRejectedValueOnce(new ProductsApiError(401))
+  await act(async () => vi.advanceTimersByTimeAsync(60000))
+  await act(async () => vi.advanceTimersByTimeAsync(1))
+  expect(screen.getByText('Could not verify your session.')).toBeVisible()
+  expect(client.getQueryData(['private-data'])).toBe('sensitive')
+  await act(async () => vi.advanceTimersByTimeAsync(60000))
+  await act(async () => vi.advanceTimersByTimeAsync(1))
+  expect(screen.getByText('Login: ?redirect=%2Fproducts%3Fsearch%3Dmilk')).toBeVisible()
+  expect(client.getQueryData(['private-data'])).toBeUndefined()
+  expect(loginClient?.getQueryData(['private-data'])).toBeUndefined()
 })
 
 it('preserves the blocked-account sign-out flow', async () => {

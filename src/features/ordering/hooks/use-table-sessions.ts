@@ -10,7 +10,7 @@ export function useTableSessions(options?: EndpointQueryOptions<TableSession[]>)
   const client = useQueryClient()
   const [connected, setConnected] = useState(false)
   const query = useQuery({
-    refetchInterval: connected ? false : 5000,
+    refetchInterval: connected ? 30_000 : 5000,
     ...options,
     queryKey: queryKeys.tableSessions,
     queryFn: ({ signal }) => orderingUseCases.listSessions(signal),

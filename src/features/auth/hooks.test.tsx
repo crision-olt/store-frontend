@@ -13,6 +13,11 @@ vi.mock('@/lib/auth-api', () => ({
   login: vi.fn(),
 }))
 
+afterEach(() => {
+  vi.useRealTimers()
+  vi.clearAllMocks()
+})
+
 it('reuses the current-user cache without rechecking a fresh session', () => {
   const client = new QueryClient()
   const user = { id: 1, email: 'user@example.com', created_at: '2026-01-01' }
@@ -41,5 +46,41 @@ it('keeps login as a POST mutation without overwriting the current-user query', 
   expect(login).toHaveBeenCalledWith(credentials)
   expect(client.getMutationCache().getAll()[0].options.mutationKey).toEqual(mutationKeys.login)
   expect(client.getQueryData(queryKeys.currentUser)).toBeUndefined()
+  client.clear()
+})
+
+it('revalidates a fresh session every 60 seconds and stops on unmount', async () => {
+  vi.useFakeTimers()
+  const client = new QueryClient()
+  const user = { id: 1, email: 'user@example.com', created_at: '2026-01-01' }
+  client.setQueryData(queryKeys.currentUser, user)
+  vi.mocked(getCurrentUser).mockResolvedValue(user)
+  const wrapper = ({ children }: { children: ReactNode }) => (
+    <QueryClientProvider client={client}>{children}</QueryClientProvider>
+  )
+  const { unmount } = renderHook(() => useCurrentUser(), { wrapper })
+  await act(async () => vi.advanceTimersByTimeAsync(59999))
+  expect(getCurrentUser).not.toHaveBeenCalled()
+  await act(async () => vi.advanceTimersByTimeAsync(1))
+  expect(getCurrentUser).toHaveBeenCalledTimes(1)
+  expect(client.getQueryData(queryKeys.currentUser)).toEqual(user)
+  await act(async () => vi.advanceTimersByTimeAsync(60000))
+  expect(getCurrentUser).toHaveBeenCalledTimes(2)
+  unmount()
+  await act(async () => vi.advanceTimersByTimeAsync(60000))
+  expect(getCurrentUser).toHaveBeenCalledTimes(2)
+  client.clear()
+})
+
+it('does not revalidate a disabled session query', async () => {
+  vi.useFakeTimers()
+  const client = new QueryClient()
+  const wrapper = ({ children }: { children: ReactNode }) => (
+    <QueryClientProvider client={client}>{children}</QueryClientProvider>
+  )
+  const { unmount } = renderHook(() => useCurrentUser({ enabled: false }), { wrapper })
+  await act(async () => vi.advanceTimersByTimeAsync(120000))
+  expect(getCurrentUser).not.toHaveBeenCalled()
+  unmount()
   client.clear()
 })

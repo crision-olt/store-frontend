@@ -53,19 +53,29 @@ test('refreshes on ordering events and reconnects, and closes the stream on unmo
   expect(list).toHaveBeenCalledTimes(5)
   await act(async () => vi.advanceTimersByTimeAsync(10000))
   expect(list).toHaveBeenCalledTimes(5)
+  await act(async () => vi.advanceTimersByTimeAsync(19999))
+  expect(list).toHaveBeenCalledTimes(5)
+  await act(async () => vi.advanceTimersByTimeAsync(1))
+  expect(list).toHaveBeenCalledTimes(6)
   unmount()
   expect(close).toHaveBeenCalledOnce()
+  await act(async () => vi.advanceTimersByTimeAsync(30000))
+  expect(list).toHaveBeenCalledTimes(6)
   client.clear()
 })
 
-test('does not open a stream for a disabled query', () => {
+test('does not open a stream or poll for a disabled query', async () => {
+  vi.useFakeTimers()
   const watch = vi.spyOn(orderingUseCases, 'watchSessions')
+  const list = vi.spyOn(orderingUseCases, 'listSessions').mockResolvedValue([])
   const client = new QueryClient()
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={client}>{children}</QueryClientProvider>
   )
   const { unmount } = renderHook(() => useTableSessions({ enabled: false }), { wrapper })
   expect(watch).not.toHaveBeenCalled()
+  await act(async () => vi.advanceTimersByTimeAsync(60000))
+  expect(list).not.toHaveBeenCalled()
   unmount()
   client.clear()
 })

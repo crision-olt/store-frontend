@@ -9,6 +9,7 @@ import { mutationKeys, queryKeys } from '@/lib/query-keys'
 export function useCurrentUser(options?: EndpointQueryOptions<AuthUser>) {
   return useQuery({
     staleTime: 60_000,
+    refetchInterval: 60_000,
     ...options,
     queryKey: queryKeys.currentUser,
     queryFn: authUseCases.getCurrentUser,

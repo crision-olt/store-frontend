@@ -224,7 +224,9 @@ asks which zone to use.
 - Switch zones inside the canvas. Empty, open and partially paid tables have
   distinct colors and text labels. Server-sent events refresh orders as they
   change; while the event stream is disconnected, the app polls every five
-  seconds and refreshes again when it reconnects.
+  seconds and refreshes again when it reconnects. While connected, it also
+  refreshes every 30 seconds to recover missed notifications. Redis subscriber
+  recovery triggers an immediate refresh for that service instance's SSE clients.
 - Use **Close table and generate invoice**, then confirm, to free the table and
   save its invoice without selecting a payment method or recording a payment.
   Existing payments remain in the receipt, and unpaid amounts stay outstanding.
@@ -587,8 +589,9 @@ including the default `/` destination, redirect to `/products`.
 
 Protected pages render through [RequireAuth](./src/components/auth/require-auth.tsx).
 It calls `useCurrentUser`, which requests `/auth/me` and keeps that query fresh for
-60 seconds. While checking it shows a loading state; `401` navigates to login with
-the requested path, and other errors offer a retry.
+60 seconds, revalidating every 60 seconds while mounted. While checking it shows
+a loading state; `401` navigates to login with the requested path, and other
+errors offer a retry.
 
 The frontend sends `credentials: 'include'` for authentication requests rather
 than reading a token from local storage and adding its own Authorization header.
@@ -596,9 +599,10 @@ The service manages the HTTP-only session cookie.
 
 ### Distinguish invalid credentials from an expired protected session
 
-The authenticated [StoreLayout](./src/components/store-layout.tsx) installs
-[useSessionGuard](./src/hooks/use-session-guard.ts). While that layout is mounted,
-the guard observes query and mutation cache errors. A failure whose status is
+The protected [RequireAuth](./src/components/auth/require-auth.tsx) shell installs
+[useSessionGuard](./src/hooks/use-session-guard.ts), including during its loading
+and session-check failure states. The guard observes query and mutation cache
+errors. A failure whose status is
 `401` resets the session and navigates to login with the current pathname and search
 parameters as the return destination.
 
@@ -606,6 +610,10 @@ Login itself is outside that authenticated layout. A `401` from the login form
 means invalid credentials and remains a form error instead of starting another
 protected-session redirect. A `403` produces the blocked-account message; other
 login failures use a generic server error.
+
+Keeping the guard outside the dashboard content matters: a temporary `/auth/me`
+failure hides the dashboard, but a later `401` must still clear private cache
+before returning to sign-in.
 
 **Reasoning:** the same HTTP status has different meanings in a public
 authentication form and an already-authenticated workflow.
@@ -622,8 +630,11 @@ to `GET /auth/events` using `EventSource` with credentials. On a `blocked` event
 4. If logout fails, the error is logged; it does not prevent local session cleanup.
 
 This ordering matters. Waiting for logout would delay cleanup when the request is
-slow or fails. The frontend does not implement token refresh or expiry polling;
-protected request failures provide the other invalidation path.
+slow or fails. Periodic `/auth/me` revalidation detects missed blocking events or
+expired sessions through the same `401` cleanup path. This is session validation,
+not token refresh. Ordering and authentication intervals run while their queries
+are enabled and the page is visible; browser scheduling and network availability
+can delay checks, and stale queries refresh when the page regains focus.
 
 ### Replace the query client when the session is invalidated
 
@@ -852,9 +863,12 @@ point for application paths such as `/products` and `/users`, not return a file
 | Preserve streaming for `/auth/events`.                   | Proxies must not buffer or prematurely close the SSE response.                |
 | Apply the service's current migrations and seeds.        | The frontend expects the matching catalog, roles, and session-related schema. |
 
-The companion service stores SSE streams per instance. With multiple service
-instances, immediate push delivery has that deployment limitation; protected
-requests still provide a `401`-based session invalidation path.
+The companion service keeps live SSE connections in each instance and distributes
+events through Redis Pub/Sub when every instance uses the same `REDIS_URL`.
+Without Redis, push delivery is local only. Subscriber recovery refreshes local
+ordering clients; the 30-second ordering refresh and 60-second session
+revalidation cover missed notifications while the browser SSE connection remains
+open. Pub/Sub remains best effort, not a durable event log or replay guarantee.
 
 ## Verification and extending the application
 
