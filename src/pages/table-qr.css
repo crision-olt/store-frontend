@@ -1,0 +1,78 @@
+.table-qr-sheet {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem;
+}
+
+.table-qr-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1.25rem;
+  border: 1px solid #ccc;
+  border-radius: 0.75rem;
+  background: #fff;
+  color: #000;
+  text-align: center;
+  break-inside: avoid;
+}
+
+.table-qr-card svg {
+  display: block;
+  flex-shrink: 0;
+  max-inline-size: 100%;
+  block-size: auto;
+}
+
+.table-qr-url {
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+  font-size: 0.75rem;
+}
+
+@page table-qr {
+  size: A4 portrait;
+  margin: 10mm;
+}
+
+@media print {
+  body:has(.table-qr-page),
+  body:has(.table-qr-page) #root,
+  body:has(.table-qr-page) #root > div,
+  body:has(.table-qr-page) main {
+    display: block;
+    min-block-size: 0;
+    padding: 0;
+    background: #fff;
+  }
+
+  body:has(.table-qr-page) aside,
+  body:has(.table-qr-page) > :not(#root),
+  .table-qr-screen-only {
+    display: none;
+  }
+
+  .table-qr-page {
+    display: block;
+    max-inline-size: none;
+    padding: 0;
+  }
+
+  .table-qr-sheet {
+    page: table-qr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5mm;
+  }
+
+  .table-qr-card {
+    padding: 5mm;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .table-qr-card svg {
+    inline-size: 50mm;
+    block-size: 50mm;
+  }
+}

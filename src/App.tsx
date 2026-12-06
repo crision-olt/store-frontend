@@ -39,6 +39,9 @@ const RegisterPage = lazy(() =>
 const TablesPage = lazy(() =>
   import('@/pages/tables').then(module => ({ default: module.TablesPage })),
 )
+const TableQrPage = lazy(() =>
+  import('@/pages/table-qr').then(module => ({ default: module.TableQrPage })),
+)
 const UsersPage = lazy(() =>
   import('@/pages/users').then(module => ({ default: module.UsersPage })),
 )
@@ -86,6 +89,10 @@ export default function App() {
           element={<TablesPage />}
         />
         <Route
+          path="/table-qr"
+          element={<TableQrPage />}
+        />
+        <Route
           path="/zones"
           element={<ZonesPage />}
         />
@@ -97,7 +104,10 @@ export default function App() {
           path="/ordering"
           element={<OrderingPage />}
         />
-        <Route path="/customer/table/:number" element={<CustomerTablePage />} />
+        <Route
+          path="/customer/table/:number"
+          element={<CustomerTablePage />}
+        />
         <Route
           path="/invoices"
           element={<InvoicesPage />}

@@ -63,6 +63,7 @@ needs one.
 | Staff ordering | Select staff, add/decrease items, close tables and review invoices. | Stores audited orders and receipts; `GET /ordering/invoices/:id` is not used by the frontend, which uses the invoice list. |
 | Payments | Payment transport and a mutation hook exist, but the ordering screen has no payment controls. | Records full, equal-split and itemized payments; no payment-provider integration. |
 | Customer ordering | Public menu, Google sign-in, PIN access, requests, order/payment totals and reviews. | Separate customer sessions, table access, requests, reviews and abuse limits. |
+| Table QR printing | Preview permanent customer ordering QR codes for every configured table at `/table-qr`; print or save as PDF using the browser. | Uses the existing table list; no PDF endpoint or visit PIN is needed. |
 | Customer moderation | Staff approve/reject requests, reset PINs, view reviews and block/unblock customers. | Provides those operations. `GET /ordering/tables/:number/requests` is unused by the frontend, which uses the aggregate inbox. |
 | Excel export | Exports the filtered product-table snapshot. | Generates XLSX from submitted rows; it does not independently query the product catalog for this export. |
 | Service status and events | Displays connection status and responds to staff session and ordering events. | Exposes status and event streams; the simpler `GET /health` liveness endpoint is for infrastructure, not the status UI. |
@@ -155,6 +156,20 @@ and mobile. The top-left menu icon opens it over the current page; close it with
 the close button, Escape, the backdrop, or by following a link. Language selection
 and sign-out remain inside the drawer. Normal pages retain document scrolling and
 leave room above their content for the icon; ordering keeps its full-window canvas.
+
+### Printing customer table QR codes
+
+Open **Table QR codes** (`/table-qr`) from the navigation drawer while signed in.
+It loads every configured table and displays a permanent link to
+`/customer/table/:number`, not a staff ordering link or a visit PIN.
+Use the public frontend address customers can reach before generating the printout;
+opening it on `localhost` produces links that customers cannot use on their phones.
+
+Select **Print / Save as PDF**, choose A4 portrait at 100% scale, and disable
+browser headers and footers. The print layout uses two columns of black-on-white
+QR cards with table numbers, scan instructions and fallback links. Each code has a
+four-module quiet zone and prints at 50 mm. The browser handles printing and PDF
+saving; there is no PDF download service or new dependency.
 
 ### Taking table orders
 

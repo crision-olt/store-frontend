@@ -7,6 +7,24 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: en\n"
 
+msgid "Table QR codes"
+msgstr "Table QR codes"
+
+msgid "Print a permanent customer ordering QR code for every existing table."
+msgstr "Print a permanent customer ordering QR code for every existing table."
+
+msgid "Choose Save as PDF in the print dialog. Use A4 paper, 100% scale, and turn off browser headers and footers."
+msgstr "Choose Save as PDF in the print dialog. Use A4 paper, 100% scale, and turn off browser headers and footers."
+
+msgid "Open this page from the public address your customers will use before printing. QR codes use this website’s address."
+msgstr "Open this page from the public address your customers will use before printing. QR codes use this website’s address."
+
+msgid "Print / Save as PDF"
+msgstr "Print / Save as PDF"
+
+msgid "Scan to view the menu and order"
+msgstr "Scan to view the menu and order"
+
 msgid "Block {email}"
 msgstr "Block {email}"
 
