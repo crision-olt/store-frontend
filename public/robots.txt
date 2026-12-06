@@ -1,2 +1,3 @@
 User-agent: *
 Allow: /
+Agentmap: https://auth.crisoltion.com/.well-known/ard.json

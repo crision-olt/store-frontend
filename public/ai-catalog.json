@@ -1,5 +1,26 @@
 {
-  "name": "Crisoltion Store",
-  "description": "Store catalog and operations administration",
-  "url": "https://auth.crisoltion.com/"
+  "entries": [
+    {
+      "@context": "https://agenticresourcediscovery.org/context/v1",
+      "@id": "urn:air:crisoltion.com:store-administration",
+      "identifier": "urn:air:crisoltion.com:store-administration",
+      "displayName": "Crisoltion Store Administration",
+      "type": "application/agent-card+json",
+      "url": "https://auth.crisoltion.com/",
+      "description": "Manage store products, categories, allergens, discounts, offers, tables, zones, orders, users, and permissions.",
+      "capabilities": [
+        "StoreCatalogManagement",
+        "OrderingManagement",
+        "UserManagement",
+        "OfferManagement"
+      ],
+      "representativeQueries": [
+        "Manage the store product catalog",
+        "View and update restaurant tables and zones",
+        "Manage customer orders and discounts"
+      ],
+      "tags": ["store", "restaurant", "catalog", "ordering", "administration"],
+      "version": "1.0"
+    }
+  ]
 }

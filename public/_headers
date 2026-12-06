@@ -13,6 +13,14 @@
   Content-Type: application/json
   Cache-Control: public, max-age=3600
 
+/.well-known/ard.json
+  Content-Type: application/json
+  Cache-Control: public, max-age=3600
+
+/.well-known/ai-catalog.json
+  Content-Type: application/json
+  Cache-Control: public, max-age=3600
+
 /robots.txt
   Content-Type: text/plain; charset=utf-8
   Cache-Control: public, max-age=3600
