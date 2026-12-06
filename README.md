@@ -135,6 +135,11 @@ with placed tables in Zone maps. Existing installations must run
 Set a primary zone in Zones to make it the initial view; otherwise the screen
 asks which zone to use.
 
+- Product, category, and subcategory forms can upload JPEG, PNG, or WebP
+  images to the store service. Images are resized to at most 1600 pixels on
+  their longest edge and stored in PostgreSQL so they do not depend on external
+  hosts. Existing image URLs remain supported. See the store service README for
+  migration, limits, and backup requirements.
 - Select the staff member from the blocking bubble picker on every visit.
   Bubbles display full names, initials and each user's chosen color, with email
   underneath to distinguish people sharing a name.

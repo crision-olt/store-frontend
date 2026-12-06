@@ -131,6 +131,7 @@ export function CategoryList({
                       label={t`Category image URL (optional)`}
                       value={editingCategoryImageUrl}
                       onChange={setEditingCategoryImageUrl}
+                      disabled={isCategoryUpdatePending}
                     />
                     {isCategoryUpdateError && (
                       <p
@@ -203,6 +204,7 @@ export function CategoryList({
                               label={t`Subcategory image URL (optional)`}
                               value={editingSubcategoryImageUrl}
                               onChange={setEditingSubcategoryImageUrl}
+                              disabled={isSubcategoryUpdatePending}
                             />
                             {isSubcategoryUpdateError && (
                               <p

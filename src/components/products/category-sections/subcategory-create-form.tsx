@@ -109,6 +109,7 @@ export function SubcategoryCreateForm({
             label={t`Subcategory image URL (optional)`}
             value={imageUrl}
             onChange={setImageUrl}
+            disabled={isPending}
           />
           {isError && (
             <p

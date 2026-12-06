@@ -1984,3 +1984,23 @@ msgstr "No disponible"
 #: src/components/service-status.tsx
 msgid "Unknown"
 msgstr "Desconocido"
+
+#: src/components/products/catalog-image-field.tsx
+msgid "Upload image"
+msgstr "Subir imagen"
+
+#: src/components/products/catalog-image-field.tsx
+msgid "Uploading image…"
+msgstr "Subiendo imagen…"
+
+#: src/components/products/catalog-image-field.tsx
+msgid "Wait for the image upload to finish."
+msgstr "Espera a que termine la subida de la imagen."
+
+#: src/components/products/catalog-image-field.tsx
+msgid "Could not upload image. Please try again or change the URL."
+msgstr "No se pudo subir la imagen. Inténtalo de nuevo o cambia la URL."
+
+#: src/components/products/catalog-image-field.tsx
+msgid "Image storage is full. Contact an administrator."
+msgstr "El almacenamiento de imágenes está lleno. Contacta con un administrador."

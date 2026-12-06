@@ -100,6 +100,26 @@ export function createProductsApi(serviceUrl: string) {
   }
 
   return {
+    async uploadCatalogImage(file: File, signal?: AbortSignal) {
+      const response = await fetch(resolveServiceUrl(serviceUrl, '/images'), {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': file.type },
+        body: file,
+        ...(signal ? { signal } : {}),
+      })
+      if (!response.ok) throw new ProductsApiError(response.status)
+      const { path } = z
+        .object({
+          path: z
+            .string()
+            .regex(
+              /^\/images\/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
+            ),
+        })
+        .parse(await response.json())
+      return resolveServiceUrl(serviceUrl, path)
+    },
     async archiveProduct(id: number) {
       await write('POST', `/products/${id}/archive`, {})
     },
@@ -148,6 +168,7 @@ export function createProductsApi(serviceUrl: string) {
 }
 
 export const {
+  uploadCatalogImage,
   archiveProduct,
   createProduct,
   updateProduct,

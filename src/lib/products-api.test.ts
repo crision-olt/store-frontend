@@ -24,6 +24,27 @@ afterEach(() => {
 })
 
 describe('products API', () => {
+  it('uploads images with credentials and resolves the service URL', async () => {
+    const path = '/images/123e4567-e89b-42d3-a456-426614174000'
+    const fetch = vi.fn().mockResolvedValue(new Response(JSON.stringify({ path }), { status: 201 }))
+    vi.stubGlobal('fetch', fetch)
+    const file = new File(['image'], 'photo.png', { type: 'image/png' })
+    const api = createProductsApi('https://api.example.com')
+    await expect(api.uploadCatalogImage(file)).resolves.toBe(`https://api.example.com${path}`)
+    expect(fetch).toHaveBeenCalledWith('https://api.example.com/images', {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'image/png' },
+      body: file,
+    })
+    fetch.mockResolvedValueOnce(
+      new Response(JSON.stringify({ path: '//evil.example/image' }), { status: 201 }),
+    )
+    await expect(api.uploadCatalogImage(file)).rejects.toThrow()
+    fetch.mockResolvedValueOnce(new Response(null, { status: 401 }))
+    await expect(api.uploadCatalogImage(file)).rejects.toMatchObject({ status: 401 })
+  })
+
   it('archives a product with cookies and accepts an empty success response', async () => {
     const fetch = vi.fn().mockResolvedValue(new Response(null, { status: 204 }))
     vi.stubGlobal('fetch', fetch)

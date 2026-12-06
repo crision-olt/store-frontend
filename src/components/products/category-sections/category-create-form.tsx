@@ -67,6 +67,7 @@ export function CategoryCreateForm({
             label={t`Category image URL (optional)`}
             value={imageUrl}
             onChange={setImageUrl}
+            disabled={isPending}
           />
           {isError && (
             <p

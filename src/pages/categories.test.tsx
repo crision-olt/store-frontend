@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 // @vitest-environment jsdom
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ReactNode } from 'react'
 import { MemoryRouter } from 'react-router-dom'
@@ -31,6 +31,33 @@ vi.mock('@/lib/products-api', async importOriginal => ({
   listCategories: vi.fn().mockResolvedValue([{ id: 1, name: 'Kitchen', nameEs: 'Cocina' }]),
   listSubcategories: vi.fn().mockResolvedValue([]),
 }))
+
+test('disables category image uploads while creation is pending', async () => {
+  let finish: ((category: { id: number; name: string; nameEs: string }) => void) | undefined
+  vi.mocked(createCategory).mockImplementation(
+    () =>
+      new Promise(resolve => {
+        finish = resolve
+      }),
+  )
+  const user = userEvent.setup()
+  render(
+    <AppWrapper>
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter initialEntries={['/categories']}>
+          <CategoriesPage />
+        </MemoryRouter>
+      </QueryClientProvider>
+    </AppWrapper>,
+  )
+  await user.type(await screen.findByLabelText('Category name (English)'), 'Office')
+  await user.type(screen.getByLabelText('Category name (Spanish)'), 'Oficina')
+  await user.click(screen.getByRole('button', { name: 'Create category' }))
+  const form = screen.getByRole('button', { name: 'Create category' }).closest('form')!
+  expect(within(form).getByLabelText('Upload image')).toBeDisabled()
+  finish?.({ id: 2, name: 'Office', nameEs: 'Oficina' })
+  await waitFor(() => expect(within(form).getByLabelText('Upload image')).toBeEnabled())
+})
 
 test('creates categories and subcategories with both language names', async () => {
   vi.mocked(createCategory).mockResolvedValue({ id: 2, name: 'Office', nameEs: 'Oficina' })
