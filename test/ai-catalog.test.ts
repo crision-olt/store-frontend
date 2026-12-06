@@ -10,6 +10,7 @@ describe('agent discovery manifests', () => {
     ]) {
       const manifest = JSON.parse(fs.readFileSync(path.resolve(manifestPath), 'utf8'))
 
+      expect(manifest.specVersion).toBe('1.0')
       expect(Array.isArray(manifest.entries)).toBe(true)
       expect(manifest.entries).not.toHaveLength(0)
 
@@ -21,6 +22,11 @@ describe('agent discovery manifests', () => {
         expect(entry.url && entry.data).toBeFalsy()
       }
     }
+  })
+
+  test('keeps robots.txt compatible with Lighthouse', () => {
+    const robots = fs.readFileSync(path.resolve('public/robots.txt'), 'utf8')
+    expect(robots).not.toMatch(/^Agentmap\s*:/im)
   })
 
   test('advertises the current ARD manifest from the document head', () => {
