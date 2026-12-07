@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ReactNode } from 'react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
@@ -106,8 +106,11 @@ test('shows loading and then an empty review list', async () => {
     }),
   )
   renderPage()
-  expect(await screen.findByRole('status')).toHaveTextContent('Loading reviews...')
-  resolveReviews([])
+  const status = await screen.findByRole('status')
+  expect(status).toHaveTextContent('Loading reviews...')
+  expect(status).toHaveAttribute('aria-busy', 'true')
+  expect(status.querySelectorAll('[data-slot="skeleton"]').length).toBeGreaterThan(0)
+  act(() => resolveReviews([]))
   expect(await screen.findByText('No reviews yet.')).toBeVisible()
 })
 

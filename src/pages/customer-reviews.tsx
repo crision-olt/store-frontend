@@ -5,6 +5,8 @@ import { Navigate, useLocation } from 'react-router-dom'
 import { RequireAuth } from '@/components/auth/require-auth'
 import { StoreLayout } from '@/components/store-layout'
 import { Button } from '@/components/ui/button'
+import { LoadingStatus } from '@/components/ui/loading-status'
+import { Skeleton } from '@/components/ui/skeleton'
 import { customerApi } from '@/features/customer/customer-api'
 import { hasHttpStatus } from '@/features/restaurant/application/http-error'
 import { useOrderFormatting } from '@/hooks/use-order-formatting'
@@ -36,7 +38,28 @@ function CustomerReviewsContent() {
         <h1 className="text-2xl font-semibold tracking-tight">{t`Customer reviews`}</h1>
         <p className="text-muted-foreground text-sm">{t`Most recent 100 reviews`}</p>
       </header>
-      {reviews.isPending && <p role="status">{t`Loading reviews...`}</p>}
+      {reviews.isPending && (
+        <LoadingStatus
+          label={t`Loading reviews...`}
+          className="space-y-4"
+        >
+          {Array.from({ length: 3 }, (_, index) => (
+            <article
+              key={index}
+              aria-hidden="true"
+              className="bg-background min-w-0 space-y-3 rounded-xl border p-4 sm:p-6"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <Skeleton className="h-6 w-1/3" />
+                <Skeleton className="h-5 w-12" />
+              </div>
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-4 w-2/3" />
+              <Skeleton className="h-4 w-24" />
+            </article>
+          ))}
+        </LoadingStatus>
+      )}
       {reviews.isError && (
         <div className="space-y-3">
           <p

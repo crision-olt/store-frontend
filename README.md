@@ -384,6 +384,48 @@ related compound parts together, as [Select](./src/components/ui/select.tsx) doe
   add indirection. Component names and feature boundaries matter more than a
   rigid one-component-per-file rule.
 
+### Loading skeletons
+
+Use the existing [Skeleton](./src/components/ui/skeleton.tsx) primitive rather
+than adding a separate skeleton package. The app already uses shadcn/ui
+components and Tailwind theme tokens; this source-owned component matches
+`bg-muted`, needs no runtime dependency or global stylesheet, and stays easy to
+customize. By comparison, `react-loading-skeleton` requires installing its
+package and importing its stylesheet. See the
+[shadcn Skeleton docs](https://ui.shadcn.com/docs/components/skeleton) and
+[react-loading-skeleton setup](https://github.com/dvtng/react-loading-skeleton#readme).
+
+Compose shapes to match the content that is about to appear, and wrap them in
+[LoadingStatus](./src/components/ui/loading-status.tsx) with a translated label.
+The wrapper announces the loading state to assistive technology while the
+decorative shapes stay hidden from it. Skeleton animation also turns off when
+the user requests reduced motion.
+
+```tsx
+{
+  items.isPending ? (
+    <LoadingStatus
+      label={t`Loading items…`}
+      className="space-y-3"
+    >
+      <Skeleton className="h-8 w-full" />
+      <Skeleton className="h-8 w-3/4" />
+    </LoadingStatus>
+  ) : items.isError ? (
+    <LoadError />
+  ) : items.data.length === 0 ? (
+    <EmptyState />
+  ) : (
+    <ItemList items={items.data} />
+  )
+}
+```
+
+Use skeletons for initial content loading when the final layout is known. Keep
+errors and empty results as distinct states; when cached content is already
+visible during a background refetch, avoid replacing it with skeletons. Use
+action-specific feedback for mutations and other short operations.
+
 ### Where to put a hook
 
 - Feature server-state hooks belong in `src/features/<feature>` and own query or

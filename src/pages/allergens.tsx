@@ -4,6 +4,8 @@ import { Navigate, useLocation } from 'react-router-dom'
 import { RequireAuth } from '@/components/auth/require-auth'
 import { StoreLayout } from '@/components/store-layout'
 import { Button } from '@/components/ui/button'
+import { LoadingStatus } from '@/components/ui/loading-status'
+import { Skeleton } from '@/components/ui/skeleton'
 import { getAllergenErrorStatus } from '@/features/allergens/application/error-status'
 import { useAllergens } from '@/features/allergens/hooks'
 import { buildLinkWithRedirect } from '@/lib/redirect'
@@ -30,10 +32,20 @@ function AllergensContent() {
         <p className="text-muted-foreground text-sm">{t`This reference does not indicate which allergens a product contains.`}</p>
       </header>
       {allergens.isPending ? (
-        <p
-          role="status"
-          className="text-muted-foreground text-sm"
-        >{t`Loading allergens…`}</p>
+        <LoadingStatus
+          label={t`Loading allergens…`}
+          className="grid gap-2 sm:grid-cols-2"
+        >
+          {Array.from({ length: 14 }, (_, index) => (
+            <div
+              key={index}
+              className="bg-card flex items-center gap-3 rounded-lg border px-4 py-3"
+            >
+              <Skeleton className="h-4 w-6" />
+              <Skeleton className="h-4 w-3/4" />
+            </div>
+          ))}
+        </LoadingStatus>
       ) : allergens.isError ? (
         <div className="flex flex-wrap items-center gap-3">
           <p

@@ -22,6 +22,34 @@ afterEach(() => {
   i18n.loadAndActivate({ locale: 'en', messages: {} })
 })
 
+test('shows skeleton allergen rows while the catalog is loading', async () => {
+  vi.stubEnv('AUTH_SERVICE_URL', 'https://api.example.test')
+  let resolveCatalog!: (response: Response) => void
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(
+      () =>
+        new Promise<Response>(resolve => {
+          resolveCatalog = resolve
+        }),
+    ),
+  )
+  render(
+    <AppWrapper>
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter initialEntries={['/allergens']}>
+          <AllergensPage />
+        </MemoryRouter>
+      </QueryClientProvider>
+    </AppWrapper>,
+  )
+
+  const status = await screen.findByRole('status')
+  expect(status).toHaveAttribute('aria-busy', 'true')
+  expect(status.querySelectorAll('[data-slot="skeleton"]').length).toBeGreaterThan(0)
+  resolveCatalog(Response.json([]))
+})
+
 test('retries a failed request and displays allergen names in the selected language', async () => {
   vi.stubEnv('AUTH_SERVICE_URL', 'https://api.example.test')
   const fetchCatalog = vi

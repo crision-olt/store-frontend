@@ -11,6 +11,8 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { LoadingStatus } from '@/components/ui/loading-status'
+import { Skeleton } from '@/components/ui/skeleton'
 import { hasHttpStatus } from '@/features/access/application/http-error'
 import {
   useCreatePermission,
@@ -21,6 +23,22 @@ import {
 import { buildLinkWithRedirect } from '@/lib/redirect'
 import { isNotBlankString } from '@/utils/is-not-blank-string'
 import { isNotEmptyArray } from '@/utils/is-not-empty-array'
+
+function AccessListSkeleton({ label, rows = 3 }: { label: string; rows?: number }) {
+  return (
+    <LoadingStatus
+      label={label}
+      className="space-y-3"
+    >
+      {Array.from({ length: rows }, (_, index) => (
+        <Skeleton
+          key={index}
+          className="h-8 w-full"
+        />
+      ))}
+    </LoadingStatus>
+  )
+}
 
 function AccessContent() {
   const { t } = useLingui()
@@ -125,7 +143,13 @@ function AccessContent() {
               <fieldset className="flex flex-col gap-2">
                 <legend className="mb-2 text-sm font-medium">{t`Permissions`}</legend>
                 {permissions.isPending && (
-                  <p className="text-muted-foreground text-sm">{t`Loading permissions…`}</p>
+                  <div
+                    aria-hidden="true"
+                    className="space-y-3"
+                  >
+                    <Skeleton className="h-8 w-full" />
+                    <Skeleton className="h-8 w-full" />
+                  </div>
                 )}
                 {permissions.isError && (
                   <p
@@ -179,7 +203,7 @@ function AccessContent() {
           </CardHeader>
           <CardContent>
             {permissions.isPending ? (
-              <p>{t`Loading permissions…`}</p>
+              <AccessListSkeleton label={t`Loading permissions…`} />
             ) : permissions.isError ? null : !isNotEmptyArray(permissions.data) ? (
               <p className="text-muted-foreground text-sm">{t`No permissions yet.`}</p>
             ) : (
@@ -193,7 +217,7 @@ function AccessContent() {
           </CardHeader>
           <CardContent>
             {roles.isPending ? (
-              <p>{t`Loading roles…`}</p>
+              <AccessListSkeleton label={t`Loading roles…`} />
             ) : roles.isError ? (
               <div className="flex flex-col items-start gap-2">
                 <p

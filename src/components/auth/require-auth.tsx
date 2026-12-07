@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 
 import { Button } from '@/components/ui/button'
+import { LoadingStatus } from '@/components/ui/loading-status'
 import { Skeleton } from '@/components/ui/skeleton'
 import { hasHttpStatus } from '@/features/auth/application/http-error'
 import { useCurrentUser } from '@/features/auth/hooks'
@@ -40,12 +41,18 @@ export function RequireAuth({ children }: { children: ReactNode }) {
 
   if (isPending) {
     return (
-      <main
-        className="min-h-svh p-6"
-        aria-busy="true"
+      <LoadingStatus
+        label={t`Loading`}
+        className="min-h-svh"
       >
-        <Skeleton className="h-8 w-48" />
-      </main>
+        <main
+          aria-hidden="true"
+          className="min-h-svh p-6"
+        >
+          <Skeleton className="h-8 w-48" />
+          <Skeleton className="mt-6 h-48 w-full" />
+        </main>
+      </LoadingStatus>
     )
   }
 

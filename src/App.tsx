@@ -1,7 +1,33 @@
+import { useLingui } from '@lingui/react/macro'
 import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 
+import { LoadingStatus } from '@/components/ui/loading-status'
+import { Skeleton } from '@/components/ui/skeleton'
 import { StatusPage } from '@/pages/status'
+
+function RouteLoadingFallback() {
+  const { t } = useLingui()
+
+  return (
+    <LoadingStatus
+      label={t`Loading`}
+      className="bg-muted/30 min-h-svh p-6"
+    >
+      <main
+        aria-hidden="true"
+        className="mx-auto flex max-w-6xl flex-col gap-6 py-6"
+      >
+        <Skeleton className="h-8 w-48" />
+        <div className="grid gap-4 md:grid-cols-2">
+          <Skeleton className="h-40 w-full" />
+          <Skeleton className="h-40 w-full" />
+        </div>
+        <Skeleton className="h-72 w-full" />
+      </main>
+    </LoadingStatus>
+  )
+}
 
 const AccessPage = lazy(() =>
   import('@/pages/access').then(module => ({ default: module.AccessPage })),
@@ -57,7 +83,7 @@ const ZonesPage = lazy(() =>
 
 export default function App() {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<RouteLoadingFallback />}>
       <Routes>
         <Route
           path="/status"

@@ -11,7 +11,7 @@ import { AccessPage } from './access'
 vi.mock('@/hooks/use-session-guard', () => ({ useSessionGuard: vi.fn() }))
 
 function renderAccess(queryClient: QueryClient) {
-  i18n.activate('en')
+  i18n.loadAndActivate({ locale: 'en', messages: {} })
   queryClient.setQueryData(queryKeys.currentUser, {
     id: 1,
     email: 'admin@example.com',
@@ -29,6 +29,15 @@ function renderAccess(queryClient: QueryClient) {
 }
 
 describe('access page', () => {
+  it('shows skeletons while roles and permissions are loading', () => {
+    const markup = renderAccess(new QueryClient())
+
+    expect(markup).toContain('Loading permissions…')
+    expect(markup).toContain('Loading roles…')
+    expect(markup).toContain('aria-busy="true"')
+    expect(markup).toContain('data-slot="skeleton"')
+  })
+
   it('shows creation forms and existing roles and permissions', () => {
     const client = new QueryClient()
     client.setQueryData(queryKeys.permissions, [{ id: 2, name: 'products:read' }])
