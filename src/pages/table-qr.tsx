@@ -82,7 +82,7 @@ function TableQrContent() {
                 <p>{t`Scan to view the menu and order`}</p>
                 <a
                   href={url}
-                  className="table-qr-url underline underline-offset-4"
+                  className="table-qr-screen-only table-qr-url underline underline-offset-4"
                 >
                   {url}
                 </a>

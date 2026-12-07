@@ -64,7 +64,9 @@ test('renders a permanent customer QR for every existing table and opens browser
   await screen.findByRole('heading', { name: 'Table QR codes' })
   for (const { number } of tables) {
     const url = new URL(`/customer/table/${number}`, window.location.origin).href
-    expect(await screen.findByRole('link', { name: url })).toHaveAttribute('href', url)
+    const urlLink = await screen.findByRole('link', { name: url })
+    expect(urlLink).toHaveAttribute('href', url)
+    expect(urlLink).toHaveClass('table-qr-screen-only')
     const svg = screen.getByTitle(`Customer menu QR for table ${number}`).closest('svg')
     const reference = document.createElement('div')
     reference.innerHTML = renderToStaticMarkup(
