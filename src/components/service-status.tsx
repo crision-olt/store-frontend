@@ -20,7 +20,7 @@ async function fetchStatus(signal: AbortSignal) {
   const timer = setTimeout(abort, 6000)
   try {
     const response = await fetch(
-      resolveServiceUrl(import.meta.env.AUTH_SERVICE_URL, '/health/status'),
+      resolveServiceUrl(import.meta.env.VITE_AUTH_SERVICE_URL, '/health/status'),
       {
         cache: 'no-store',
         signal: controller.signal,

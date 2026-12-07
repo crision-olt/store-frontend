@@ -13,6 +13,7 @@
     "format": "oxfmt --ignore-path .oxfmtignore",
     "format:check": "oxfmt --check --ignore-path .oxfmtignore",
     "test": "vitest run",
+    "test:e2e": "playwright test",
     "preview": "vite preview",
     "extract": "lingui extract --clean"
   },
@@ -45,8 +46,10 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@faker-js/faker": "^10.6.0",
     "@lingui/cli": "6.12.0",
     "@lingui/vite-plugin": "6.12.0",
+    "@playwright/test": "^1.65.2",
     "@testing-library/jest-dom": "7.0.1",
     "@testing-library/react": "16.3.3",
     "@testing-library/user-event": "14.6.10",
@@ -55,6 +58,7 @@
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.0",
     "jsdom": "31.0.1",
+    "msw": "^3.0.9",
     "oxfmt": "0.81.0",
     "oxlint": "1.93.0",
     "typescript": "7.0.2",

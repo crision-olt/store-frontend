@@ -4,32 +4,28 @@ import { i18n } from '@lingui/core'
 import { I18nProvider } from '@lingui/react'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { http, HttpResponse } from 'msw'
 import type { ReactNode } from 'react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 
-import * as http from '@/lib/http'
+import * as httpLib from '@/lib/http'
 import { SessionQueryProvider } from '@/providers/session-query-provider'
+import { createHealthHandlers } from '@/test/msw/handlers'
+import { setupMswServer } from '@/test/msw/server'
 
 import { StoreLayout } from './store-layout'
 
 vi.mock('@/hooks/use-session-guard', () => ({ useSessionGuard: () => undefined }))
 
+const baseUrl = 'https://store.example.test'
+const server = setupMswServer(...createHealthHandlers(baseUrl))
+
 beforeEach(() => {
-  vi.spyOn(http, 'resolveServiceUrl').mockReturnValue('https://store.example.test/health/status')
-  vi.stubGlobal(
-    'fetch',
-    vi.fn().mockImplementation(
-      async () =>
-        new Response(JSON.stringify({ service: 'up', database: 'up', redis: 'up' }), {
-          status: 200,
-        }),
-    ),
-  )
+  vi.spyOn(httpLib, 'resolveServiceUrl').mockReturnValue(`${baseUrl}/health/status`)
 })
 
 afterEach(() => {
   vi.restoreAllMocks()
-  vi.unstubAllGlobals()
 })
 
 function renderLayout(path: string, fullscreenControl?: ReactNode) {
@@ -107,12 +103,10 @@ function renderLayout(path: string, fullscreenControl?: ReactNode) {
 
 describe('store navigation', () => {
   it('shows connection statuses inside the menu instead of a status page link', async () => {
-    const fetchStatus = vi.fn().mockResolvedValue(
-      new Response(JSON.stringify({ service: 'up', database: 'down', redis: 'not-configured' }), {
-        status: 200,
-      }),
+    const fetchStatus = vi.fn(() =>
+      HttpResponse.json({ service: 'up', database: 'down', redis: 'not-configured' }),
     )
-    vi.stubGlobal('fetch', fetchStatus)
+    server.use(http.get(`${baseUrl}/health/status`, fetchStatus))
     const user = userEvent.setup()
     renderLayout('/products')
     expect(fetchStatus).not.toHaveBeenCalled()
@@ -137,7 +131,7 @@ describe('store navigation', () => {
   })
 
   it('shows an unreachable service inside the menu', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('Network error')))
+    server.use(http.get(`${baseUrl}/health/status`, () => HttpResponse.error()))
     const user = userEvent.setup()
     renderLayout('/products')
     await user.click(screen.getByRole('button', { name: 'Open navigation' }))

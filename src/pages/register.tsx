@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useLingui } from '@lingui/react/macro'
-import { useForm } from 'react-hook-form'
 import { useState } from 'react'
+import { useForm } from 'react-hook-form'
 import { useLocation } from 'react-router-dom'
 
 import { AuthCard } from '@/components/auth/auth-card'
@@ -51,47 +51,49 @@ export function RegisterPage() {
     >
       {submitted ? (
         <p role="status">{t`Your account is awaiting administrator approval. You can sign in once it has been approved.`}</p>
-      ) : <form
-        onSubmit={handleSubmit(onSubmit)}
-        noValidate
-      >
-        <FieldGroup>
-          <TextField
-            control={control}
-            name="firstName"
-            label={t`First name`}
-            autoComplete="given-name"
-          />
-          <TextField
-            control={control}
-            name="email"
-            label={t`Email`}
-            type="email"
-            autoComplete="email"
-          />
-          <TextField
-            control={control}
-            name="password"
-            label={t`Password`}
-            type="password"
-            autoComplete="new-password"
-          />
-          <TextField
-            control={control}
-            name="confirmPassword"
-            label={t`Confirm password`}
-            type="password"
-            autoComplete="new-password"
-          />
-          {formState.errors.root && <FieldError>{t`Could not create the account`}</FieldError>}
-          <Button
-            type="submit"
-            disabled={formState.isSubmitting}
-          >
-            {formState.isSubmitting ? t`Creating account…` : t`Create account`}
-          </Button>
-        </FieldGroup>
-      </form>}
+      ) : (
+        <form
+          onSubmit={handleSubmit(onSubmit)}
+          noValidate
+        >
+          <FieldGroup>
+            <TextField
+              control={control}
+              name="firstName"
+              label={t`First name`}
+              autoComplete="given-name"
+            />
+            <TextField
+              control={control}
+              name="email"
+              label={t`Email`}
+              type="email"
+              autoComplete="email"
+            />
+            <TextField
+              control={control}
+              name="password"
+              label={t`Password`}
+              type="password"
+              autoComplete="new-password"
+            />
+            <TextField
+              control={control}
+              name="confirmPassword"
+              label={t`Confirm password`}
+              type="password"
+              autoComplete="new-password"
+            />
+            {formState.errors.root && <FieldError>{t`Could not create the account`}</FieldError>}
+            <Button
+              type="submit"
+              disabled={formState.isSubmitting}
+            >
+              {formState.isSubmitting ? t`Creating account…` : t`Create account`}
+            </Button>
+          </FieldGroup>
+        </form>
+      )}
     </AuthCard>
   )
 }

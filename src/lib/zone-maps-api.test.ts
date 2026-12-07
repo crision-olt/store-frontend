@@ -1,6 +1,6 @@
 import { loadZoneMap, saveZoneMap } from '@/lib/zone-maps-api'
 
-beforeEach(() => vi.stubEnv('AUTH_SERVICE_URL', 'https://service.example.test'))
+beforeEach(() => vi.stubEnv('VITE_AUTH_SERVICE_URL', 'https://service.example.test'))
 afterEach(() => {
   vi.unstubAllGlobals()
   vi.unstubAllEnvs()

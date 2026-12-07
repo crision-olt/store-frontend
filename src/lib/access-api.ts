@@ -113,4 +113,4 @@ export const {
   updateUser,
   blockUser,
   unblockUser,
-} = createAccessApi(import.meta.env.AUTH_SERVICE_URL)
+} = createAccessApi(import.meta.env.VITE_AUTH_SERVICE_URL)

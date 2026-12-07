@@ -34,7 +34,7 @@ const mapSchema = z
 
 async function request(id: number, options: RequestInit): Promise<ZoneMap> {
   const response = await fetch(
-    resolveServiceUrl(import.meta.env.AUTH_SERVICE_URL, `/zones/${id}/map`),
+    resolveServiceUrl(import.meta.env.VITE_AUTH_SERVICE_URL, `/zones/${id}/map`),
     {
       ...options,
       credentials: 'include',

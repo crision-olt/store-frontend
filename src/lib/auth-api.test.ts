@@ -76,13 +76,13 @@ describe('auth API', () => {
   })
 
   it.each(['', 'not-a-url', 'javascript:alert(1)'])(
-    'rejects invalid AUTH_SERVICE_URL values: %s',
+    'rejects invalid VITE_AUTH_SERVICE_URL values: %s',
     async url => {
       const fetch = vi.fn()
       vi.stubGlobal('fetch', fetch)
 
       await expect(createAuthApi(url).login(credentials)).rejects.toThrow(
-        'AUTH_SERVICE_URL must be an absolute HTTP(S) URL',
+        'VITE_AUTH_SERVICE_URL must be an absolute HTTP(S) URL',
       )
       expect(fetch).not.toHaveBeenCalled()
     },

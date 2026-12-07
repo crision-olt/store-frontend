@@ -26,7 +26,7 @@ export class TablesApiError extends Error {
 }
 
 async function request(path: string, options: RequestInit) {
-  const response = await fetch(resolveServiceUrl(import.meta.env.AUTH_SERVICE_URL, path), {
+  const response = await fetch(resolveServiceUrl(import.meta.env.VITE_AUTH_SERVICE_URL, path), {
     ...options,
     credentials: 'include',
   })

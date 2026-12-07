@@ -50,24 +50,24 @@ This is a source-level comparison of the whole application, not a runtime
 integration guarantee. A missing screen does not necessarily mean a feature
 needs one.
 
-| Area | Frontend | Service and differences |
-| --- | --- | --- |
-| Staff authentication | Registration, sign-in, sign-out and blocked-session handling. | Staff sessions and administrator approval for new registrations. |
-| Users and access | User management, roles and permission definitions. | Administrator-only user management and role/permission changes; permission definitions are not general action enforcement. |
-| Products and categories | Search, filtering, create, edit, archive, category and subcategory management. | Paginated product and category APIs. `GET /products/:id` is not used by the frontend. Neither side provides product restore. |
-| Catalog images | Upload and edit product, category and subcategory images. | Validates, stores and serves uploads; also accepts external image URLs. |
-| Allergens | Read-only allergen reference and product assignments. | Allergen catalog and product-allergen storage. |
-| Menus and promotions | Create/edit definitions and preview prices. | Stores definitions; neither side applies them to table orders. |
-| Invoice discounts | Create/edit definitions and eligible roles. | Stores definitions; neither side applies them to invoices. |
-| Tables, zones and maps | Configure tables and zones; place and edit zone-map elements. | Stores table, zone and map configuration and validates changes. |
-| Staff ordering | Select staff, add/decrease items, close tables and review invoices. | Stores audited orders and receipts; `GET /ordering/invoices/:id` is not used by the frontend, which uses the invoice list. |
-| Payments | Payment transport and a mutation hook exist, but the ordering screen has no payment controls. | Records full, equal-split and itemized payments; no payment-provider integration. |
-| Customer ordering | Public menu, Google sign-in, PIN access, requests, order/payment totals and reviews. | Separate customer sessions, table access, requests, reviews and abuse limits. |
-| Table QR printing | Preview permanent customer ordering QR codes for every configured table at `/table-qr`; print or save as PDF using the browser. | Uses the existing table list; no PDF endpoint or visit PIN is needed. |
-| Customer moderation | Staff approve/reject requests, reset PINs, view reviews on `/customer-reviews` and block/unblock customers. | Provides those operations. `GET /ordering/tables/:number/requests` is unused by the frontend, which uses the aggregate inbox. |
-| Excel export | Exports the filtered product-table snapshot. | Generates XLSX from submitted rows; it does not independently query the product catalog for this export. |
-| Service status and events | Displays connection status and responds to staff session and ordering events. | Exposes status and event streams; the simpler `GET /health` liveness endpoint is for infrastructure, not the status UI. |
-| Browser presentation | Fullscreen maps, language preference, table virtualization and other interaction state. | These are client-side capabilities rather than missing service endpoints. |
+| Area                      | Frontend                                                                                                                        | Service and differences                                                                                                       |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Staff authentication      | Registration, sign-in, sign-out and blocked-session handling.                                                                   | Staff sessions and administrator approval for new registrations.                                                              |
+| Users and access          | User management, roles and permission definitions.                                                                              | Administrator-only user management and role/permission changes; permission definitions are not general action enforcement.    |
+| Products and categories   | Search, filtering, create, edit, archive, category and subcategory management.                                                  | Paginated product and category APIs. `GET /products/:id` is not used by the frontend. Neither side provides product restore.  |
+| Catalog images            | Upload and edit product, category and subcategory images.                                                                       | Validates, stores and serves uploads; also accepts external image URLs.                                                       |
+| Allergens                 | Read-only allergen reference and product assignments.                                                                           | Allergen catalog and product-allergen storage.                                                                                |
+| Menus and promotions      | Create/edit definitions and preview prices.                                                                                     | Stores definitions; neither side applies them to table orders.                                                                |
+| Invoice discounts         | Create/edit definitions and eligible roles.                                                                                     | Stores definitions; neither side applies them to invoices.                                                                    |
+| Tables, zones and maps    | Configure tables and zones; place and edit zone-map elements.                                                                   | Stores table, zone and map configuration and validates changes.                                                               |
+| Staff ordering            | Select staff, add/decrease items, close tables and review invoices.                                                             | Stores audited orders and receipts; `GET /ordering/invoices/:id` is not used by the frontend, which uses the invoice list.    |
+| Payments                  | Payment transport and a mutation hook exist, but the ordering screen has no payment controls.                                   | Records full, equal-split and itemized payments; no payment-provider integration.                                             |
+| Customer ordering         | Public menu, Google sign-in, PIN access, requests, order/payment totals and reviews.                                            | Separate customer sessions, table access, requests, reviews and abuse limits.                                                 |
+| Table QR printing         | Preview permanent customer ordering QR codes for every configured table at `/table-qr`; print or save as PDF using the browser. | Uses the existing table list; no PDF endpoint or visit PIN is needed.                                                         |
+| Customer moderation       | Staff approve/reject requests, reset PINs, view reviews on `/customer-reviews` and block/unblock customers.                     | Provides those operations. `GET /ordering/tables/:number/requests` is unused by the frontend, which uses the aggregate inbox. |
+| Excel export              | Exports the filtered product-table snapshot.                                                                                    | Generates XLSX from submitted rows; it does not independently query the product catalog for this export.                      |
+| Service status and events | Displays connection status and responds to staff session and ordering events.                                                   | Exposes status and event streams; the simpler `GET /health` liveness endpoint is for infrastructure, not the status UI.       |
+| Browser presentation      | Fullscreen maps, language preference, table virtualization and other interaction state.                                         | These are client-side capabilities rather than missing service endpoints.                                                     |
 
 ## Design decisions at a glance
 
@@ -122,7 +122,7 @@ when the stored value should also be normalized.
    pnpm install
    ```
 
-2. Copy [.env.example](./.env.example) to `.env.local`. Set `AUTH_SERVICE_URL` to
+2. Copy [.env.example](./.env.example) to `.env.local`. Set `VITE_AUTH_SERVICE_URL` to
    the browser-accessible service origin; the default example is
    `http://localhost:3000`. Set `VITE_GOOGLE_CLIENT_ID` to the Google OAuth web
    client ID configured for the frontend origin and in the service.
@@ -141,8 +141,8 @@ the service, not this frontend. When the repositories are checked out side by si
 see the [service setup guide](../store-service/README.md). Registration depends on
 the service's seeded `user` role; existing databases must be brought up to date.
 
-`AUTH_SERVICE_URL` is embedded into the browser bundle by
-[vite.config.ts](./vite.config.ts). It is not a server-only secret, and changing it
+`VITE_AUTH_SERVICE_URL` is embedded into the browser bundle by Vite's built-in
+handling of `VITE_`-prefixed variables. It is not a server-only secret, and changing it
 requires rebuilding the frontend. Requests require an absolute HTTP(S) service URL;
 [the URL helper](./src/lib/http.ts) rejects invalid origins instead of silently
 falling back to another destination.
@@ -897,8 +897,8 @@ point for application paths such as `/products` and `/users`, not return a file
 
 | Requirement                                              | Why it matters                                                                |
 | -------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Set `AUTH_SERVICE_URL` at frontend build time.           | Vite embeds it in the generated JavaScript.                                   |
-| Set `VITE_GOOGLE_CLIENT_ID` at frontend build time.      | Customer sign-in must use the same Google OAuth client ID as the service.      |
+| Set `VITE_AUTH_SERVICE_URL` at frontend build time.      | Vite embeds it in the generated JavaScript.                                   |
+| Set `VITE_GOOGLE_CLIENT_ID` at frontend build time.      | Customer sign-in must use the same Google OAuth client ID as the service.     |
 | Set service `AUTH_FRONTEND_URL` to the browser origin.   | Credentialed CORS must allow the actual frontend origin.                      |
 | Use compatible sites/hostnames for frontend and service. | The service uses a `SameSite=Lax` session cookie.                             |
 | Use HTTPS in production.                                 | The service marks production cookies `Secure`.                                |
@@ -974,6 +974,7 @@ Touch dragging, scrolling, and selection still need verification on a real phone
 | Command                             | Checks                                                                       |
 | ----------------------------------- | ---------------------------------------------------------------------------- |
 | `pnpm test`                         | Vitest unit and interaction tests.                                           |
+| `pnpm test:e2e`                     | Playwright end-to-end tests against a mocked API (starts the dev server).    |
 | `pnpm exec vitest run <test-files>` | A focused selection of tests.                                                |
 | `pnpm lint`                         | Import-alias checks and Oxlint.                                              |
 | `pnpm format`                       | Format supported files with Oxfmt; pass paths after `--` to limit the scope. |
@@ -999,6 +1000,25 @@ with repository doubles, API response/error handling, hooks and cache effects, a
 page/component interactions. Tests needing a browser-like environment use jsdom;
 service calls are mocked where appropriate. Vitest globals are available without
 imports.
+
+HTTP mocking uses MSW wherever responses are mocked. Shared, faker-based data
+factories live in `src/test/factory/` (`AuthFactory`, `CatalogFactory`,
+`CustomerFactory`, `TableFactory`) and are the only way test data is built, in
+unit tests and e2e alike. Shared request handlers live in
+`src/test/msw/handlers.ts`; unit tests start a per-file server with
+`setupMswServer(...)` from `src/test/msw/server.ts` (unhandled requests fail the
+test). Transport-contract tests in `src/lib/*-api.test.ts` intentionally stay on
+`vi.stubGlobal('fetch')`: Node's fetch normalizes `request.credentials`, so MSW
+cannot observe options such as `credentials: 'include'`.
+
+End-to-end tests live in `e2e/` and run with Playwright (`pnpm test:e2e`). They
+start the Vite dev server with `VITE_AUTH_SERVICE_URL=http://localhost:3000` and
+resolve every request to that origin through the same MSW handlers via the
+`page.route` bridge in `e2e/support/msw.ts` (msw `getResponse()`), so no backend
+or database is required. They cover the critical journeys: staff
+authentication (redirect guard, sign-in, invalid credentials, blocked account),
+the product catalog (listing, creation dialog, load-error recovery), and the
+customer table flow (menu by category, PIN unlock, placing an item request).
 
 These checks do not replace browser testing against a running service. Cookie/CORS
 configuration, real SSE delivery, deployment routing, and large-data performance

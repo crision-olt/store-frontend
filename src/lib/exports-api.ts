@@ -43,4 +43,4 @@ export function createExportsApi(serviceUrl: string) {
   }
 }
 
-export const { downloadExcel } = createExportsApi(import.meta.env.AUTH_SERVICE_URL)
+export const { downloadExcel } = createExportsApi(import.meta.env.VITE_AUTH_SERVICE_URL)

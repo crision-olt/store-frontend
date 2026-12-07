@@ -120,4 +120,4 @@ export function createOrderingApi(serviceUrl: string): OrderingRepository {
   }
 }
 
-export const orderingApiRepository = createOrderingApi(import.meta.env.AUTH_SERVICE_URL)
+export const orderingApiRepository = createOrderingApi(import.meta.env.VITE_AUTH_SERVICE_URL)

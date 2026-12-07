@@ -24,7 +24,7 @@ export class AllergensApiError extends Error {
 }
 
 export async function listAllergens(signal: AbortSignal) {
-  const url = resolveServiceUrl(import.meta.env.AUTH_SERVICE_URL, '/allergens')
+  const url = resolveServiceUrl(import.meta.env.VITE_AUTH_SERVICE_URL, '/allergens')
   const response = await fetch(url, { credentials: 'include', signal })
   if (!response.ok) throw new AllergensApiError(response.status)
   return allergensSchema.parse(await response.json())

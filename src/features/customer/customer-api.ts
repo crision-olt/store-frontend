@@ -1,5 +1,5 @@
-import { resolveServiceUrl } from '@/lib/http'
 import type { TableSession } from '@/features/ordering/domain/ordering'
+import { resolveServiceUrl } from '@/lib/http'
 
 export type MenuProduct = {
   id: number
@@ -74,9 +74,14 @@ export class CustomerApiError extends Error {
 
 async function request<T>(
   path: string,
-  options: { method?: 'GET' | 'POST' | 'PUT' | 'DELETE'; body?: object; token?: string; signal?: AbortSignal } = {},
+  options: {
+    method?: 'GET' | 'POST' | 'PUT' | 'DELETE'
+    body?: object
+    token?: string
+    signal?: AbortSignal
+  } = {},
 ): Promise<T> {
-  const response = await fetch(resolveServiceUrl(import.meta.env.AUTH_SERVICE_URL, path), {
+  const response = await fetch(resolveServiceUrl(import.meta.env.VITE_AUTH_SERVICE_URL, path), {
     method: options.method ?? 'GET',
     credentials: 'include',
     signal: options.signal,
@@ -101,7 +106,8 @@ export async function loadCustomerMenu(signal?: AbortSignal): Promise<MenuProduc
   const products: MenuProduct[] = []
   for (let page = 1; ; page += 1) {
     const result = await request<{ data: MenuProduct[]; total: number }>(
-      `/customer/menu?page=${page}&pageSize=100`, { signal },
+      `/customer/menu?page=${page}&pageSize=100`,
+      { signal },
     )
     products.push(...result.data)
     if (products.length >= result.total) return products
@@ -116,7 +122,8 @@ export const customerApi = {
   signOut: () => request<{ signedOut: true }>('/customer/auth/logout', { method: 'POST' }),
   access: (number: number, code: string, deviceKey: string, previousToken?: string) =>
     request<{ token: string }>(`/customer/tables/${number}/access`, {
-      method: 'POST', body: { code, deviceKey, ...(previousToken ? { previousToken } : {}) },
+      method: 'POST',
+      body: { code, deviceKey, ...(previousToken ? { previousToken } : {}) },
     }),
   session: (number: number, token: string, signal?: AbortSignal) =>
     request<CustomerSession>(`/customer/tables/${number}/session`, { token, signal }),
@@ -124,27 +131,45 @@ export const customerApi = {
     request<CustomerRequest[]>(`/customer/tables/${number}/requests`, { token, signal }),
   placeRequest: (number: number, token: string, productId: number, quantity: number) =>
     request<CustomerRequest>(`/customer/tables/${number}/requests`, {
-      method: 'POST', token, body: { productId, quantity },
+      method: 'POST',
+      token,
+      body: { productId, quantity },
     }),
   eligibility: (number: number, token: string, signal?: AbortSignal) =>
-    request<{ eligible: boolean }>(`/customer/tables/${number}/reviews/eligibility`, { token, signal }),
-  review: (number: number, token: string, productId: number | null, stars: number, reason: string) =>
+    request<{ eligible: boolean }>(`/customer/tables/${number}/reviews/eligibility`, {
+      token,
+      signal,
+    }),
+  review: (
+    number: number,
+    token: string,
+    productId: number | null,
+    stars: number,
+    reason: string,
+  ) =>
     request(`/customer/tables/${number}/reviews`, {
-      method: 'POST', token, body: { productId, stars, reason },
+      method: 'POST',
+      token,
+      body: { productId, stars, reason },
     }),
   resetVisit: (number: number, staffId: number) =>
     request<{ reset: boolean }>(`/ordering/tables/${number}/visit/reset`, {
-      method: 'POST', body: { staffId },
+      method: 'POST',
+      body: { staffId },
     }),
   pending: (signal?: AbortSignal) =>
     request<CustomerRequest[]>('/ordering/customer-requests', { signal }),
-  customers: (signal?: AbortSignal) => request<CustomerAccount[]>('/ordering/customers', { signal }),
+  customers: (signal?: AbortSignal) =>
+    request<CustomerAccount[]>('/ordering/customers', { signal }),
   setCustomerBlocked: (id: number, blocked: boolean) =>
-    request<CustomerAccount>(`/ordering/customers/${id}/block`, { method: blocked ? 'PUT' : 'DELETE' }),
+    request<CustomerAccount>(`/ordering/customers/${id}/block`, {
+      method: blocked ? 'PUT' : 'DELETE',
+    }),
   reviews: (signal?: AbortSignal) =>
     request<CustomerReview[]>('/ordering/customer-reviews', { signal }),
   decide: (number: number, id: number, staffId: number, decision: 'approve' | 'reject') =>
     request<TableSession>(`/ordering/tables/${number}/requests/${id}/${decision}`, {
-      method: 'POST', body: { staffId },
+      method: 'POST',
+      body: { staffId },
     }),
 }

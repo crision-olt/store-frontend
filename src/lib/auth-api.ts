@@ -71,5 +71,5 @@ export function createAuthApi(serviceUrl: string) {
 }
 
 export const { login, registerUser, getCurrentUser, watchSession, logout } = createAuthApi(
-  import.meta.env.AUTH_SERVICE_URL,
+  import.meta.env.VITE_AUTH_SERVICE_URL,
 )

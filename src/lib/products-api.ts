@@ -190,4 +190,4 @@ export const {
   updateCategory,
   createSubcategory,
   updateSubcategory,
-} = createProductsApi(import.meta.env.AUTH_SERVICE_URL)
+} = createProductsApi(import.meta.env.VITE_AUTH_SERVICE_URL)

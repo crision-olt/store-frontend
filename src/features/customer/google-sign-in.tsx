@@ -6,7 +6,10 @@ declare global {
     google?: {
       accounts: {
         id: {
-          initialize: (options: { client_id: string; callback: (response: { credential: string }) => void }) => void
+          initialize: (options: {
+            client_id: string
+            callback: (response: { credential: string }) => void
+          }) => void
           renderButton: (element: HTMLElement, options: { theme: string; size: string }) => void
         }
       }
@@ -21,7 +24,9 @@ export function GoogleSignIn({ onCredential }: { onCredential: (credential: stri
   const [failed, setFailed] = useState(false)
   const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID
 
-  useEffect(() => { callback.current = onCredential }, [onCredential])
+  useEffect(() => {
+    callback.current = onCredential
+  }, [onCredential])
   useEffect(() => {
     if (!clientId) return
     let active = true
@@ -42,7 +47,9 @@ export function GoogleSignIn({ onCredential }: { onCredential: (credential: stri
       target.current.replaceChildren()
       window.google.accounts.id.renderButton(target.current, { theme: 'outline', size: 'large' })
     }
-    const fail = () => { if (active) setFailed(true) }
+    const fail = () => {
+      if (active) setFailed(true)
+    }
     script.addEventListener('load', renderButton)
     script.addEventListener('error', fail)
     if (window.google) renderButton()
@@ -53,6 +60,7 @@ export function GoogleSignIn({ onCredential }: { onCredential: (credential: stri
     }
   }, [clientId])
 
-  if (!clientId || failed) return <p role="alert">{t`Google sign-in is unavailable. Please try again later.`}</p>
+  if (!clientId || failed)
+    return <p role="alert">{t`Google sign-in is unavailable. Please try again later.`}</p>
   return <div ref={target} />
 }
